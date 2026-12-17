@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TtW — Text to Writing</title>
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-tint: #eef4ff;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --orange: #ff5a1f;
+      --orange-dark: #e04812;
+      --orange-soft: #fff1eb;
+      --blue: #1d4ed8;
+      --blue-mid: #2563eb;
+      --blue-soft: #dbeafe;
+      --grid-line: #dbeafe;
+      --grid-major: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 1060px;
+      margin-inline: auto;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      margin: 0;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      background: var(--orange);
+      color: #ffffff;
+      border: 2px solid var(--ink);
+      padding: 2px 8px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      margin: 0 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--blue-mid);
+      border: 1px solid var(--ink);
+    }
+
+    .panel {
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 16px;
+      background: var(--bg-surface);
+      margin-bottom: 18px;
+    }
+
+    .gate-box, .home-box {
+      max-width: 620px;
+      margin: 36px auto;
+      border: 2px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 22px;
+      background: var(--bg-surface);
+    }
+
+    .home-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .home-card {
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--blue);
+      padding: 16px;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .home-card.accent-orange {
+      background: var(--orange-soft);
+    }
+
+    .home-card.accent-blue {
+      background: var(--bg-tint);
+    }
+
+    .home-card-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .home-card-desc {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      background: var(--bg-surface);
+      margin-bottom: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .char-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 2px solid var(--ink);
+      margin-bottom: 10px;
+      background: var(--bg-surface);
+    }
+
+    .char-label {
+      min-width: 72px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      border: 2px solid var(--ink);
+      padding: 8px 10px;
+      text-align: center;
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .blocks-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .block-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .block-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--blue);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    canvas.block-pad {
+      display: block;
+      width: 128px;
+      height: 128px;
+      border: 2px solid var(--ink);
+      background: #ffffff;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    canvas.block-pad:hover {
+      border-color: var(--blue-mid);
+    }
+
+    .mini-btn {
+      border: 1px solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: var(--orange-dark);
+    }
+
+    button {
+      border: 2px solid var(--ink);
+      background: var(--orange);
+      color: #ffffff;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.06s ease, background 0.12s ease;
+    }
+
+    button:hover {
+      background: var(--orange-dark);
+    }
+
+    button:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    button.secondary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    button.secondary:hover {
+      background: var(--blue-mid);
+    }
+
+    button.ghost {
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    button.ghost:hover {
+      background: var(--bg-tint);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      background: var(--bg-tint);
+      padding: 8px;
+    }
+
+    textarea, input, select {
+      border: 1.5px solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 8px;
+      font-size: 0.94rem;
+      width: 100%;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      outline: 2px solid var(--blue-mid);
+      outline-offset: 0;
+    }
+
+    textarea {
+      min-height: 98px;
+      resize: vertical;
+      margin-top: 2px;
+    }
+
+    .preview-wrap {
+      border: 2px solid var(--ink);
+      background: var(--bg-tint);
+      padding: 12px;
+      margin-top: 14px;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    canvas#previewCanvas {
+      display: block;
+      width: 100%;
+      max-width: 850px;
+      height: auto;
+      border: 2px solid var(--ink);
+      background: #ffffff;
+    }
+
+    .status {
+      margin-top: 12px;
+      border: 2px solid var(--ink);
+      background: var(--bg-tint);
+      color: var(--ink);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+    }
+
+    .summary-strip {
+      margin: 14px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 2px solid var(--ink);
+      border-left: 6px solid var(--orange);
+      background: var(--bg-tint);
+      padding: 10px;
+    }
+
+    .scroll-list {
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    ol.tutorial-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. STARTCODE-SPERRE PRO GERÄT -->
+  <div id="gateScreen" class="gate-box">
+    <h1>
+      <span class="brand-tag">TtW</span>
+      <span>Text to Writing</span>
+    </h1>
+    <p style="font-size:0.9rem; margin:12px 0; color:var(--ink-muted);">
+      Bitte einmalig auf diesem Gerät den Startcode eingeben. Danach bleibt das Gerät freigeschaltet.
+    </p>
+    <label>
+      Startcode
+      <input id="codeInput" type="password" autocomplete="off" placeholder="Code eingeben..." />
+    </label>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button type="button" id="unlockBtn">Gerät freischalten</button>
+    </div>
+    <div id="gateMsg" style="margin-top:10px; color:var(--orange-dark); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.82rem; font-weight:700;"></div>
+  </div>
+
+  <!-- 2. STARTBILDSCHIRM -->
+  <div id="homeScreen" class="home-box hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-bottom:2px solid var(--ink); padding-bottom:10px;">
+      <h1>
+        <span class="brand-tag">TtW</span>
+        <span>Startbildschirm</span>
+        <span class="brand-sub">Text to Writing</span>
+      </h1>
+      <button type="button" class="ghost" id="homeLockBtn">Gerät sperren</button>
+    </div>
+
+    <div id="homeSummary" class="summary-strip">
+      Lade Status...
+    </div>
+
+    <div class="home-actions">
+      <div class="home-card accent-orange">
+        <div>
+          <div class="home-card-title">Neue Seite erstellen</div>
+          <div class="home-card-desc">Text eingeben, Vorschau ansehen, lange Texte auf Folgeseiten verteilen und als .goodnotes exportieren.</div>
+        </div>
+        <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
+      </div>
+
+      <div class="home-card accent-blue">
+        <div>
+          <div class="home-card-title">Eigene Handschrift (4×4)</div>
+          <div class="home-card-desc">Buchstaben und Sonderzeichen in 4×4-Blöcken zeichnen, speichern oder als JSON sichern.</div>
+        </div>
+        <button type="button" class="secondary" id="goTrainerBtn">Handschrift öffnen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ANSICHT: NEUE SEITE ERSTELLEN -->
+  <div id="pageView" class="hidden">
+    <div class="topbar">
+      <h1>
+        <span class="brand-tag">TtW</span>
+        <span>Neue Seite erstellen</span>
+      </h1>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="ghost" id="backFromPageBtn">Zurück</button>
+        <button type="button" class="secondary" id="lockFromPageBtn">Gerät sperren</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Vorlagen-Tutorial (Goodnotes Standardformat)</h2>
+      <ol class="tutorial-list">
+        <li><b>Goodnotes öffnen:</b> Neues Notizbuch anlegen, Namen vergeben und als Papiervorlage das <b>Goodnotes Standardformat</b> (Kästchen) wählen.</li>
+        <li><b>Striche setzen:</b> Auf der Seite ein paar Striche zeichnen, damit Goodnotes den <code>notes/</code>-Stream mit Geraden-Records anlegt.</li>
+        <li><b>Als .goodnotes exportieren:</b> Notizbuch exportieren → Format <b>.goodnotes</b> wählen und in „Dateien“ speichern.</li>
+        <li><b>Hier auswählen &amp; prüfen:</b> Vorlage unten wählen, Text eintippen, in der <b>Live-Vorschau</b> prüfen und herunterladen.</li>
+      </ol>
+    </div>
+
+    <div class="panel">
+      <h2>Text, Layout &amp; Seiten-Duplizierung</h2>
+      <label>
+        1. Vorlage (.goodnotes im Standardformat) auswählen
+        <input id="tplFile" type="file" accept=".goodnotes,.zip" />
+      </label>
+
+      <label style="margin-top:10px;">
+        2. Text eingeben (bei langem Text wird automatisch auf weitere Seiten fortgesetzt)
+        <textarea id="textInput">Willkommen bei TtW (Text to Writing)! Wenn der Text länger wird und über das Ende der ersten Seite hinausgeht, wird automatisch auf die nächste Seite fortgesetzt.</textarea>
+      </label>
+
+      <div class="grid">
+        <label>Schriftgröße (pt)<input id="fontSize" type="number" value="29.4" step="0.1" /></label>
+        <label>Zeilenabstand (pt)<input id="lineGap" type="number" value="58.8" step="0.1" /></label>
+        <label>Start X<input id="startX" type="number" value="58.8" step="0.1" /></label>
+        <label>Start Y<input id="startY" type="number" value="58.8" step="0.1" /></label>
+        <label>Max. Breite<input id="maxWidth" type="number" value="720" step="1" /></label>
+        <label>Seiten-Höhe (pt)<input id="pageHeight" type="number" value="1050" step="10" /></label>
+      </div>
+
+      <div class="preview-wrap">
+        <div class="preview-header">
+          <span id="previewMeta">Vorschau: Seite 1 von 1</span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="mini-btn" id="prevPreviewPageBtn">Vorherige Seite</button>
+            <button type="button" class="mini-btn" id="nextPreviewPageBtn">Nächste Seite</button>
+            <button type="button" class="mini-btn" id="rerollPreviewBtn">Zufallsvarianten neu würfeln</button>
+          </div>
+        </div>
+        <canvas id="previewCanvas" width="850" height="1050"></canvas>
+      </div>
+
+      <button id="buildBtn" type="button" style="margin-top:14px;">.goodnotes mit TtW-Handschrift erstellen &amp; herunterladen</button>
+      <div class="status" id="status">Bereit.</div>
+    </div>
+  </div>
+
+  <!-- 4. ANSICHT: EIGENE HANDSCHRIFT (4x4 BLÖCKE) -->
+  <div id="trainerView" class="hidden">
+    <div class="topbar">
+      <h1>
+        <span class="brand-tag">TtW</span>
+        <span>Eigene Handschrift (4×4-Blöcke)</span>
+      </h1>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="ghost" id="backFromTrainerBtn">Zurück</button>
+        <button type="button" class="secondary" id="lockFromTrainerBtn">Gerät sperren</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Groß 2x, Klein 3x, Sonderzeichen 2x – je 4×4 Raster</h2>
+      <div class="toolbar">
+        <button type="button" id="saveNowBtn">Jetzt speichern</button>
+        <button type="button" class="secondary" id="exportJsonBtn">JSON herunterladen</button>
+        <label style="flex-direction:row; align-items:center; padding:7px 11px; cursor:pointer; margin:0; background:var(--blue-soft);">
+          <span>JSON laden</span>
+          <input id="importJsonFile" type="file" accept=".json" style="display:none;" />
+        </label>
+        <select id="filterGroup" style="width:auto; padding:8px 10px;">
+          <option value="ALL">Alle Zeichen anzeigen</option>
+          <option value="UPPER">Nur Großbuchstaben (2 Blöcke)</option>
+          <option value="LOWER">Nur Kleinbuchstaben (3 Blöcke)</option>
+          <option value="EXTRA">Zahlen &amp; Sonderzeichen (2 Blöcke)</option>
+        </select>
+        <button type="button" class="ghost" id="clearAllBtn">Alles löschen</button>
+      </div>
+      <div id="saveInfo" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.8rem; font-weight:700; color:var(--blue); margin-bottom:10px;">
+        Automatisch im Browser gespeichert.
+      </div>
+      <div class="scroll-list" id="rowsContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- STARTCODE & NAVIGATION ---
+    const ACCESS_CODE = 'GN-2026-START';
+    const DEVICE_AUTH_KEY = 'gn_device_unlocked_v14';
+    let currentView = 'home';
+    let previewPageIndex = 0;
+
+    function isDeviceUnlocked() {
+      try { return localStorage.getItem(DEVICE_AUTH_KEY) === 'true'; }
+      catch (_) { return false; }
+    }
+
+    function updateHomeSummary() {
+      const filled = Object.values(blockData).filter(b => b && Array.isArray(b.s) && b.s.length > 0).length;
+      const hasTpl = Boolean(document.getElementById('tplFile').files[0]);
+      document.getElementById('homeSummary').textContent =
+        `TtW Status | Gespeicherte 4×4-Blöcke: ${filled} | Vorlage gewählt: ${hasTpl ? 'Ja' : 'Nein (auf „Neue Seite erstellen“ wählbar)'}`;
+    }
+
+    function navigateTo(view) {
+      currentView = view;
+      const unlocked = isDeviceUnlocked();
+      document.getElementById('gateScreen').classList.toggle('hidden', unlocked);
+      document.getElementById('homeScreen').classList.toggle('hidden', !unlocked || view !== 'home');
+      document.getElementById('pageView').classList.toggle('hidden', !unlocked || view !== 'page');
+      document.getElementById('trainerView').classList.toggle('hidden', !unlocked || view !== 'trainer');
+      if (unlocked && view === 'home') updateHomeSummary();
+      if (unlocked && view === 'trainer') renderRows();
+      if (unlocked && view === 'page') renderPreview();
+    }
+
+    function lockDevice() {
+      localStorage.removeItem(DEVICE_AUTH_KEY);
+      navigateTo('home');
+    }
+
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+      const entered = document.getElementById('codeInput').value.trim();
+      const msg = document.getElementById('gateMsg');
+      if (entered === ACCESS_CODE) {
+        localStorage.setItem(DEVICE_AUTH_KEY, 'true');
+        document.getElementById('codeInput').value = '';
+        msg.textContent = '';
+        navigateTo('home');
+      } else {
+        msg.textContent = 'Falscher Startcode.';
+      }
+    });
+
+    document.getElementById('codeInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('unlockBtn').click();
+    });
+
+    document.getElementById('goNewPageBtn').addEventListener('click', () => navigateTo('page'));
+    document.getElementById('goTrainerBtn').addEventListener('click', () => navigateTo('trainer'));
+    document.getElementById('backFromPageBtn').addEventListener('click', () => navigateTo('home'));
+    document.getElementById('backFromTrainerBtn').addEventListener('click', () => navigateTo('home'));
+
+    document.getElementById('homeLockBtn').addEventListener('click', lockDevice);
+    document.getElementById('lockFromPageBtn').addEventListener('click', lockDevice);
+    document.getElementById('lockFromTrainerBtn').addEventListener('click', lockDevice);
+    document.getElementById('tplFile').addEventListener('change', updateHomeSummary);
+
+    // --- TtW HANDSCHRIFT-LOGIK ---
+    const STORAGE_KEY = 'gn_4x4_blocks_v13';
+    const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
+    const LOWER = 'abcdefghijklmnopqrstuvwxyzäöüß'.split('');
+    const EXTRA = '0123456789.,!?-:;()/+=?"'.split('');
+
+    const GROUPS = {
+      UPPER: UPPER.map(ch => ({ ch, count: 2 })),
+      LOWER: LOWER.map(ch => ({ ch, count: 3 })),
+      EXTRA: EXTRA.map(ch => ({ ch, count: 2 }))
+    };
+
+    const FALLBACK_GLYPHS = {
+      'A': { w: 9, s: [[[0,10],[4.5,0],[9,10]], [[1.8,6.5],[7.2,6.5]]] },
+      'B': { w: 8, s: [[[0,0],[0,10]], [[0,0],[5.5,0],[7.5,1.5],[7.5,3.5],[5.5,5],[0,5]], [[5.5,5],[8,6.5],[8,8.5],[5.5,10],[0,10]]] },
+      'C': { w: 8, s: [[[8,2],[6,0],[2.5,0],[0.5,2.5],[0.5,7.5],[2.5,10],[6,10],[8,8]]] },
+      'D': { w: 8, s: [[[0,0],[0,10]], [[0,0],[4.5,0],[7.5,2.5],[7.5,7.5],[4.5,10],[0,10]]] },
+      'E': { w: 7, s: [[[7,0],[0,0],[0,10],[7,10]], [[0,5],[5.5,5]]] },
+      'F': { w: 7, s: [[[7,0],[0,0],[0,10]], [[0,5],[5.5,5]]] },
+      'G': { w: 8, s: [[[8,2],[6,0],[2.5,0],[0.5,2.5],[0.5,7.5],[2.5,10],[6.5,10],[8,8],[8,5.5],[4.5,5.5]]] },
+      'H': { w: 8, s: [[[0,0],[0,10]], [[8,0],[8,10]], [[0,5],[8,5]]] },
+      'I': { w: 4, s: [[[2,0],[2,10]], [[0.5,0],[3.5,0]], [[0.5,10],[3.5,10]]] },
+      'J': { w: 7, s: [[[6,0],[6,7.5],[4.5,10],[2,10],[0.5,8]]] },
+      'K': { w: 8, s: [[[0,0],[0,10]], [[7.5,0],[0,5.5]], [[2,4],[8,10]]] },
+      'L': { w: 7, s: [[[0,0],[0,10],[7,10]]] },
+      'M': { w: 10, s: [[[0,10],[0,0],[5,6.5],[10,0],[10,10]]] },
+      'N': { w: 8, s: [[[0,10],[0,0],[8,10],[8,0]]] },
+      'O': { w: 9, s: [[[2.5,0],[6.5,0],[8.5,2.5],[8.5,7.5],[6.5,10],[2.5,10],[0.5,7.5],[0.5,2.5],[2.5,0]]] },
+      'P': { w: 8, s: [[[0,10],[0,0],[5.5,0],[7.5,1.5],[7.5,4],[5.5,5.5],[0,5.5]]] },
+      'Q': { w: 9, s: [[[2.5,0],[6.5,0],[8.5,2.5],[8.5,7.5],[6.5,10],[2.5,10],[0.5,7.5],[0.5,2.5],[2.5,0]], [[5.5,7.5],[9,10.5]]] },
+      'R': { w: 8, s: [[[0,10],[0,0],[5.5,0],[7.5,1.5],[7.5,4],[5.5,5.5],[0,5.5]], [[4.5,5.5],[8,10]]] },
+      'S': { w: 8, s: [[[7.5,1.8],[5.5,0],[2,0],[0.5,1.8],[1.5,4],[6.5,5.8],[7.5,8],[5.5,10],[2,10],[0.5,8.2]]] },
+      'T': { w: 8, s: [[[0,0],[8,0]], [[4,0],[4,10]]] },
+      'U': { w: 8, s: [[[0.5,0],[0.5,7.5],[2.5,10],[5.5,10],[7.5,7.5],[7.5,0]]] },
+      'V': { w: 8, s: [[[0,0],[4,10],[8,0]]] },
+      'W': { w: 11, s: [[[0,0],[2.5,10],[5.5,3],[8.5,10],[11,0]]] },
+      'X': { w: 8, s: [[[0,0],[8,10]], [[8,0],[0,10]]] },
+      'Y': { w: 8, s: [[[0,0],[4,5],[8,0]], [[4,5],[4,10]]] },
+      'Z': { w: 8, s: [[[0,0],[8,0],[0,10],[8,10]]] },
+      'a': { w: 7, s: [[[6,4.5],[4.5,3.5],[2,3.5],[0.5,5.5],[0.5,8.5],[2,10],[4.5,10],[6,8.5]], [[6,3.5],[6.3,10]]] },
+      'b': { w: 7, s: [[[0.5,0],[0.5,10]], [[0.5,5],[2.2,3.5],[4.8,3.5],[6.5,5.5],[6.5,8.5],[4.8,10],[2.2,10],[0.5,8.5]]] },
+      'c': { w: 6, s: [[[5.8,4.8],[4.2,3.5],[2,3.5],[0.5,5.5],[0.5,8.2],[2,10],[4.5,10],[5.8,8.8]]] },
+      'd': { w: 7, s: [[[6,0],[6,10]], [[6,5],[4.3,3.5],[2,3.5],[0.5,5.5],[0.5,8.2],[2,10],[4.3,10],[6,8.5]]] },
+      'e': { w: 7, s: [[[0.6,6.6],[6.2,6.6],[6.2,5],[4.5,3.5],[2,3.5],[0.5,5.5],[0.5,8.2],[2.2,10],[5.2,10]]] },
+      'f': { w: 5, s: [[[4.8,1],[3.5,0],[2.2,1],[2.2,10]], [[0.5,4],[4.5,4]]] },
+      'g': { w: 7, s: [[[6,4.5],[4.3,3.5],[2,3.5],[0.5,5.5],[0.5,8.2],[2,10],[4.3,10],[6,8.5]], [[6,3.5],[6,11.5],[4.5,13.5],[2,13.5],[0.8,12.2]]] },
+      'h': { w: 7, s: [[[0.5,0],[0.5,10]], [[0.5,5.5],[2.3,3.5],[4.5,3.5],[6,5],[6,10]]] },
+      'i': { w: 3, s: [[[1.5,3.8],[1.5,10]], [[1.5,1.2],[1.5,2.2]]] },
+      'j': { w: 4, s: [[[2.5,3.8],[2.5,11.5],[1.3,13.5],[0.2,12.8]], [[2.5,1.2],[2.5,2.2]]] },
+      'k': { w: 6, s: [[[0.5,0],[0.5,10]], [[5.5,3.5],[0.8,7]], [[2.4,5.8],[5.8,10]]] },
+      'l': { w: 3, s: [[[1.5,0],[1.5,9],[2.4,10]]] },
+      'm': { w: 10, s: [[[0.5,3.5],[0.5,10]], [[0.5,5],[2,3.5],[3.8,3.5],[5,5],[5,10]], [[5,5],[6.5,3.5],[8.2,3.5],[9.5,5],[9.5,10]]] },
+      'n': { w: 7, s: [[[0.5,3.5],[0.5,10]], [[0.5,5.2],[2.2,3.5],[4.5,3.5],[6,5],[6,10]]] },
+      'o': { w: 7, s: [[[2.2,3.5],[4.8,3.5],[6.3,5.3],[6.3,8.2],[4.8,10],[2.2,10],[0.6,8.2],[0.6,5.3],[2.2,3.5]]] },
+      'p': { w: 7, s: [[[0.5,3.5],[0.5,13.5]], [[0.5,5],[2.2,3.5],[4.8,3.5],[6.3,5.3],[6.3,8.2],[4.8,10],[2.2,10],[0.5,8.5]]] },
+      'q': { w: 7, s: [[[6,3.5],[6,13.5]], [[6,5],[4.3,3.5],[2,3.5],[0.5,5.3],[0.5,8.2],[2,10],[4.3,10],[6,8.5]]] },
+      'r': { w: 5, s: [[[0.5,3.5],[0.5,10]], [[0.5,5.5],[2,3.8],[3.8,3.5],[4.8,4.3]]] },
+      's': { w: 6, s: [[[5.4,4.5],[3.8,3.5],[1.6,3.5],[0.6,4.7],[1.5,6.2],[4.8,7.2],[5.5,8.7],[4,10],[1.5,10],[0.5,9]]] },
+      't': { w: 5, s: [[[2.2,1],[2.2,8.8],[3.2,10],[4.5,9.6]], [[0.5,3.8],[4.2,3.8]]] },
+      'u': { w: 7, s: [[[0.6,3.5],[0.6,8.2],[2,10],[4.3,10],[6,8.2]], [[6,3.5],[6,10]]] },
+      'v': { w: 6, s: [[[0.4,3.5],[3,10],[5.6,3.5]]] },
+      'w': { w: 9, s: [[[0.4,3.5],[2.2,10],[4.5,5],[6.8,10],[8.6,3.5]]] },
+      'x': { w: 6, s: [[[0.5,3.5],[5.5,10]], [[5.5,3.5],[0.5,10]]] },
+      'y': { w: 6, s: [[[0.5,3.5],[3.2,9.8]], [[5.6,3.5],[1.8,13.2],[0.5,13.5]]] },
+      'z': { w: 6, s: [[[0.5,3.5],[5.5,3.5],[0.5,10],[5.5,10]]] },
+      '0': { w: 7, s: [[[2.2,0],[4.8,0],[6.3,2.5],[6.3,7.5],[4.8,10],[2.2,10],[0.7,7.5],[0.7,2.5],[2.2,0]]] },
+      '1': { w: 5, s: [[[0.8,2.2],[2.8,0],[2.8,10]], [[1,10],[4.5,10]]] },
+      '2': { w: 7, s: [[[0.8,2.2],[2.2,0],[4.8,0],[6.2,2],[6,4.2],[0.6,10],[6.4,10]]] },
+      '3': { w: 7, s: [[[0.8,1.5],[2.5,0],[4.8,0],[6.2,1.8],[5.8,4],[3.2,4.8]], [[3.2,4.8],[6,5.8],[6.2,8.2],[4.6,10],[2.2,10],[0.6,8.5]]] },
+      '4': { w: 7, s: [[[5,10],[5,0],[0.5,6.8],[6.6,6.8]]] },
+      '5': { w: 7, s: [[[6,0],[1.2,0],[1,4.4],[4.5,4.2],[6.2,6],[6.2,8.2],[4.5,10],[2,10],[0.6,8.6]]] },
+      '6': { w: 7, s: [[[5.5,1],[3.8,0],[2,0],[0.7,2.5],[0.7,7.8],[2.2,10],[4.8,10],[6.2,8],[6,5.8],[4.2,4.6],[1,5.4]]] },
+      '7': { w: 7, s: [[[0.6,0],[6.4,0],[2.4,10]]] },
+      '8': { w: 7, s: [[[3.5,4.6],[1.4,3.6],[1.2,1.6],[2.6,0],[4.4,0],[5.8,1.6],[5.6,3.6],[3.5,4.6],[1.2,6],[1,8.3],[2.4,10],[4.6,10],[6,8.3],[5.8,6],[3.5,4.6]]] },
+      '9': { w: 7, s: [[[6,4.6],[4.2,5.4],[2,5],[0.7,3.2],[1,1.2],[2.6,0],[4.8,0],[6.2,2],[6.2,7.5],[4.6,10],[2.2,10],[1,9]]] },
+      '.': { w: 3, s: [[[1.5,9],[1.5,10]]] },
+      ',': { w: 3, s: [[[1.7,9],[1.2,11.5]]] },
+      '!': { w: 3, s: [[[1.5,0],[1.5,7.2]], [[1.5,9],[1.5,10]]] },
+      '?': { w: 6, s: [[[0.8,2],[2.2,0],[4.5,0],[5.6,1.8],[5.2,3.8],[3,5.4],[3,7.2]], [[3,9],[3,10]]] },
+      '-': { w: 5, s: [[[0.8,5.5],[4.2,5.5]]] },
+      ' ': { w: 4.5, s: [] }
+    };
+
+    let blockData = {};
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) blockData = JSON.parse(saved);
+    } catch (_) {}
+
+    const canvasRefs = {};
+
+    function saveBlocksToStorage(msg = 'Gespeichert') {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(blockData));
+      const count = Object.values(blockData).filter(b => b && Array.isArray(b.s) && b.s.length > 0).length;
+      document.getElementById('saveInfo').textContent =
+        `${msg} (${new Date().toLocaleTimeString('de-DE')}) | Gefüllte 4×4-Blöcke: ${count}`;
+    }
+
+    function draw4x4Block(key) {
+      const ref = canvasRefs[key];
+      if (!ref) return;
+      const { canvas, ctx } = ref;
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#dbeafe';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 4; i++) {
+        const p = (w / 4) * i;
+        ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(w, p); ctx.stroke();
+      }
+
+      const baseY = h * 0.75;
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(0, baseY); ctx.lineTo(w, baseY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const entry = blockData[key];
+      if (entry && Array.isArray(entry.raw)) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        for (const st of entry.raw) {
+          if (!st.length) continue;
+          ctx.beginPath();
+          ctx.moveTo(st[0].x, st[0].y);
+          for (let i = 1; i < st.length; i++) ctx.lineTo(st[i].x, st[i].y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function normalizeBlock(rawStrokes, w, h) {
+      let minX = Infinity, maxX = -Infinity;
+      for (const st of rawStrokes) {
+        for (const p of st) {
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+        }
+      }
+      if (!Number.isFinite(minX)) return null;
+      const glyphW = Math.max(2.5, ((maxX - minX) / w) * 10);
+      const s = rawStrokes
+        .map(st => st.map(p => [
+          Number((((p.x - minX) / w) * 10).toFixed(2)),
+          Number(((p.y / h) * 13.33).toFixed(2))
+        ]))
+        .filter(st => st.length >= 2);
+      if (!s.length) return null;
+      return { w: Number(glyphW.toFixed(2)), s, raw: rawStrokes };
+    }
+
+    function renderRows() {
+      const filter = document.getElementById('filterGroup').value;
+      const container = document.getElementById('rowsContainer');
+      container.innerHTML = '';
+
+      const items = filter === 'ALL'
+        ? [...GROUPS.UPPER, ...GROUPS.LOWER, ...GROUPS.EXTRA]
+        : GROUPS[filter];
+
+      for (const { ch, count } of items) {
+        const row = document.createElement('div');
+        row.className = 'char-row';
+
+        const badge = document.createElement('div');
+        badge.className = 'char-label';
+        badge.textContent = ch;
+        row.appendChild(badge);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'blocks-wrap';
+
+        for (let b = 1; b <= count; b++) {
+          const key = `${ch}_${b}`;
+          const box = document.createElement('div');
+          box.className = 'block-box';
+
+          const meta = document.createElement('div');
+          meta.className = 'block-meta';
+          meta.innerHTML = `<span>Block ${b}/${count}</span>`;
+
+          const clrBtn = document.createElement('button');
+          clrBtn.type = 'button';
+          clrBtn.className = 'mini-btn';
+          clrBtn.textContent = 'Leeren';
+          clrBtn.addEventListener('click', () => {
+            delete blockData[key];
+            draw4x4Block(key);
+            saveBlocksToStorage(`Block ${ch} #${b} geleert`);
+          });
+          meta.appendChild(clrBtn);
+
+          const c = document.createElement('canvas');
+          c.className = 'block-pad';
+          c.width = 128;
+          c.height = 128;
+
+          let drawingStroke = null;
+          const getPt = e => {
+            const r = c.getBoundingClientRect();
+            return {
+              x: (e.clientX - r.left) * (c.width / r.width),
+              y: (e.clientY - r.top) * (c.height / r.height)
+            };
+          };
+
+          c.addEventListener('pointerdown', e => {
+            c.setPointerCapture(e.pointerId);
+            if (!blockData[key] || !Array.isArray(blockData[key].raw)) {
+              blockData[key] = { w: 7, s: [], raw: [] };
+            }
+            drawingStroke = [getPt(e)];
+            blockData[key].raw.push(drawingStroke);
+            draw4x4Block(key);
+          });
+
+          c.addEventListener('pointermove', e => {
+            if (!drawingStroke) return;
+            const pt = getPt(e);
+            const last = drawingStroke[drawingStroke.length - 1];
+            if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.5) {
+              drawingStroke.push(pt);
+              draw4x4Block(key);
+            }
+          });
+
+          const finishStroke = () => {
+            if (!drawingStroke) return;
+            drawingStroke = null;
+            const norm = normalizeBlock(blockData[key].raw, c.width, c.height);
+            if (norm) {
+              blockData[key] = norm;
+              saveBlocksToStorage(`Gespeichert: ${ch} (Block ${b})`);
+            }
+          };
+
+          c.addEventListener('pointerup', finishStroke);
+          c.addEventListener('pointercancel', finishStroke);
+
+          canvasRefs[key] = { canvas: c, ctx: c.getContext('2d') };
+          box.appendChild(meta);
+          box.appendChild(c);
+          wrap.appendChild(box);
+          draw4x4Block(key);
+        }
+
+        row.appendChild(wrap);
+        container.appendChild(row);
+      }
+    }
+
+    document.getElementById('filterGroup').addEventListener('change', renderRows);
+    document.getElementById('saveNowBtn').addEventListener('click', () => saveBlocksToStorage('Manuell gespeichert'));
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(blockData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ttw_handschrift_4x4.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importJsonFile').addEventListener('change', async e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      blockData = JSON.parse(await f.text());
+      saveBlocksToStorage('JSON geladen');
+      renderRows();
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      blockData = {};
+      saveBlocksToStorage('Alle Blöcke geleert');
+      renderRows();
+    });
+
+    function pickRandomGlyph(ch) {
+      const maxB = LOWER.includes(ch) ? 3 : 2;
+      const candidates = [];
+      for (let b = 1; b <= maxB; b++) {
+        const entry = blockData[`${ch}_${b}`];
+        if (entry && Array.isArray(entry.s) && entry.s.length > 0) candidates.push(entry);
+      }
+      if (candidates.length > 0) {
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+      return FALLBACK_GLYPHS[ch] || FALLBACK_GLYPHS[ch.toUpperCase()] || { w: 4.5, s: [] };
+    }
+
+    function textToPagedSegments(text, opts) {
+      const scale = opts.fontSize / 10;
+      const bottomLimit = Math.max(200, opts.pageHeight - 30);
+      const segs = [];
+      let page = 0;
+      let curX = opts.startX;
+      let curY = opts.startY;
+
+      function advanceLine() {
+        curX = opts.startX;
+        curY += opts.lineGap;
+        if (curY + opts.fontSize > bottomLimit) {
+          page++;
+          curY = opts.startY;
+        }
+      }
+
+      for (const ch of text) {
+        if (ch === '\n') {
+          advanceLine();
+          continue;
+        }
+        if (ch === ' ') {
+          curX += 4.5 * scale;
+          if (curX > opts.startX + opts.maxWidth) advanceLine();
+          continue;
+        }
+        const g = pickRandomGlyph(ch);
+        const adv = (g.w + 1.5) * scale;
+        if (curX + adv > opts.startX + opts.maxWidth) {
+          advanceLine();
+        }
+        const yPageOffset = page * opts.pageHeight;
+        for (const poly of g.s) {
+          for (let i = 0; i + 1 < poly.length; i++) {
+            segs.push({
+              page,
+              x1: curX + poly[i][0] * scale,
+              y1: curY + poly[i][1] * scale,
+              x2: curX + poly[i+1][0] * scale,
+              y2: curY + poly[i+1][1] * scale,
+              absY1: yPageOffset + curY + poly[i][1] * scale,
+              absY2: yPageOffset + curY + poly[i+1][1] * scale
+            });
+          }
+        }
+        curX += adv;
+      }
+      return { segs, totalPages: page + 1 };
+    }
+
+    function getCurrentLayoutOpts() {
+      return {
+        fontSize: Number(document.getElementById('fontSize').value) || 29.4,
+        lineGap: Number(document.getElementById('lineGap').value) || 58.8,
+        startX: Number(document.getElementById('startX').value) || 58.8,
+        startY: Number(document.getElementById('startY').value) || 58.8,
+        maxWidth: Number(document.getElementById('maxWidth').value) || 720,
+        pageHeight: Number(document.getElementById('pageHeight').value) || 1050
+      };
+    }
+
+    let cachedPreviewData = null;
+
+    function renderPreview(recompute = true) {
+      const pCanvas = document.getElementById('previewCanvas');
+      const pCtx = pCanvas.getContext('2d');
+      const text = document.getElementById('textInput').value;
+      const opts = getCurrentLayoutOpts();
+
+      if (recompute || !cachedPreviewData) {
+        cachedPreviewData = textToPagedSegments(text, opts);
+      }
+
+      const { segs, totalPages } = cachedPreviewData;
+      if (previewPageIndex >= totalPages) previewPageIndex = Math.max(0, totalPages - 1);
+
+      const gridStep = 29.4;
+      pCanvas.width = 850;
+      pCanvas.height = Math.round(opts.pageHeight);
+
+      pCtx.fillStyle = '#ffffff';
+      pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
+
+      pCtx.strokeStyle = '#dbeafe';
+      pCtx.lineWidth = 1;
+      for (let x = 0; x <= pCanvas.width; x += gridStep) {
+        pCtx.beginPath(); pCtx.moveTo(x, 0); pCtx.lineTo(x, pCanvas.height); pCtx.stroke();
+      }
+      for (let y = 0; y <= pCanvas.height; y += gridStep) {
+        pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(pCanvas.width, y); pCtx.stroke();
+      }
+
+      pCtx.strokeStyle = '#0f172a';
+      pCtx.lineWidth = 2;
+      pCtx.lineCap = 'round';
+      for (const s of segs) {
+        if (s.page !== previewPageIndex) continue;
+        pCtx.beginPath();
+        pCtx.moveTo(s.x1, s.y1);
+        pCtx.lineTo(s.x2, s.y2);
+        pCtx.stroke();
+      }
+
+      document.getElementById('previewMeta').textContent =
+        `TtW Vorschau: Seite ${previewPageIndex + 1} von ${totalPages} | Segmente gesamt: ${segs.length}`;
+    }
+
+    ['textInput', 'fontSize', 'lineGap', 'startX', 'startY', 'maxWidth', 'pageHeight'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        renderPreview(true);
+      });
+    });
+
+    document.getElementById('prevPreviewPageBtn').addEventListener('click', () => {
+      previewPageIndex = Math.max(0, previewPageIndex - 1);
+      renderPreview(false);
+    });
+
+    document.getElementById('nextPreviewPageBtn').addEventListener('click', () => {
+      const maxP = (cachedPreviewData?.totalPages || 1) - 1;
+      previewPageIndex = Math.min(maxP, previewPageIndex + 1);
+      renderPreview(false);
+    });
+
+    document.getElementById('rerollPreviewBtn').addEventListener('click', () => {
+      renderPreview(true);
+    });
+
+    function concatBytes(arrays) {
+      const total = arrays.reduce((s, a) => s + a.length, 0);
+      const out = new Uint8Array(total);
+      let off = 0;
+      for (const a of arrays) { out.set(a, off); off += a.length; }
+      return out;
+    }
+
+    function genUUID() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16).toUpperCase();
+      });
+    }
+
+    function buildSegmentRecord(templateRec, seg) {
+      const rec = new Uint8Array(templateRec);
+      const dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
+      const newUuid = new TextEncoder().encode(genUUID());
+      for (let i = 0; i < rec.length - 38; i++) {
+        if (rec[i] === 0x0a && rec[i+1] === 0x24) {
+          rec.set(newUuid, i + 2);
+        }
+      }
+      for (let i = 0; i < rec.length - 28; i++) {
+        if (
+          rec[i] === 0x4a && rec[i+1] === 0x23 &&
+          rec[i+2] === 0x0a && rec[i+3] === 0x18 &&
+          rec[i+4] === 0x0a && rec[i+5] === 0x0a && rec[i+6] === 0x0d
+        ) {
+          dv.setFloat32(i + 7, seg.x1, true);
+          dv.setFloat32(i + 12, seg.absY1, true);
+          dv.setFloat32(i + 19, seg.x2, true);
+          dv.setFloat32(i + 24, seg.absY2, true);
+          break;
+        }
+      }
+      return rec;
+    }
+
+    async function inflateRaw(uint8) {
+      const ds = new DecompressionStream('deflate-raw');
+      const w = ds.writable.getWriter(); w.write(uint8); w.close();
+      return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+    }
+
+    async function deflateRaw(uint8) {
+      const cs = new CompressionStream('deflate-raw');
+      const w = cs.writable.getWriter(); w.write(uint8); w.close();
+      return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+    }
+
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let k = 0; k < 8; k++) crc = (crc & 1) ? (0xEDB88320 ^ (crc >>> 1)) : (crc >>> 1);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function parseZip(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      const bytes = new Uint8Array(arrayBuffer);
+      const dec = new TextDecoder('utf-8');
+      let eocd = -1;
+      for (let i = bytes.length - 22; i >= 0; i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd === -1) throw new Error('Kein ZIP-Archiv.');
+      const total = view.getUint16(eocd + 10, true);
+      let cdOff = view.getUint32(eocd + 16, true);
+      const entries = [];
+      for (let i = 0; i < total; i++) {
+        const compMethod = view.getUint16(cdOff + 10, true);
+        const modTime = view.getUint16(cdOff + 12, true);
+        const modDate = view.getUint16(cdOff + 14, true);
+        const crc = view.getUint32(cdOff + 16, true);
+        const compSize = view.getUint32(cdOff + 20, true);
+        const uncompSize = view.getUint32(cdOff + 24, true);
+        const nameLen = view.getUint16(cdOff + 28, true);
+        const extraLen = view.getUint16(cdOff + 30, true);
+        const commentLen = view.getUint16(cdOff + 32, true);
+        const localOff = view.getUint32(cdOff + 42, true);
+        const name = dec.decode(bytes.slice(cdOff + 46, cdOff + 46 + nameLen));
+        const lNameLen = view.getUint16(localOff + 26, true);
+        const lExtraLen = view.getUint16(localOff + 28, true);
+        const dataStart = localOff + 30 + lNameLen + lExtraLen;
+        entries.push({ name, compMethod, modTime, modDate, crc, compSize, uncompSize, compressedData: bytes.slice(dataStart, dataStart + compSize) });
+        cdOff += 46 + nameLen + extraLen + commentLen;
+      }
+      return entries;
+    }
+
+    function buildZip(entries) {
+      const enc = new TextEncoder();
+      const localParts = [], cdParts = [];
+      let off = 0;
+      for (const e of entries) {
+        const nb = enc.encode(e.name);
+        const lh = new ArrayBuffer(30 + nb.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(8, e.compMethod, true);
+        lv.setUint16(10, e.modTime || 0, true); lv.setUint16(12, e.modDate || 0, true);
+        lv.setUint32(14, e.crc, true); lv.setUint32(18, e.compressedData.length, true);
+        lv.setUint32(22, e.uncompSize, true); lv.setUint16(26, nb.length, true);
+        new Uint8Array(lh).set(nb, 30);
+        localParts.push(new Uint8Array(lh), e.compressedData);
+
+        const ch = new ArrayBuffer(46 + nb.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint16(10, e.compMethod, true); cv.setUint16(12, e.modTime || 0, true); cv.setUint16(14, e.modDate || 0, true);
+        cv.setUint32(16, e.crc, true); cv.setUint32(20, e.compressedData.length, true); cv.setUint32(24, e.uncompSize, true);
+        cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true);
+        new Uint8Array(ch).set(nb, 46);
+        cdParts.push(new Uint8Array(ch));
+        off += lh.byteLength + e.compressedData.length;
+      }
+      const cd = concatBytes(cdParts);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cd.length, true); ev.setUint32(16, off, true);
+      return concatBytes([...localParts, cd, new Uint8Array(eocd)]);
+    }
+
+    document.getElementById('buildBtn').addEventListener('click', async () => {
+      const status = document.getElementById('status');
+      const file = document.getElementById('tplFile').files[0];
+      const text = document.getElementById('textInput').value;
+      if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage auswählen.'; return; }
+
+      try {
+        const buf = await file.arrayBuffer();
+        const entries = parseZip(buf);
+        const noteEntry = entries.find(e => e.name.startsWith('notes/'));
+        if (!noteEntry) throw new Error('Kein notes/-Eintrag gefunden.');
+
+        const raw = noteEntry.compMethod === 8 ? await inflateRaw(noteEntry.compressedData) : noteEntry.compressedData;
+        const recStarts = [];
+        for (let i = 0; i < raw.length - 3; i++) {
+          if (raw[i] === 0x45 && raw[i+1] === 0x0a && raw[i+2] === 0x24) recStarts.push(i);
+        }
+        if (!recStarts.length) throw new Error('Kein 45-Record in Vorlage gefunden.');
+        const templateRec = raw.slice(recStarts[0], recStarts.length > 1 ? recStarts[1] : raw.length);
+
+        const opts = getCurrentLayoutOpts();
+        const { segs, totalPages } = textToPagedSegments(text, opts);
+
+        const newRecords = segs.map(seg => buildSegmentRecord(templateRec, seg));
+        const finalNote = concatBytes(newRecords);
+        const comp = await deflateRaw(finalNote);
+
+        noteEntry.compMethod = 8;
+        noteEntry.uncompSize = finalNote.length;
+        noteEntry.compSize = comp.length;
+        noteEntry.crc = crc32(finalNote);
+        noteEntry.compressedData = comp;
+
+        const outZip = buildZip(entries);
+        const blob = new Blob([outZip], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'TtW_Handschrift.goodnotes';
+        a.click();
+        URL.revokeObjectURL(url);
+
+        status.textContent =
+          `TtW Export fertig!\n` +
+          `Berechnete Seiten: ${totalPages} | Erzeugte Segmente: ${newRecords.length}\n` +
+          `Datei "TtW_Handschrift.goodnotes" heruntergeladen.`;
+      } catch (err) {
+        status.textContent = 'Fehler: ' + err.message;
+      }
+    });
+
+    saveBlocksToStorage('Bereit');
+    navigateTo('home');
+  </script>
+</body>
+</html>
