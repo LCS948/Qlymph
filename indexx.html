@@ -17,8 +17,6 @@
       --blue: #1d4ed8;
       --blue-mid: #2563eb;
       --blue-soft: #dbeafe;
-      --grid-line: #dbeafe;
-      --grid-major: #93c5fd;
     }
 
     * {
@@ -43,6 +41,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand-tag {
@@ -90,7 +89,7 @@
     }
 
     .gate-box, .home-box {
-      max-width: 620px;
+      max-width: 640px;
       margin: 36px auto;
       border: 2px solid var(--ink);
       box-shadow: 6px 6px 0 var(--ink);
@@ -116,25 +115,11 @@
       gap: 12px;
     }
 
-    .home-card.accent-orange {
-      background: var(--orange-soft);
-    }
+    .home-card.accent-orange { background: var(--orange-soft); }
+    .home-card.accent-blue { background: var(--bg-tint); }
 
-    .home-card.accent-blue {
-      background: var(--bg-tint);
-    }
-
-    .home-card-title {
-      font-weight: 800;
-      font-size: 1.05rem;
-      color: var(--ink);
-    }
-
-    .home-card-desc {
-      font-size: 0.86rem;
-      color: var(--ink-muted);
-      line-height: 1.45;
-    }
+    .home-card-title { font-weight: 800; font-size: 1.05rem; color: var(--ink); }
+    .home-card-desc { font-size: 0.86rem; color: var(--ink-muted); line-height: 1.45; }
 
     .topbar {
       display: flex;
@@ -187,11 +172,7 @@
       align-items: flex-end;
     }
 
-    .block-box {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .block-box { display: flex; flex-direction: column; gap: 4px; }
 
     .block-meta {
       display: flex;
@@ -214,9 +195,7 @@
       cursor: crosshair;
     }
 
-    canvas.block-pad:hover {
-      border-color: var(--blue-mid);
-    }
+    canvas.block-pad:hover { border-color: var(--blue-mid); }
 
     .mini-btn {
       border: 1px solid var(--ink);
@@ -246,36 +225,16 @@
       transition: transform 0.06s ease, background 0.12s ease;
     }
 
-    button:hover {
-      background: var(--orange-dark);
-    }
+    button:hover { background: var(--orange-dark); }
+    button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+    button.secondary { background: var(--blue); color: #ffffff; }
+    button.secondary:hover { background: var(--blue-mid); }
+    button.ghost { background: #ffffff; color: var(--ink); }
+    button.ghost:hover { background: var(--bg-tint); }
 
-    button:active {
-      transform: translate(1px, 1px);
-      box-shadow: 1px 1px 0 var(--ink);
-    }
-
-    button.secondary {
-      background: var(--blue);
-      color: #ffffff;
-    }
-
-    button.secondary:hover {
-      background: var(--blue-mid);
-    }
-
-    button.ghost {
-      background: #ffffff;
-      color: var(--ink);
-    }
-
-    button.ghost:hover {
-      background: var(--bg-tint);
-    }
-
-    .grid {
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
       margin: 12px 0;
     }
@@ -306,11 +265,7 @@
       outline-offset: 0;
     }
 
-    textarea {
-      min-height: 98px;
-      resize: vertical;
-      margin-top: 2px;
-    }
+    textarea { min-height: 110px; resize: vertical; margin-top: 2px; }
 
     .preview-wrap {
       border: 2px solid var(--ink);
@@ -363,22 +318,9 @@
       padding: 10px;
     }
 
-    .scroll-list {
-      max-height: 540px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    ol.tutorial-list {
-      margin: 8px 0 0;
-      padding-left: 20px;
-      font-size: 0.88rem;
-      line-height: 1.55;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .scroll-list { max-height: 540px; overflow-y: auto; padding-right: 4px; }
+    ol.tutorial-list { margin: 8px 0 0; padding-left: 20px; font-size: 0.88rem; line-height: 1.55; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -420,7 +362,7 @@
       <div class="home-card accent-orange">
         <div>
           <div class="home-card-title">Neue Seite erstellen</div>
-          <div class="home-card-desc">Text eingeben, Vorschau ansehen, lange Texte auf Folgeseiten verteilen und als .goodnotes exportieren.</div>
+          <div class="home-card-desc">Schriftart wählen, Stiftgröße einstellen, Vokabeln anordnen lassen und als .goodnotes exportieren.</div>
         </div>
         <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
       </div>
@@ -428,7 +370,7 @@
       <div class="home-card accent-blue">
         <div>
           <div class="home-card-title">Eigene Handschrift (4×4)</div>
-          <div class="home-card-desc">Buchstaben und Sonderzeichen in 4×4-Blöcken zeichnen, speichern oder als JSON sichern.</div>
+          <div class="home-card-desc">Extra Vorlagen für Druckschrift und Schreibschrift in 4×4-Blöcken zeichnen und speichern.</div>
         </div>
         <button type="button" class="secondary" id="goTrainerBtn">Handschrift öffnen</button>
       </div>
@@ -452,40 +394,51 @@
       <h2>Vorlagen-Tutorial (Goodnotes Standardformat)</h2>
       <ol class="tutorial-list">
         <li><b>Goodnotes öffnen:</b> Neues Notizbuch anlegen, Namen vergeben und als Papiervorlage das <b>Goodnotes Standardformat</b> (Kästchen) wählen.</li>
-        <li><b>Striche setzen:</b> Auf der Seite ein paar Striche zeichnen, damit Goodnotes den <code>notes/</code>-Stream mit Geraden-Records anlegt.</li>
-        <li><b>Als .goodnotes exportieren:</b> Notizbuch exportieren → Format <b>.goodnotes</b> wählen und in „Dateien“ speichern.</li>
-        <li><b>Hier auswählen &amp; prüfen:</b> Vorlage unten wählen, Text eintippen, in der <b>Live-Vorschau</b> prüfen und herunterladen.</li>
+        <li><b>Striche setzen:</b> Auf der Seite ein paar Striche zeichnen, damit Goodnotes den <code>notes/</code>-Stream anlegt.</li>
+        <li><b>Als .goodnotes exportieren:</b> Notizbuch exportieren → Format <b>.goodnotes</b> wählen und speichern.</li>
+        <li><b>Hier auswählen &amp; prüfen:</b> Vorlage unten wählen, Text oder Vokabeln einfügen, Vorschau ansehen und herunterladen.</li>
       </ol>
     </div>
 
     <div class="panel">
-      <h2>Text, Layout &amp; Seiten-Duplizierung</h2>
+      <h2>Schrift, Stiftgröße &amp; Vokabel-Anordnung</h2>
       <label>
         1. Vorlage (.goodnotes im Standardformat) auswählen
         <input id="tplFile" type="file" accept=".goodnotes,.zip" />
       </label>
 
-      <label style="margin-top:10px;">
-        2. Text eingeben (bei langem Text wird automatisch auf weitere Seiten fortgesetzt)
-        <textarea id="textInput">Willkommen bei TtW (Text to Writing)! Wenn der Text länger wird und über das Ende der ersten Seite hinausgeht, wird automatisch auf die nächste Seite fortgesetzt.</textarea>
+      <div class="grid-2">
+        <label>
+          2. Schriftart wählen
+          <select id="scriptMode">
+            <option value="print">Druckschrift</option>
+            <option value="cursive">Schreibschrift (eigene Vorlage)</option>
+          </select>
+        </label>
+        <label>
+          3. Stiftgröße (pt, 29.4 = 1 Kästchen)
+          <input id="penSize" type="number" value="29.4" min="8" max="90" step="0.5" />
+        </label>
+      </div>
+
+      <label style="margin-top:6px;">
+        4. Text oder kopierte Vokabeln einfügen (startet immer automatisch oben links)
+        <textarea id="textInput">to run / rennen - He runs fast every morning.
+to learn / lernen - We learn English together.
+house / Haus</textarea>
       </label>
 
-      <div class="grid">
-        <label>Schriftgröße (pt)<input id="fontSize" type="number" value="29.4" step="0.1" /></label>
-        <label>Zeilenabstand (pt)<input id="lineGap" type="number" value="58.8" step="0.1" /></label>
-        <label>Start X<input id="startX" type="number" value="58.8" step="0.1" /></label>
-        <label>Start Y<input id="startY" type="number" value="58.8" step="0.1" /></label>
-        <label>Max. Breite<input id="maxWidth" type="number" value="720" step="1" /></label>
-        <label>Seiten-Höhe (pt)<input id="pageHeight" type="number" value="1050" step="10" /></label>
+      <div class="toolbar" style="margin-top:10px;">
+        <button type="button" class="secondary" id="formatVocabBtn">Vokabeln anordnen (Englisch + --- + Satz)</button>
+        <button type="button" class="ghost" id="rerollPreviewBtn">Zufallsvarianten neu würfeln</button>
       </div>
 
       <div class="preview-wrap">
         <div class="preview-header">
-          <span id="previewMeta">Vorschau: Seite 1 von 1</span>
+          <span id="previewMeta">TtW Vorschau: Seite 1 von 1</span>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <button type="button" class="mini-btn" id="prevPreviewPageBtn">Vorherige Seite</button>
             <button type="button" class="mini-btn" id="nextPreviewPageBtn">Nächste Seite</button>
-            <button type="button" class="mini-btn" id="rerollPreviewBtn">Zufallsvarianten neu würfeln</button>
           </div>
         </div>
         <canvas id="previewCanvas" width="850" height="1050"></canvas>
@@ -510,21 +463,25 @@
     </div>
 
     <div class="panel">
-      <h2>Groß 2x, Klein 3x, Sonderzeichen 2x – je 4×4 Raster</h2>
+      <h2>Extra Vorlage für Druckschrift oder Schreibschrift zeichnen</h2>
       <div class="toolbar">
-        <button type="button" id="saveNowBtn">Jetzt speichern</button>
-        <button type="button" class="secondary" id="exportJsonBtn">JSON herunterladen</button>
-        <label style="flex-direction:row; align-items:center; padding:7px 11px; cursor:pointer; margin:0; background:var(--blue-soft);">
-          <span>JSON laden</span>
-          <input id="importJsonFile" type="file" accept=".json" style="display:none;" />
-        </label>
+        <select id="trainerStyleSelect" style="width:auto; padding:8px 10px; font-weight:700;">
+          <option value="print">Vorlage: Druckschrift</option>
+          <option value="cursive">Vorlage: Schreibschrift (extra)</option>
+        </select>
         <select id="filterGroup" style="width:auto; padding:8px 10px;">
           <option value="ALL">Alle Zeichen anzeigen</option>
           <option value="UPPER">Nur Großbuchstaben (2 Blöcke)</option>
           <option value="LOWER">Nur Kleinbuchstaben (3 Blöcke)</option>
           <option value="EXTRA">Zahlen &amp; Sonderzeichen (2 Blöcke)</option>
         </select>
-        <button type="button" class="ghost" id="clearAllBtn">Alles löschen</button>
+        <button type="button" id="saveNowBtn">Jetzt speichern</button>
+        <button type="button" class="secondary" id="exportJsonBtn">JSON herunterladen</button>
+        <label style="flex-direction:row; align-items:center; padding:7px 11px; cursor:pointer; margin:0; background:var(--blue-soft);">
+          <span>JSON laden</span>
+          <input id="importJsonFile" type="file" accept=".json" style="display:none;" />
+        </label>
+        <button type="button" class="ghost" id="clearAllBtn">Stil löschen</button>
       </div>
       <div id="saveInfo" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.8rem; font-weight:700; color:var(--blue); margin-bottom:10px;">
         Automatisch im Browser gespeichert.
@@ -534,70 +491,21 @@
   </div>
 
   <script>
-    // --- STARTCODE & NAVIGATION ---
     const ACCESS_CODE = 'GN-2026-START';
     const DEVICE_AUTH_KEY = 'gn_device_unlocked_v14';
+    const STORAGE_KEY_V2 = 'ttw_blocks_styles_v1';
+    const LEGACY_PRINT_KEY = 'gn_4x4_blocks_v13';
+
+    // Feste, unkomplizierte Start- & Seitenwerte
+    const FIXED_START_X = 58.8;
+    const FIXED_START_Y = 58.8;
+    const FIXED_MAX_WIDTH = 720;
+    const FIXED_PAGE_HEIGHT = 1050;
+
     let currentView = 'home';
     let previewPageIndex = 0;
+    let cachedPreviewData = null;
 
-    function isDeviceUnlocked() {
-      try { return localStorage.getItem(DEVICE_AUTH_KEY) === 'true'; }
-      catch (_) { return false; }
-    }
-
-    function updateHomeSummary() {
-      const filled = Object.values(blockData).filter(b => b && Array.isArray(b.s) && b.s.length > 0).length;
-      const hasTpl = Boolean(document.getElementById('tplFile').files[0]);
-      document.getElementById('homeSummary').textContent =
-        `TtW Status | Gespeicherte 4×4-Blöcke: ${filled} | Vorlage gewählt: ${hasTpl ? 'Ja' : 'Nein (auf „Neue Seite erstellen“ wählbar)'}`;
-    }
-
-    function navigateTo(view) {
-      currentView = view;
-      const unlocked = isDeviceUnlocked();
-      document.getElementById('gateScreen').classList.toggle('hidden', unlocked);
-      document.getElementById('homeScreen').classList.toggle('hidden', !unlocked || view !== 'home');
-      document.getElementById('pageView').classList.toggle('hidden', !unlocked || view !== 'page');
-      document.getElementById('trainerView').classList.toggle('hidden', !unlocked || view !== 'trainer');
-      if (unlocked && view === 'home') updateHomeSummary();
-      if (unlocked && view === 'trainer') renderRows();
-      if (unlocked && view === 'page') renderPreview();
-    }
-
-    function lockDevice() {
-      localStorage.removeItem(DEVICE_AUTH_KEY);
-      navigateTo('home');
-    }
-
-    document.getElementById('unlockBtn').addEventListener('click', () => {
-      const entered = document.getElementById('codeInput').value.trim();
-      const msg = document.getElementById('gateMsg');
-      if (entered === ACCESS_CODE) {
-        localStorage.setItem(DEVICE_AUTH_KEY, 'true');
-        document.getElementById('codeInput').value = '';
-        msg.textContent = '';
-        navigateTo('home');
-      } else {
-        msg.textContent = 'Falscher Startcode.';
-      }
-    });
-
-    document.getElementById('codeInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') document.getElementById('unlockBtn').click();
-    });
-
-    document.getElementById('goNewPageBtn').addEventListener('click', () => navigateTo('page'));
-    document.getElementById('goTrainerBtn').addEventListener('click', () => navigateTo('trainer'));
-    document.getElementById('backFromPageBtn').addEventListener('click', () => navigateTo('home'));
-    document.getElementById('backFromTrainerBtn').addEventListener('click', () => navigateTo('home'));
-
-    document.getElementById('homeLockBtn').addEventListener('click', lockDevice);
-    document.getElementById('lockFromPageBtn').addEventListener('click', lockDevice);
-    document.getElementById('lockFromTrainerBtn').addEventListener('click', lockDevice);
-    document.getElementById('tplFile').addEventListener('change', updateHomeSummary);
-
-    // --- TtW HANDSCHRIFT-LOGIK ---
-    const STORAGE_KEY = 'gn_4x4_blocks_v13';
     const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
     const LOWER = 'abcdefghijklmnopqrstuvwxyzäöüß'.split('');
     const EXTRA = '0123456789.,!?-:;()/+=?"'.split('');
@@ -679,22 +587,112 @@
       ' ': { w: 4.5, s: [] }
     };
 
-    let blockData = {};
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) blockData = JSON.parse(saved);
-    } catch (_) {}
+    // styleStore = { print: { [key]: glyph }, cursive: { [key]: glyph } }
+    let styleStore = { print: {}, cursive: {} };
 
-    const canvasRefs = {};
-
-    function saveBlocksToStorage(msg = 'Gespeichert') {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(blockData));
-      const count = Object.values(blockData).filter(b => b && Array.isArray(b.s) && b.s.length > 0).length;
-      document.getElementById('saveInfo').textContent =
-        `${msg} (${new Date().toLocaleTimeString('de-DE')}) | Gefüllte 4×4-Blöcke: ${count}`;
+    function loadStyleStore() {
+      try {
+        const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          styleStore = {
+            print: parsed.print || {},
+            cursive: parsed.cursive || {}
+          };
+          return;
+        }
+        const rawLegacy = localStorage.getItem(LEGACY_PRINT_KEY);
+        if (rawLegacy) {
+          styleStore.print = JSON.parse(rawLegacy) || {};
+        }
+      } catch (_) {}
     }
 
-    function draw4x4Block(key) {
+    loadStyleStore();
+
+    function getActiveTrainerStyle() {
+      return document.getElementById('trainerStyleSelect').value || 'print';
+    }
+
+    function getActivePageStyle() {
+      return document.getElementById('scriptMode').value || 'print';
+    }
+
+    function saveBlocksToStorage(msg = 'Gespeichert') {
+      localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(styleStore));
+      localStorage.setItem(LEGACY_PRINT_KEY, JSON.stringify(styleStore.print));
+      const styleKey = getActiveTrainerStyle();
+      const map = styleStore[styleKey] || {};
+      const count = Object.values(map).filter(b => b && Array.isArray(b.s) && b.s.length > 0).length;
+      const label = styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift';
+      document.getElementById('saveInfo').textContent =
+        `${msg} (${new Date().toLocaleTimeString('de-DE')}) | ${label} – gefüllte 4×4-Blöcke: ${count}`;
+    }
+
+    function isDeviceUnlocked() {
+      try { return localStorage.getItem(DEVICE_AUTH_KEY) === 'true'; }
+      catch (_) { return false; }
+    }
+
+    function updateHomeSummary() {
+      const pCount = Object.values(styleStore.print || {}).filter(b => b && Array.isArray(b.s) && b.s.length > 0).length;
+      const cCount = Object.values(styleStore.cursive || {}).filter(b => b && Array.isArray(b.s) && b.s.length > 0).length;
+      const hasTpl = Boolean(document.getElementById('tplFile').files[0]);
+      document.getElementById('homeSummary').textContent =
+        `TtW Status | Druckschrift-Blöcke: ${pCount} | Schreibschrift-Blöcke: ${cCount} | Vorlage: ${hasTpl ? 'Ja' : 'Nein'}`;
+    }
+
+    function navigateTo(view) {
+      currentView = view;
+      const unlocked = isDeviceUnlocked();
+      document.getElementById('gateScreen').classList.toggle('hidden', unlocked);
+      document.getElementById('homeScreen').classList.toggle('hidden', !unlocked || view !== 'home');
+      document.getElementById('pageView').classList.toggle('hidden', !unlocked || view !== 'page');
+      document.getElementById('trainerView').classList.toggle('hidden', !unlocked || view !== 'trainer');
+      if (unlocked && view === 'home') updateHomeSummary();
+      if (unlocked && view === 'trainer') {
+        renderRows();
+        saveBlocksToStorage('Bereit');
+      }
+      if (unlocked && view === 'page') renderPreview(true);
+    }
+
+    function lockDevice() {
+      localStorage.removeItem(DEVICE_AUTH_KEY);
+      navigateTo('home');
+    }
+
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+      const entered = document.getElementById('codeInput').value.trim();
+      const msg = document.getElementById('gateMsg');
+      if (entered === ACCESS_CODE) {
+        localStorage.setItem(DEVICE_AUTH_KEY, 'true');
+        document.getElementById('codeInput').value = '';
+        msg.textContent = '';
+        navigateTo('home');
+      } else {
+        msg.textContent = 'Falscher Startcode.';
+      }
+    });
+
+    document.getElementById('codeInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('unlockBtn').click();
+    });
+
+    document.getElementById('goNewPageBtn').addEventListener('click', () => navigateTo('page'));
+    document.getElementById('goTrainerBtn').addEventListener('click', () => navigateTo('trainer'));
+    document.getElementById('backFromPageBtn').addEventListener('click', () => navigateTo('home'));
+    document.getElementById('backFromTrainerBtn').addEventListener('click', () => navigateTo('home'));
+
+    document.getElementById('homeLockBtn').addEventListener('click', lockDevice);
+    document.getElementById('lockFromPageBtn').addEventListener('click', lockDevice);
+    document.getElementById('lockFromTrainerBtn').addEventListener('click', lockDevice);
+    document.getElementById('tplFile').addEventListener('change', updateHomeSummary);
+
+    // --- 4x4 BLÖCKE ZEICHNEN ---
+    const canvasRefs = {};
+
+    function draw4x4Block(styleKey, key) {
       const ref = canvasRefs[key];
       if (!ref) return;
       const { canvas, ctx } = ref;
@@ -712,12 +710,12 @@
       }
 
       const baseY = h * 0.75;
-      ctx.strokeStyle = '#1d4ed8';
+      ctx.strokeStyle = styleKey === 'cursive' ? '#ff5a1f' : '#1d4ed8';
       ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(0, baseY); ctx.lineTo(w, baseY); ctx.stroke();
       ctx.setLineDash([]);
 
-      const entry = blockData[key];
+      const entry = (styleStore[styleKey] || {})[key];
       if (entry && Array.isArray(entry.raw)) {
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 2.5;
@@ -752,6 +750,7 @@
     }
 
     function renderRows() {
+      const styleKey = getActiveTrainerStyle();
       const filter = document.getElementById('filterGroup').value;
       const container = document.getElementById('rowsContainer');
       container.innerHTML = '';
@@ -766,6 +765,7 @@
 
         const badge = document.createElement('div');
         badge.className = 'char-label';
+        if (styleKey === 'cursive') badge.style.background = '#ff5a1f';
         badge.textContent = ch;
         row.appendChild(badge);
 
@@ -786,8 +786,8 @@
           clrBtn.className = 'mini-btn';
           clrBtn.textContent = 'Leeren';
           clrBtn.addEventListener('click', () => {
-            delete blockData[key];
-            draw4x4Block(key);
+            delete styleStore[styleKey][key];
+            draw4x4Block(styleKey, key);
             saveBlocksToStorage(`Block ${ch} #${b} geleert`);
           });
           meta.appendChild(clrBtn);
@@ -808,12 +808,12 @@
 
           c.addEventListener('pointerdown', e => {
             c.setPointerCapture(e.pointerId);
-            if (!blockData[key] || !Array.isArray(blockData[key].raw)) {
-              blockData[key] = { w: 7, s: [], raw: [] };
+            if (!styleStore[styleKey][key] || !Array.isArray(styleStore[styleKey][key].raw)) {
+              styleStore[styleKey][key] = { w: 7, s: [], raw: [] };
             }
             drawingStroke = [getPt(e)];
-            blockData[key].raw.push(drawingStroke);
-            draw4x4Block(key);
+            styleStore[styleKey][key].raw.push(drawingStroke);
+            draw4x4Block(styleKey, key);
           });
 
           c.addEventListener('pointermove', e => {
@@ -822,16 +822,16 @@
             const last = drawingStroke[drawingStroke.length - 1];
             if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.5) {
               drawingStroke.push(pt);
-              draw4x4Block(key);
+              draw4x4Block(styleKey, key);
             }
           });
 
           const finishStroke = () => {
             if (!drawingStroke) return;
             drawingStroke = null;
-            const norm = normalizeBlock(blockData[key].raw, c.width, c.height);
+            const norm = normalizeBlock(styleStore[styleKey][key].raw, c.width, c.height);
             if (norm) {
-              blockData[key] = norm;
+              styleStore[styleKey][key] = norm;
               saveBlocksToStorage(`Gespeichert: ${ch} (Block ${b})`);
             }
           };
@@ -843,7 +843,7 @@
           box.appendChild(meta);
           box.appendChild(c);
           wrap.appendChild(box);
-          draw4x4Block(key);
+          draw4x4Block(styleKey, key);
         }
 
         row.appendChild(wrap);
@@ -851,15 +851,21 @@
       }
     }
 
+    document.getElementById('trainerStyleSelect').addEventListener('change', () => {
+      renderRows();
+      saveBlocksToStorage('Stil gewechselt');
+    });
+
     document.getElementById('filterGroup').addEventListener('change', renderRows);
     document.getElementById('saveNowBtn').addEventListener('click', () => saveBlocksToStorage('Manuell gespeichert'));
 
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(blockData, null, 2)], { type: 'application/json' });
+      const styleKey = getActiveTrainerStyle();
+      const blob = new Blob([JSON.stringify({ style: styleKey, blocks: styleStore[styleKey] }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'ttw_handschrift_4x4.json';
+      a.download = `ttw_${styleKey}_4x4.json`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -867,28 +873,113 @@
     document.getElementById('importJsonFile').addEventListener('change', async e => {
       const f = e.target.files[0];
       if (!f) return;
-      blockData = JSON.parse(await f.text());
+      const parsed = JSON.parse(await f.text());
+      const styleKey = getActiveTrainerStyle();
+      if (parsed && parsed.blocks && typeof parsed.blocks === 'object') {
+        styleStore[styleKey] = parsed.blocks;
+      } else if (parsed && (parsed.print || parsed.cursive)) {
+        styleStore.print = parsed.print || styleStore.print;
+        styleStore.cursive = parsed.cursive || styleStore.cursive;
+      } else if (parsed && typeof parsed === 'object') {
+        styleStore[styleKey] = parsed;
+      }
       saveBlocksToStorage('JSON geladen');
       renderRows();
     });
 
     document.getElementById('clearAllBtn').addEventListener('click', () => {
-      blockData = {};
-      saveBlocksToStorage('Alle Blöcke geleert');
+      const styleKey = getActiveTrainerStyle();
+      styleStore[styleKey] = {};
+      saveBlocksToStorage('Aktuellen Stil geleert');
       renderRows();
     });
 
+    // --- VOKABEL-ANORDNUNG (ENGLISCH + --- + SATZ) ---
+    function arrangeVocabularyText(rawText) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (!lines.length) return '';
+
+      const formattedBlocks = [];
+      for (const line of lines) {
+        let sentence = '';
+        let pairPart = line;
+
+        // Trennt Beispielsatz am Bindestrich " - " ab, falls vorhanden
+        const dashSplit = line.split(/\s+-\s+/);
+        if (dashSplit.length >= 2) {
+          pairPart = dashSplit[0].trim();
+          sentence = dashSplit.slice(1).join(' - ').trim();
+        } else {
+          // Falls kein " - " vorhanden ist, prüft auf Satzende nach einem Slash/Doppelpunkt
+          const matchSentence = pairPart.match(/^(.*?)\s+([A-ZÄÖÜ][^.!?\n]{3,}[.!?])$/);
+          if (matchSentence && pairPart.includes('/')) {
+            pairPart = matchSentence[1].trim();
+            sentence = matchSentence[2].trim();
+          }
+        }
+
+        // Extrahiert den englischen Teil (z. B. bei "to run / rennen" oder "rennen / to run")
+        let englishPart = pairPart;
+        if (pairPart.includes('/')) {
+          const sides = pairPart.split('/').map(s => s.trim()).filter(Boolean);
+          const enCandidate = sides.find(s => /^(to\s+)?[a-zA-Z0-9\s'’-]+$/.test(s) && !/[äöüßÄÖÜ]/.test(s));
+          englishPart = enCandidate || sides[0] || pairPart;
+        } else if (pairPart.includes(':')) {
+          const sides = pairPart.split(':').map(s => s.trim()).filter(Boolean);
+          englishPart = sides[1] || sides[0] || pairPart;
+        }
+
+        const entryLines = [englishPart];
+        if (sentence) {
+          entryLines.push('---');
+          entryLines.push(sentence);
+        }
+        formattedBlocks.push(entryLines.join('\n'));
+      }
+
+      return formattedBlocks.join('\n\n');
+    }
+
+    document.getElementById('formatVocabBtn').addEventListener('click', () => {
+      const ta = document.getElementById('textInput');
+      ta.value = arrangeVocabularyText(ta.value);
+      previewPageIndex = 0;
+      renderPreview(true);
+      document.getElementById('status').textContent =
+        'Vokabeln angeordnet: Englisch links/oben, darunter bei Sätzen drei Trennstriche (---) und der Satz.';
+    });
+
+    // --- GLYPHEN-AUSWAHL & SEITEN-SEGMENTE ---
     function pickRandomGlyph(ch) {
+      const styleKey = getActivePageStyle();
+      const map = styleStore[styleKey] || {};
       const maxB = LOWER.includes(ch) ? 3 : 2;
       const candidates = [];
       for (let b = 1; b <= maxB; b++) {
-        const entry = blockData[`${ch}_${b}`];
+        const entry = map[`${ch}_${b}`];
         if (entry && Array.isArray(entry.s) && entry.s.length > 0) candidates.push(entry);
       }
       if (candidates.length > 0) {
         return candidates[Math.floor(Math.random() * candidates.length)];
       }
       return FALLBACK_GLYPHS[ch] || FALLBACK_GLYPHS[ch.toUpperCase()] || { w: 4.5, s: [] };
+    }
+
+    function getCurrentLayoutOpts() {
+      const fontSize = Math.max(8, Number(document.getElementById('penSize').value) || 29.4);
+      const lineGap = Number((fontSize * 2).toFixed(2));
+      return {
+        fontSize,
+        lineGap,
+        startX: FIXED_START_X,
+        startY: FIXED_START_Y,
+        maxWidth: FIXED_MAX_WIDTH,
+        pageHeight: FIXED_PAGE_HEIGHT
+      };
     }
 
     function textToPagedSegments(text, opts) {
@@ -942,19 +1033,6 @@
       return { segs, totalPages: page + 1 };
     }
 
-    function getCurrentLayoutOpts() {
-      return {
-        fontSize: Number(document.getElementById('fontSize').value) || 29.4,
-        lineGap: Number(document.getElementById('lineGap').value) || 58.8,
-        startX: Number(document.getElementById('startX').value) || 58.8,
-        startY: Number(document.getElementById('startY').value) || 58.8,
-        maxWidth: Number(document.getElementById('maxWidth').value) || 720,
-        pageHeight: Number(document.getElementById('pageHeight').value) || 1050
-      };
-    }
-
-    let cachedPreviewData = null;
-
     function renderPreview(recompute = true) {
       const pCanvas = document.getElementById('previewCanvas');
       const pCtx = pCanvas.getContext('2d');
@@ -985,7 +1063,7 @@
       }
 
       pCtx.strokeStyle = '#0f172a';
-      pCtx.lineWidth = 2;
+      pCtx.lineWidth = Math.max(1.5, opts.fontSize / 14);
       pCtx.lineCap = 'round';
       for (const s of segs) {
         if (s.page !== previewPageIndex) continue;
@@ -995,14 +1073,14 @@
         pCtx.stroke();
       }
 
+      const styleLabel = getActivePageStyle() === 'cursive' ? 'Schreibschrift' : 'Druckschrift';
       document.getElementById('previewMeta').textContent =
-        `TtW Vorschau: Seite ${previewPageIndex + 1} von ${totalPages} | Segmente gesamt: ${segs.length}`;
+        `TtW Vorschau (${styleLabel}) | Seite ${previewPageIndex + 1} von ${totalPages} | Segmente: ${segs.length}`;
     }
 
-    ['textInput', 'fontSize', 'lineGap', 'startX', 'startY', 'maxWidth', 'pageHeight'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        renderPreview(true);
-      });
+    ['textInput', 'penSize', 'scriptMode'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => renderPreview(true));
+      document.getElementById(id).addEventListener('change', () => renderPreview(true));
     });
 
     document.getElementById('prevPreviewPageBtn').addEventListener('click', () => {
@@ -1020,6 +1098,7 @@
       renderPreview(true);
     });
 
+    // --- .GOODNOTES EXPORT ---
     function concatBytes(arrays) {
       const total = arrays.reduce((s, a) => s + a.length, 0);
       const out = new Uint8Array(total);
@@ -1185,20 +1264,19 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'TtW_Handschrift.goodnotes';
+        a.download = `TtW_${getActivePageStyle()}.goodnotes`;
         a.click();
         URL.revokeObjectURL(url);
 
         status.textContent =
           `TtW Export fertig!\n` +
-          `Berechnete Seiten: ${totalPages} | Erzeugte Segmente: ${newRecords.length}\n` +
-          `Datei "TtW_Handschrift.goodnotes" heruntergeladen.`;
+          `Stil: ${getActivePageStyle() === 'cursive' ? 'Schreibschrift' : 'Druckschrift'} | Stiftgröße: ${opts.fontSize} pt\n` +
+          `Seiten: ${totalPages} | Segmente: ${newRecords.length}`;
       } catch (err) {
         status.textContent = 'Fehler: ' + err.message;
       }
     });
 
-    saveBlocksToStorage('Bereit');
     navigateTo('home');
   </script>
 </body>
