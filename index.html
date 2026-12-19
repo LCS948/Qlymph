@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TtW — Text to Writing</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --glass-bg: rgba(255, 255, 255, 0.72);
@@ -353,18 +352,14 @@
   </style>
 </head>
 <body>
-  <!-- 1. SUPABASE LOGIN -->
+  <!-- 1. STARTCODE -->
   <div id="gateScreen" class="gate-box glass-strong">
     <h1><span class="brand-pill">TtW</span><span>Text to Writing</span></h1>
     <p style="font-size:0.92rem; margin:12px 0; color:var(--ink-muted);">
-      Bitte mit E-Mail und Passwort anmelden oder einmalig registrieren.
+      Einmalig den Startcode für dieses Gerät eingeben. Danach bleibt TtW freigeschaltet.
     </p>
-    <label>E-Mail<input id="authEmail" type="email" autocomplete="email" placeholder="name@beispiel.de" /></label>
-    <label style="margin-top:8px;">Passwort<input id="authPass" type="password" autocomplete="current-password" placeholder="Mindestens 6 Zeichen..." /></label>
-    <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
-      <button type="button" id="loginBtn">Einloggen</button>
-      <button type="button" class="secondary" id="registerBtn">Registrieren</button>
-    </div>
+    <label>Startcode<input id="codeInput" type="password" autocomplete="off" placeholder="Code eingeben..." /></label>
+    <div style="display:flex; gap:8px; margin-top:14px;"><button type="button" id="unlockBtn">Gerät freischalten</button></div>
     <div id="gateMsg" style="margin-top:10px; color:var(--orange-dark); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.82rem; font-weight:700;"></div>
   </div>
 
@@ -372,7 +367,7 @@
   <div id="homeScreen" class="home-box glass-strong hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid var(--glass-edge);">
       <h1><span class="brand-pill">TtW</span><span>Startbildschirm</span><span class="brand-sub">v. 0.1</span></h1>
-      <button type="button" class="ghost" id="homeLockBtn">Abmelden</button>
+      <button type="button" class="ghost" id="homeLockBtn">Gerät sperren</button>
     </div>
     <div id="homeSummary" class="summary-strip">Lade Status...</div>
     <div class="home-actions">
@@ -399,7 +394,7 @@
       <h1><span class="brand-pill">TtW</span><span>Neue Seite erstellen</span></h1>
       <div style="display:flex; gap:8px;">
         <button type="button" class="ghost" id="backFromPageBtn">Zurück</button>
-        <button type="button" class="secondary" id="lockFromPageBtn">Abmelden</button>
+        <button type="button" class="secondary" id="lockFromPageBtn">Gerät sperren</button>
       </div>
     </div>
 
@@ -499,7 +494,7 @@ extraordinary / außergewöhnlich</textarea>
       <h1><span class="brand-pill">TtW</span><span>Eigene Handschrift (4×4-Blöcke)</span></h1>
       <div style="display:flex; gap:8px;">
         <button type="button" class="ghost" id="backFromTrainerBtn">Zurück</button>
-        <button type="button" class="secondary" id="lockFromTrainerBtn">Abmelden</button>
+        <button type="button" class="secondary" id="lockFromTrainerBtn">Gerät sperren</button>
       </div>
     </div>
 
@@ -532,10 +527,8 @@ extraordinary / außergewöhnlich</textarea>
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://opyahopqwreifzdjaviq.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9weWFob3Bxd3JlaWZ6ZGphdmlxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTY0MzQsImV4cCI6MjExMzI3MjQzNH0.hqI1TXzuOKCcthh4IN4dVdA4hhnREhrYZFygmbaBnfQ';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
+    const ACCESS_CODE = 'GN-2026-START';
+    const DEVICE_AUTH_KEY = 'gn_device_unlocked_v14';
     const STORAGE_KEY_V2 = 'ttw_blocks_styles_v1';
     const LEGACY_PRINT_KEY = 'gn_4x4_blocks_v13';
     const SAVED_PAGES_KEY = 'ttw_saved_pages_v1';
@@ -545,7 +538,6 @@ extraordinary / außergewöhnlich</textarea>
     const FIXED_MAX_WIDTH = 720;
     const FIXED_PAGE_HEIGHT = 1050;
 
-    let currentSession = null;
     let currentView = 'home';
     let contentMode = 'text';
     let previewPageIndex = 0;
@@ -694,11 +686,16 @@ extraordinary / außergewöhnlich</textarea>
       return null;
     }
 
-    function isValidGlyphEntry(entry) { return Boolean(normalizeEntry(entry)); }
+    function isValidGlyphEntry(entry) {
+      return Boolean(normalizeEntry(entry));
+    }
 
     function mergeStyleMaps(primary, secondary) {
       const out = {};
-      const keys = new Set([...Object.keys(secondary || {}), ...Object.keys(primary || {})]);
+      const keys = new Set([
+        ...Object.keys(secondary || {}),
+        ...Object.keys(primary || {})
+      ]);
       for (const k of keys) {
         const pNorm = normalizeEntry(primary?.[k]);
         const sNorm = normalizeEntry(secondary?.[k]);
@@ -709,7 +706,9 @@ extraordinary / außergewöhnlich</textarea>
     }
 
     function loadStyleStore() {
-      let parsedPrint = {}, parsedCursive = {}, legacyPrint = {};
+      let parsedPrint = {};
+      let parsedCursive = {};
+      let legacyPrint = {};
       try {
         const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
         if (rawV2) {
@@ -738,8 +737,11 @@ extraordinary / außergewöhnlich</textarea>
     }
 
     function persistSavedPages() {
-      try { localStorage.setItem(SAVED_PAGES_KEY, JSON.stringify(savedPages)); }
-      catch (err) { document.getElementById('status').textContent = 'Speicherfehler: ' + err.message; }
+      try {
+        localStorage.setItem(SAVED_PAGES_KEY, JSON.stringify(savedPages));
+      } catch (err) {
+        document.getElementById('status').textContent = 'Speicherfehler: ' + err.message;
+      }
       renderSavedPages();
     }
 
@@ -777,14 +779,16 @@ extraordinary / außergewöhnlich</textarea>
       }
     }
 
-    function isDeviceUnlocked() { return Boolean(currentSession); }
+    function isDeviceUnlocked() {
+      try { return localStorage.getItem(DEVICE_AUTH_KEY) === 'true'; }
+      catch (_) { return false; }
+    }
 
     function updateHomeSummary() {
       const pCount = Object.values(styleStore.print || {}).filter(isValidGlyphEntry).length;
       const cCount = Object.values(styleStore.cursive || {}).filter(isValidGlyphEntry).length;
-      const userEmail = currentSession?.user?.email || 'Angemeldet';
       document.getElementById('homeSummary').textContent =
-        `${userEmail} | Druckschrift: ${pCount} Blöcke | Schreibschrift: ${cCount} Blöcke | Gespeicherte Seiten: ${savedPages.length}`;
+        `TtW v. 0.1 | Druckschrift: ${pCount} Blöcke | Schreibschrift: ${cCount} Blöcke | Gespeicherte Seiten: ${savedPages.length}`;
     }
 
     function navigateTo(view) {
@@ -799,44 +803,21 @@ extraordinary / außergewöhnlich</textarea>
       if (unlocked && view === 'page') { renderSavedPages(); renderPreview(true); }
     }
 
-    async function lockDevice() {
-      await sb.auth.signOut();
-      currentSession = null;
-      navigateTo('home');
-    }
+    function lockDevice() { localStorage.removeItem(DEVICE_AUTH_KEY); navigateTo('home'); }
 
-    document.getElementById('loginBtn').addEventListener('click', async () => {
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPass').value;
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+      const entered = document.getElementById('codeInput').value.trim();
       const msg = document.getElementById('gateMsg');
-      msg.textContent = 'Prüfe Login...';
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { msg.textContent = 'Fehler: ' + error.message; return; }
-      currentSession = data.session;
-      msg.textContent = '';
-      navigateTo('home');
+      if (entered === ACCESS_CODE) {
+        localStorage.setItem(DEVICE_AUTH_KEY, 'true');
+        document.getElementById('codeInput').value = '';
+        msg.textContent = '';
+        navigateTo('home');
+      } else {
+        msg.textContent = 'Falscher Startcode.';
+      }
     });
-
-    document.getElementById('registerBtn').addEventListener('click', async () => {
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPass').value;
-      const msg = document.getElementById('gateMsg');
-      msg.textContent = 'Erstelle Account...';
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) { msg.textContent = 'Fehler: ' + error.message; return; }
-      currentSession = data.session;
-      msg.textContent = data.session ? '' : 'Account erstellt! Jetzt einloggen (oder E-Mail bestätigen).';
-      if (data.session) navigateTo('home');
-    });
-
-    document.getElementById('authPass').addEventListener('keydown', e => {
-      if (e.key === 'Enter') document.getElementById('loginBtn').click();
-    });
-
-    sb.auth.onAuthStateChange((_event, session) => {
-      currentSession = session;
-      navigateTo(currentView || 'home');
-    });
+    document.getElementById('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('unlockBtn').click(); });
 
     document.getElementById('goNewPageBtn').addEventListener('click', () => navigateTo('page'));
     document.getElementById('goTrainerBtn').addEventListener('click', () => navigateTo('trainer'));
@@ -846,6 +827,7 @@ extraordinary / außergewöhnlich</textarea>
     document.getElementById('lockFromPageBtn').addEventListener('click', lockDevice);
     document.getElementById('lockFromTrainerBtn').addEventListener('click', lockDevice);
 
+    // --- SEITEN SPEICHERN, AUSWÄHLEN & LÖSCHEN ---
     function updateSelectedCountLabel() {
       document.getElementById('selectedPagesCount').textContent = `${selectedPageIds.size} ausgewählt`;
     }
@@ -891,8 +873,10 @@ extraordinary / außergewöhnlich</textarea>
       for (const page of savedPages) {
         const card = document.createElement('div');
         card.className = 'saved-page-card';
+
         const top = document.createElement('div');
         top.className = 'saved-page-top';
+
         const cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.checked = selectedPageIds.has(page.id);
@@ -901,9 +885,11 @@ extraordinary / außergewöhnlich</textarea>
           else selectedPageIds.delete(page.id);
           updateSelectedCountLabel();
         });
+
         const titleEl = document.createElement('div');
         titleEl.className = 'saved-page-title';
         titleEl.textContent = page.title;
+
         top.appendChild(cb);
         top.appendChild(titleEl);
 
@@ -954,6 +940,7 @@ extraordinary / außergewöhnlich</textarea>
       }
     }
 
+    // --- 4x4 TRAINER ---
     const canvasRefs = {};
 
     function drawSmoothPolyline(ctx, pts) {
@@ -1020,6 +1007,7 @@ extraordinary / außergewöhnlich</textarea>
       for (const { ch, count } of items) {
         const row = document.createElement('div');
         row.className = 'char-row';
+
         const badge = document.createElement('div');
         badge.className = 'char-label';
         if (styleKey === 'cursive') badge.style.background = 'linear-gradient(135deg,#ff5a1f,#ff8247)';
@@ -1033,6 +1021,7 @@ extraordinary / außergewöhnlich</textarea>
           const key = `${ch}_${b}`;
           const box = document.createElement('div');
           box.className = 'block-box';
+
           const meta = document.createElement('div');
           meta.className = 'block-meta';
           meta.innerHTML = `<span>${b}/${count}</span>`;
@@ -1076,10 +1065,9 @@ extraordinary / außergewöhnlich</textarea>
 
           const getPt = e => {
             const r = c.getBoundingClientRect();
-            return {
-              x: Math.max(0, Math.min(c.width, (e.clientX - r.left) * (c.width / r.width))),
-              y: Math.max(0, Math.min(c.height, (e.clientY - r.top) * (c.height / r.height)))
-            };
+            const x = Math.max(0, Math.min(c.width, (e.clientX - r.left) * (c.width / r.width)));
+            const y = Math.max(0, Math.min(c.height, (e.clientY - r.top) * (c.height / r.height)));
+            return { x, y };
           };
 
           c.addEventListener('pointerdown', e => {
@@ -1173,6 +1161,7 @@ extraordinary / außergewöhnlich</textarea>
       renderRows();
     });
 
+    // --- VOKABEL-PARSER ---
     function arrangeVocabularyText(rawText) {
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (!lines.length) return '';
@@ -1207,6 +1196,7 @@ extraordinary / außergewöhnlich</textarea>
       return activeMode === 'vocab' ? arrangeVocabularyText(raw) : raw;
     }
 
+    // --- EIGENE HANDSCHRIFT ---
     function getStyleMapsForLookup(styleKey) {
       const maps = [styleStore[styleKey] || {}];
       if (styleKey === 'print') {
@@ -1238,6 +1228,7 @@ extraordinary / außergewöhnlich</textarea>
           }
         }
       }
+
       return FALLBACK_GLYPHS[ch] || FALLBACK_GLYPHS[ch.toUpperCase()] || { w: 4.5, s: [] };
     }
 
@@ -1319,11 +1310,15 @@ extraordinary / außergewöhnlich</textarea>
     function tokenizeTextWithHyphens(text, scale, maxWidth, isCursive, styleKey) {
       const tokens = [];
       const lines = text.split(/\r?\n/);
+
       lines.forEach((line, lineIdx) => {
         const words = line.split(/(\s+)/);
         for (const part of words) {
           if (!part) continue;
-          if (/^\s+$/.test(part)) { tokens.push({ type: 'space' }); continue; }
+          if (/^\s+$/.test(part)) {
+            tokens.push({ type: 'space' });
+            continue;
+          }
           const wordW = measureWordWidth(part, scale, isCursive, styleKey);
           if (wordW <= maxWidth || part.length <= 4) {
             tokens.push({ type: 'word', text: part, width: wordW });
@@ -1331,16 +1326,22 @@ extraordinary / außergewöhnlich</textarea>
             let chunk = '';
             for (const ch of part) {
               const candidate = chunk + ch;
-              if (measureWordWidth(candidate + '-', scale, isCursive, styleKey) > maxWidth && chunk.length >= 2) {
+              const candW = measureWordWidth(candidate + '-', scale, isCursive, styleKey);
+              if (candW > maxWidth && chunk.length >= 2) {
                 tokens.push({ type: 'word', text: chunk + '-', width: measureWordWidth(chunk + '-', scale, isCursive, styleKey) });
                 chunk = ch;
-              } else { chunk = candidate; }
+              } else {
+                chunk = candidate;
+              }
             }
-            if (chunk) tokens.push({ type: 'word', text: chunk, width: measureWordWidth(chunk, scale, isCursive, styleKey) });
+            if (chunk) {
+              tokens.push({ type: 'word', text: chunk, width: measureWordWidth(chunk, scale, isCursive, styleKey) });
+            }
           }
         }
         if (lineIdx < lines.length - 1) tokens.push({ type: 'newline' });
       });
+
       return tokens;
     }
 
@@ -1350,13 +1351,19 @@ extraordinary / außergewöhnlich</textarea>
       const scale = opts.fontSize / 10;
       const bottomLimit = Math.max(220, opts.pageHeight - 36);
       const strokes = [];
-      let page = startPageOffset, curX = opts.startX, curY = opts.startY, prevExit = null;
+      let page = startPageOffset;
+      let curX = opts.startX;
+      let curY = opts.startY;
+      let prevExit = null;
 
       function advanceLine() {
         curX = opts.startX;
         curY += opts.lineGap;
         prevExit = null;
-        if (curY + opts.fontSize > bottomLimit) { page++; curY = opts.startY; }
+        if (curY + opts.fontSize > bottomLimit) {
+          page++;
+          curY = opts.startY;
+        }
       }
 
       const tokens = tokenizeTextWithHyphens(text, scale, opts.maxWidth, isCursive, activeStyle);
@@ -1370,7 +1377,36 @@ extraordinary / außergewöhnlich</textarea>
           if (curX > opts.startX + opts.maxWidth) advanceLine();
           continue;
         }
-        if (curX > opts.startX && curX + tok.width > opts.startX + opts.maxWidth) advanceLine();
+
+        if (curX > opts.startX && curX + tok.width > opts.startX + opts.maxWidth) {
+          const remaining = opts.startX + opts.maxWidth - curX;
+          const minChunkW = measureWordWidth('ab-', scale, isCursive, activeStyle);
+          if (tok.text.length >= 5 && remaining >= minChunkW) {
+            let cut = 0;
+            let acc = '';
+            for (let i = 0; i < tok.text.length - 1; i++) {
+              const next = acc + tok.text[i];
+              if (measureWordWidth(next + '-', scale, isCursive, activeStyle) <= remaining) {
+                acc = next;
+                cut = i + 1;
+              } else break;
+            }
+            if (cut >= 2) {
+              const leftPart = acc + '-';
+              const rightPart = tok.text.slice(cut);
+              tokens.splice(tIdx + 1, 0, {
+                type: 'word',
+                text: rightPart,
+                width: measureWordWidth(rightPart, scale, isCursive, activeStyle)
+              });
+              tok.text = leftPart;
+            } else {
+              advanceLine();
+            }
+          } else {
+            advanceLine();
+          }
+        }
 
         for (const ch of tok.text) {
           const g = pickRandomGlyph(ch, activeStyle);
@@ -1381,25 +1417,35 @@ extraordinary / außergewöhnlich</textarea>
           if (isCursive && prevExit && prevExit.page === page && LOWER.includes(ch)) {
             const entryX = curX + 0.5 * scale;
             const entryY = curY + 7.2 * scale;
-            strokes.push(sampleQuadraticCurve(
+            const ligature = sampleQuadraticCurve(
               [prevExit.x, prevExit.y],
               [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale],
               [entryX, entryY],
               6
-            ).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y })));
+            ).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
+            strokes.push(ligature);
           }
 
           let lastPt = null;
           for (const poly of g.s) {
             if (!poly.length) continue;
-            const pts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
+            const pts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({
+              page, x, y, absY: yPageOffset + y
+            }));
             strokes.push(pts);
             lastPt = pts[pts.length - 1];
           }
-          prevExit = (isCursive && LOWER.includes(ch) && lastPt) ? { page, x: lastPt.x, y: lastPt.y } : null;
+
+          if (isCursive && LOWER.includes(ch) && lastPt) {
+            prevExit = { page, x: lastPt.x, y: lastPt.y };
+          } else {
+            prevExit = null;
+          }
+
           curX += adv;
         }
       }
+
       return { strokes, totalPages: page - startPageOffset + 1, nextPageOffset: page + 1 };
     }
 
@@ -1416,27 +1462,35 @@ extraordinary / außergewöhnlich</textarea>
       const gridStep = 29.4;
       pCanvas.width = 850;
       pCanvas.height = Math.round(opts.pageHeight);
+
       pCtx.fillStyle = '#ffffff';
       pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
 
       pCtx.strokeStyle = 'rgba(37, 99, 235, 0.14)';
       pCtx.lineWidth = 1;
-      for (let x = 0; x <= pCanvas.width; x += gridStep) { pCtx.beginPath(); pCtx.moveTo(x, 0); pCtx.lineTo(x, pCanvas.height); pCtx.stroke(); }
-      for (let y = 0; y <= pCanvas.height; y += gridStep) { pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(pCanvas.width, y); pCtx.stroke(); }
+      for (let x = 0; x <= pCanvas.width; x += gridStep) {
+        pCtx.beginPath(); pCtx.moveTo(x, 0); pCtx.lineTo(x, pCanvas.height); pCtx.stroke();
+      }
+      for (let y = 0; y <= pCanvas.height; y += gridStep) {
+        pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(pCanvas.width, y); pCtx.stroke();
+      }
 
       pCtx.strokeStyle = '#0b1220';
       pCtx.lineWidth = opts.strokeWidth;
       pCtx.lineCap = 'round';
       pCtx.lineJoin = 'round';
+
       for (const st of strokes) {
         if (!st.length || st[0].page !== previewPageIndex) continue;
         drawSmoothPolyline(pCtx, st.map(p => [p.x, p.y]));
       }
 
       const styleKey = getActivePageStyle();
+      const styleLabel = styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift';
+      const modeLabel = contentMode === 'vocab' ? 'Vokabeln' : 'Text';
       const match = countCustomMatches(text, styleKey);
       document.getElementById('previewMeta').textContent =
-        `TtW Vorschau (${contentMode === 'vocab' ? 'Vokabeln' : 'Text'}, ${styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift'}, Stift ${opts.strokeWidth}pt, Eigene: ${match.custom}/${match.total}) | Seite ${previewPageIndex + 1} von ${totalPages}`;
+        `TtW Vorschau (${modeLabel}, ${styleLabel}, Stift ${opts.strokeWidth}pt, Eigene: ${match.custom}/${match.total}) | Seite ${previewPageIndex + 1} von ${totalPages}`;
     }
 
     ['textInput', 'penSize', 'strokeWidth', 'scriptMode'].forEach(id => {
@@ -1444,10 +1498,18 @@ extraordinary / außergewöhnlich</textarea>
       document.getElementById(id).addEventListener('change', () => renderPreview(true));
     });
 
-    document.getElementById('prevPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.max(0, previewPageIndex - 1); renderPreview(false); });
-    document.getElementById('nextPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.min((cachedPreviewData?.totalPages || 1) - 1, previewPageIndex + 1); renderPreview(false); });
+    document.getElementById('prevPreviewPageBtn').addEventListener('click', () => {
+      previewPageIndex = Math.max(0, previewPageIndex - 1);
+      renderPreview(false);
+    });
+    document.getElementById('nextPreviewPageBtn').addEventListener('click', () => {
+      const maxP = (cachedPreviewData?.totalPages || 1) - 1;
+      previewPageIndex = Math.min(maxP, previewPageIndex + 1);
+      renderPreview(false);
+    });
     document.getElementById('rerollPreviewBtn').addEventListener('click', () => renderPreview(true));
 
+    // --- .GOODNOTES EXPORT (EINZELN & MEHRFACH) ---
     function concatBytes(arrays) {
       const total = arrays.reduce((s, a) => s + a.length, 0);
       const out = new Uint8Array(total);
@@ -1471,7 +1533,11 @@ extraordinary / außergewöhnlich</textarea>
         if (rec[i] === 0x0a && rec[i+1] === 0x24) rec.set(newUuid, i + 2);
       }
       for (let i = 0; i < rec.length - 28; i++) {
-        if (rec[i] === 0x4a && rec[i+1] === 0x23 && rec[i+2] === 0x0a && rec[i+3] === 0x18 && rec[i+4] === 0x0a && rec[i+5] === 0x0a && rec[i+6] === 0x0d) {
+        if (
+          rec[i] === 0x4a && rec[i+1] === 0x23 &&
+          rec[i+2] === 0x0a && rec[i+3] === 0x18 &&
+          rec[i+4] === 0x0a && rec[i+5] === 0x0a && rec[i+6] === 0x0d
+        ) {
           dv.setFloat32(i + 7, seg.x1, true);
           dv.setFloat32(i + 12, seg.absY1, true);
           dv.setFloat32(i + 19, seg.x2, true);
@@ -1590,7 +1656,8 @@ extraordinary / außergewöhnlich</textarea>
         }
       }
 
-      const finalNote = concatBytes(segs.map(seg => buildSegmentRecord(templateRec, seg)));
+      const newRecords = segs.map(seg => buildSegmentRecord(templateRec, seg));
+      const finalNote = concatBytes(newRecords);
       const comp = await deflateRaw(finalNote);
 
       noteEntry.compMethod = 8;
@@ -1599,20 +1666,22 @@ extraordinary / außergewöhnlich</textarea>
       noteEntry.crc = crc32(finalNote);
       noteEntry.compressedData = comp;
 
-      const blob = new Blob([buildZip(entries)], { type: 'application/octet-stream' });
+      const outZip = buildZip(entries);
+      const blob = new Blob([outZip], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
-      return segs.length;
+      return newRecords.length;
     }
 
     document.getElementById('buildBtn').addEventListener('click', async () => {
       const status = document.getElementById('status');
       const file = document.getElementById('tplFile').files[0];
       if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage auswählen.'; return; }
+
       try {
         const text = getEffectiveInputText();
         const opts = getCurrentLayoutOpts();
@@ -1620,19 +1689,32 @@ extraordinary / außergewöhnlich</textarea>
         const { strokes, totalPages } = textToPagedStrokes(text, opts, styleKey, 0);
         const segCount = await exportStrokesToGoodnotes(file, strokes, `TtW_${styleKey}_v01.goodnotes`);
         const match = countCustomMatches(text, styleKey);
-        status.textContent = `TtW Export fertig!\nSeiten: ${totalPages} | Segmente: ${segCount} | Eigene: ${match.custom}/${match.total}`;
-      } catch (err) { status.textContent = 'Fehler: ' + err.message; }
+
+        status.textContent =
+          `TtW Export fertig!\n` +
+          `Modus: ${contentMode === 'vocab' ? 'Vokabeln' : 'Text'} | Stil: ${styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift'} | Eigene: ${match.custom}/${match.total}\n` +
+          `Seiten: ${totalPages} | Segmente: ${segCount}`;
+      } catch (err) {
+        status.textContent = 'Fehler: ' + err.message;
+      }
     });
 
     document.getElementById('exportSelectedPagesBtn').addEventListener('click', async () => {
       const status = document.getElementById('status');
       const file = document.getElementById('tplFile').files[0];
       if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage auswählen.'; return; }
+
       const pagesToExport = savedPages.filter(p => selectedPageIds.has(p.id));
-      if (!pagesToExport.length) { status.textContent = 'Bitte unten mindestens eine gespeicherte Seite auswählen.'; return; }
+      if (!pagesToExport.length) {
+        status.textContent = 'Bitte unten mindestens eine gespeicherte Seite auswählen.';
+        return;
+      }
+
       try {
         let pageOffset = 0;
         const combinedStrokes = [];
+        let totalCustom = 0, totalChars = 0;
+
         for (const page of pagesToExport) {
           const styleKey = page.scriptMode || 'print';
           const text = getEffectiveInputText(page.text || '', page.contentMode || 'text');
@@ -1640,16 +1722,27 @@ extraordinary / außergewöhnlich</textarea>
           const res = textToPagedStrokes(text, opts, styleKey, pageOffset);
           combinedStrokes.push(...res.strokes);
           pageOffset = res.nextPageOffset;
+          const match = countCustomMatches(text, styleKey);
+          totalCustom += match.custom;
+          totalChars += match.total;
         }
-        const segCount = await exportStrokesToGoodnotes(file, combinedStrokes, `TtW_Multi_${pagesToExport.length}_Seiten_v01.goodnotes`);
-        status.textContent = `Mehrfach-Export fertig!\nGespeicherte Seiten: ${pagesToExport.length} | Gesamte Seiten: ${pageOffset} | Segmente: ${segCount}`;
-      } catch (err) { status.textContent = 'Fehler beim Mehrfach-Export: ' + err.message; }
+
+        const segCount = await exportStrokesToGoodnotes(
+          file,
+          combinedStrokes,
+          `TtW_Multi_${pagesToExport.length}_Seiten_v01.goodnotes`
+        );
+
+        status.textContent =
+          `Mehrfach-Export fertig!\n` +
+          `Gespeicherte Seiten: ${pagesToExport.length} | Gesamte Seiten: ${pageOffset} | Segmente: ${segCount}\n` +
+          `Eigene Zeichen gesamt: ${totalCustom}/${totalChars}`;
+      } catch (err) {
+        status.textContent = 'Fehler beim Mehrfach-Export: ' + err.message;
+      }
     });
 
-    sb.auth.getSession().then(({ data }) => {
-      currentSession = data.session;
-      navigateTo('home');
-    });
+    navigateTo('home');
   </script>
 </body>
 </html>
