@@ -4,122 +4,96 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TtW — Text to Writing</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-page: #f4f7fb;
-      --bg-surface: #ffffff;
-      --bg-tint: #eef4ff;
-      --ink: #0f172a;
-      --ink-muted: #475569;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.88);
+      --glass-tint-blue: rgba(37, 99, 235, 0.14);
+      --glass-tint-orange: rgba(255, 90, 31, 0.16);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-edge: rgba(15, 23, 42, 0.16);
+      --ink: #0b1220;
+      --ink-muted: #334155;
       --orange: #ff5a1f;
-      --orange-dark: #e04812;
-      --orange-soft: #fff1eb;
+      --orange-dark: #dc430d;
       --blue: #1d4ed8;
-      --blue-mid: #2563eb;
-      --blue-soft: #dbeafe;
+      --blue-bright: #2563eb;
+      --shadow-glass: 0 18px 45px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
 
-    * {
-      box-sizing: border-box;
-      border-radius: 0 !important;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 20px;
-      background: var(--bg-page);
+      padding: 24px;
+      min-height: 100vh;
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 1060px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(255, 90, 31, 0.26), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(37, 99, 235, 0.28), transparent 45%),
+        radial-gradient(circle at 52% 92%, rgba(15, 23, 42, 0.14), transparent 50%),
+        linear-gradient(155deg, #eef4ff 0%, #f8fafc 48%, #fff3ec 100%);
+      max-width: 1080px;
       margin-inline: auto;
     }
 
+    .glass, .glass-strong {
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .glass { background: var(--glass-bg); border-radius: 22px; }
+    .glass-strong { background: var(--glass-bg-strong); border-radius: 24px; }
+
     h1 {
-      font-size: 1.45rem;
+      font-size: 1.38rem;
       margin: 0;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
 
-    .brand-tag {
-      display: inline-block;
-      background: var(--orange);
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--orange), #ff8247);
       color: #ffffff;
-      border: 2px solid var(--ink);
-      padding: 2px 8px;
       font-size: 0.85rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
-    .brand-sub {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--blue);
-    }
+    .brand-sub { font-size: 0.85rem; font-weight: 700; color: var(--blue); }
 
     h2 {
-      font-size: 1.05rem;
-      margin: 0 0 12px;
-      padding-bottom: 6px;
-      border-bottom: 2px solid var(--ink);
+      font-size: 1.04rem;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--glass-edge);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
     h2::before {
       content: "";
-      display: inline-block;
       width: 10px;
       height: 10px;
-      background: var(--blue-mid);
-      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--blue-bright), var(--orange));
     }
 
-    .panel {
-      border: 2px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 16px;
-      background: var(--bg-surface);
-      margin-bottom: 18px;
-    }
-
-    .gate-box, .home-box {
-      max-width: 640px;
-      margin: 36px auto;
-      border: 2px solid var(--ink);
-      box-shadow: 6px 6px 0 var(--ink);
-      padding: 22px;
-      background: var(--bg-surface);
-    }
-
-    .home-actions {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin: 16px 0;
-    }
-
-    .home-card {
-      border: 2px solid var(--ink);
-      box-shadow: 3px 3px 0 var(--blue);
-      padding: 16px;
-      background: var(--bg-surface);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .home-card.accent-orange { background: var(--orange-soft); }
-    .home-card.accent-blue { background: var(--bg-tint); }
-
-    .home-card-title { font-weight: 800; font-size: 1.05rem; color: var(--ink); }
-    .home-card-desc { font-size: 0.86rem; color: var(--ink-muted); line-height: 1.45; }
+    .panel { padding: 20px; margin-bottom: 18px; }
+    .gate-box, .home-box { max-width: 680px; margin: 40px auto; padding: 26px; }
 
     .topbar {
       display: flex;
@@ -127,151 +101,166 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 12px 16px;
-      border: 2px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-      background: var(--bg-surface);
+      padding: 14px 20px;
       margin-bottom: 18px;
     }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .char-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
-      border: 2px solid var(--ink);
-      margin-bottom: 10px;
-      background: var(--bg-surface);
-    }
-
-    .char-label {
-      min-width: 72px;
-      font-weight: 800;
-      font-size: 1.2rem;
-      border: 2px solid var(--ink);
-      padding: 8px 10px;
-      text-align: center;
-      background: var(--blue);
-      color: #ffffff;
-      box-shadow: 2px 2px 0 var(--ink);
-    }
-
-    .blocks-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-    }
-
-    .block-box { display: flex; flex-direction: column; gap: 4px; }
-
-    .block-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--blue);
+    .summary-strip {
+      margin: 14px 0 18px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(120deg, var(--glass-tint-orange), var(--glass-tint-blue));
+      border: 1px solid rgba(255, 255, 255, 0.75);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    canvas.block-pad {
-      display: block;
-      width: 128px;
-      height: 128px;
-      border: 2px solid var(--ink);
-      background: #ffffff;
-      touch-action: none;
-      cursor: crosshair;
-    }
-
-    canvas.block-pad:hover { border-color: var(--blue-mid); }
-
-    .mini-btn {
-      border: 1px solid var(--ink);
-      background: #ffffff;
-      color: var(--ink);
-      padding: 2px 7px;
-      font-size: 0.72rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      cursor: pointer;
     }
 
-    .mini-btn:hover {
-      background: var(--orange-soft);
-      border-color: var(--orange);
-      color: var(--orange-dark);
+    .home-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
     }
+
+    .home-card {
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.6);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .home-card.orange { background: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(255, 90, 31, 0.14)); }
+    .home-card.blue { background: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(37, 99, 235, 0.14)); }
+    .home-card-title { font-weight: 800; font-size: 1.08rem; }
+    .home-card-desc { font-size: 0.88rem; color: var(--ink-muted); line-height: 1.5; }
 
     button {
-      border: 2px solid var(--ink);
-      background: var(--orange);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--orange), #ff7b42);
       color: #ffffff;
-      padding: 9px 14px;
+      padding: 10px 18px;
       font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 2px 2px 0 var(--ink);
-      transition: transform 0.06s ease, background 0.12s ease;
     }
 
-    button:hover { background: var(--orange-dark); }
-    button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
-    button.secondary { background: var(--blue); color: #ffffff; }
-    button.secondary:hover { background: var(--blue-mid); }
-    button.ghost { background: #ffffff; color: var(--ink); }
-    button.ghost:hover { background: var(--bg-tint); }
+    button:hover { filter: brightness(1.04); }
+    button.secondary { background: linear-gradient(135deg, var(--blue), #3b82f6); }
+    button.ghost { background: rgba(255, 255, 255, 0.8); color: var(--ink); border: 1px solid var(--glass-edge); }
+    button.danger { background: rgba(220, 38, 38, 0.14); color: #991b1b; border: 1px solid rgba(220, 38, 38, 0.35); }
 
-    .grid-2 {
+    .mini-btn {
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink);
+      border: 1px solid var(--glass-edge);
+    }
+
+    .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
       margin: 12px 0;
     }
 
     label {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
       font-size: 0.84rem;
       font-weight: 700;
-      color: var(--ink);
-      border: 1.5px solid var(--ink);
-      background: var(--bg-tint);
-      padding: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.8);
     }
 
     textarea, input, select {
-      border: 1.5px solid var(--ink);
-      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.94);
       color: var(--ink);
-      padding: 8px;
+      padding: 9px 11px;
       font-size: 0.94rem;
       width: 100%;
     }
 
-    textarea:focus, input:focus, select:focus {
-      outline: 2px solid var(--blue-mid);
-      outline-offset: 0;
+    textarea { min-height: 112px; resize: vertical; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+
+    .mode-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 14px;
+      margin: 10px 0;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
 
-    textarea { min-height: 110px; resize: vertical; margin-top: 2px; }
+    .mode-switch-label { font-size: 0.86rem; font-weight: 800; }
+
+    .segmented-switch {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--glass-edge);
+      border-radius: 999px;
+      padding: 3px;
+      min-width: 220px;
+    }
+
+    .segmented-switch button {
+      background: transparent;
+      color: var(--ink-muted);
+      border: none;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+    }
+
+    .segmented-switch button.active {
+      background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+      color: #ffffff;
+    }
+
+    .saved-pages-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .saved-page-card {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-page-top { display: flex; align-items: center; gap: 8px; }
+    .saved-page-top input[type="checkbox"] { width: auto; margin: 0; }
+    .saved-page-title { font-weight: 800; font-size: 0.92rem; }
+    .saved-page-meta { font-size: 0.74rem; color: var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .saved-page-preview { font-size: 0.82rem; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .preview-wrap {
-      border: 2px solid var(--ink);
-      background: var(--bg-tint);
-      padding: 12px;
-      margin-top: 14px;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.8);
     }
 
     .preview-header {
@@ -292,144 +281,186 @@
       width: 100%;
       max-width: 850px;
       height: auto;
-      border: 2px solid var(--ink);
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
       background: #ffffff;
     }
 
     .status {
-      margin-top: 12px;
-      border: 2px solid var(--ink);
-      background: var(--bg-tint);
-      color: var(--ink);
-      padding: 10px;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(11, 18, 32, 0.9);
+      color: #f8fafc;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.82rem;
       white-space: pre-wrap;
     }
 
-    .summary-strip {
-      margin: 14px 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-      font-weight: 700;
-      border: 2px solid var(--ink);
-      border-left: 6px solid var(--orange);
-      background: var(--bg-tint);
-      padding: 10px;
+    .char-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.85);
     }
 
-    .scroll-list { max-height: 540px; overflow-y: auto; padding-right: 4px; }
-    ol.tutorial-list { margin: 8px 0 0; padding-left: 20px; font-size: 0.88rem; line-height: 1.55; }
+    .char-label {
+      min-width: 68px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+    }
+
+    .blocks-wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .block-box { display: flex; flex-direction: column; gap: 5px; }
+
+    .block-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    canvas.block-pad {
+      display: block;
+      width: 128px;
+      height: 128px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.2);
+      background: #ffffff;
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .scroll-list { max-height: 560px; overflow-y: auto; padding-right: 6px; }
+    ol.tutorial-list { margin: 8px 0 0; padding-left: 20px; font-size: 0.89rem; line-height: 1.6; color: var(--ink-muted); }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <!-- 1. STARTCODE-SPERRE PRO GERÄT -->
-  <div id="gateScreen" class="gate-box">
-    <h1>
-      <span class="brand-tag">TtW</span>
-      <span>Text to Writing</span>
-    </h1>
-    <p style="font-size:0.9rem; margin:12px 0; color:var(--ink-muted);">
-      Bitte einmalig auf diesem Gerät den Startcode eingeben. Danach bleibt das Gerät freigeschaltet.
+  <!-- 1. SUPABASE LOGIN -->
+  <div id="gateScreen" class="gate-box glass-strong">
+    <h1><span class="brand-pill">TtW</span><span>Text to Writing</span></h1>
+    <p style="font-size:0.92rem; margin:12px 0; color:var(--ink-muted);">
+      Bitte mit E-Mail und Passwort anmelden oder einmalig registrieren.
     </p>
-    <label>
-      Startcode
-      <input id="codeInput" type="password" autocomplete="off" placeholder="Code eingeben..." />
-    </label>
-    <div style="display:flex; gap:8px; margin-top:12px;">
-      <button type="button" id="unlockBtn">Gerät freischalten</button>
+    <label>E-Mail<input id="authEmail" type="email" autocomplete="email" placeholder="name@beispiel.de" /></label>
+    <label style="margin-top:8px;">Passwort<input id="authPass" type="password" autocomplete="current-password" placeholder="Mindestens 6 Zeichen..." /></label>
+    <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+      <button type="button" id="loginBtn">Einloggen</button>
+      <button type="button" class="secondary" id="registerBtn">Registrieren</button>
     </div>
     <div id="gateMsg" style="margin-top:10px; color:var(--orange-dark); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.82rem; font-weight:700;"></div>
   </div>
 
   <!-- 2. STARTBILDSCHIRM -->
-  <div id="homeScreen" class="home-box hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-bottom:2px solid var(--ink); padding-bottom:10px;">
-      <h1>
-        <span class="brand-tag">TtW</span>
-        <span>Startbildschirm</span>
-        <span class="brand-sub">Text to Writing</span>
-      </h1>
-      <button type="button" class="ghost" id="homeLockBtn">Gerät sperren</button>
+  <div id="homeScreen" class="home-box glass-strong hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid var(--glass-edge);">
+      <h1><span class="brand-pill">TtW</span><span>Startbildschirm</span><span class="brand-sub">v. 0.1</span></h1>
+      <button type="button" class="ghost" id="homeLockBtn">Abmelden</button>
     </div>
-
-    <div id="homeSummary" class="summary-strip">
-      Lade Status...
-    </div>
-
+    <div id="homeSummary" class="summary-strip">Lade Status...</div>
     <div class="home-actions">
-      <div class="home-card accent-orange">
+      <div class="home-card orange">
         <div>
           <div class="home-card-title">Neue Seite erstellen</div>
-          <div class="home-card-desc">Schriftart wählen, Stiftgröße einstellen, Vokabeln anordnen lassen und als .goodnotes exportieren.</div>
+          <div class="home-card-desc">Eigene Druckschrift oder Schreibschrift nutzen, Text/Vokabeln per Regler wählen, Seiten speichern und gesammelt exportieren.</div>
         </div>
         <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
       </div>
-
-      <div class="home-card accent-blue">
+      <div class="home-card blue">
         <div>
           <div class="home-card-title">Eigene Handschrift (4×4)</div>
-          <div class="home-card-desc">Extra Vorlagen für Druckschrift und Schreibschrift in 4×4-Blöcken zeichnen und speichern.</div>
+          <div class="home-card-desc">Ruhig zeichnen ohne Versatz, Rückgängig-Funktion und getrennte Stile.</div>
         </div>
         <button type="button" class="secondary" id="goTrainerBtn">Handschrift öffnen</button>
       </div>
     </div>
   </div>
 
-  <!-- 3. ANSICHT: NEUE SEITE ERSTELLEN -->
+  <!-- 3. NEUE SEITE ERSTELLEN -->
   <div id="pageView" class="hidden">
-    <div class="topbar">
-      <h1>
-        <span class="brand-tag">TtW</span>
-        <span>Neue Seite erstellen</span>
-      </h1>
+    <div class="topbar glass">
+      <h1><span class="brand-pill">TtW</span><span>Neue Seite erstellen</span></h1>
       <div style="display:flex; gap:8px;">
         <button type="button" class="ghost" id="backFromPageBtn">Zurück</button>
-        <button type="button" class="secondary" id="lockFromPageBtn">Gerät sperren</button>
+        <button type="button" class="secondary" id="lockFromPageBtn">Abmelden</button>
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel glass">
       <h2>Vorlagen-Tutorial (Goodnotes Standardformat)</h2>
       <ol class="tutorial-list">
-        <li><b>Goodnotes öffnen:</b> Neues Notizbuch anlegen, Namen vergeben und als Papiervorlage das <b>Goodnotes Standardformat</b> (Kästchen) wählen.</li>
+        <li><b>Goodnotes öffnen:</b> Neues Notizbuch anlegen, Namen vergeben und das <b>Goodnotes Standardformat</b> (Kästchen) wählen.</li>
         <li><b>Striche setzen:</b> Auf der Seite ein paar Striche zeichnen, damit Goodnotes den <code>notes/</code>-Stream anlegt.</li>
         <li><b>Als .goodnotes exportieren:</b> Notizbuch exportieren → Format <b>.goodnotes</b> wählen und speichern.</li>
-        <li><b>Hier auswählen &amp; prüfen:</b> Vorlage unten wählen, Text oder Vokabeln einfügen, Vorschau ansehen und herunterladen.</li>
+        <li><b>Hier auswählen &amp; prüfen:</b> Vorlage wählen, Text oder Vokabeln einfügen, Vorschau prüfen und herunterladen.</li>
       </ol>
     </div>
 
-    <div class="panel">
-      <h2>Schrift, Stiftgröße &amp; Vokabel-Anordnung</h2>
+    <div class="panel glass">
+      <h2>Schrift, Stiftdicke &amp; Modus</h2>
       <label>
         1. Vorlage (.goodnotes im Standardformat) auswählen
         <input id="tplFile" type="file" accept=".goodnotes,.zip" />
       </label>
 
-      <div class="grid-2">
+      <div class="grid-3">
         <label>
-          2. Schriftart wählen
+          2. Schriftart
           <select id="scriptMode">
-            <option value="print">Druckschrift</option>
-            <option value="cursive">Schreibschrift (eigene Vorlage)</option>
+            <option value="print">Druckschrift (eigene Vorlage)</option>
+            <option value="cursive">Schreibschrift (verbunden)</option>
           </select>
         </label>
         <label>
-          3. Stiftgröße (pt, 29.4 = 1 Kästchen)
-          <input id="penSize" type="number" value="29.4" min="8" max="90" step="0.5" />
+          3. Schriftgröße (pt)
+          <input id="penSize" type="number" value="29.4" min="10" max="90" step="0.5" />
+        </label>
+        <label>
+          4. Stiftdicke (pt)
+          <input id="strokeWidth" type="number" value="2.8" min="0.8" max="10" step="0.2" />
         </label>
       </div>
 
+      <div class="mode-switch-row">
+        <span class="mode-switch-label">5. Eingabe-Modus (Regler)</span>
+        <div class="segmented-switch" role="group" aria-label="Text oder Vokabeln">
+          <button type="button" id="modeTextBtn" class="active">Text</button>
+          <button type="button" id="modeVocabBtn">Vokabeln</button>
+        </div>
+      </div>
+
       <label style="margin-top:6px;">
-        4. Text oder kopierte Vokabeln einfügen (startet immer automatisch oben links)
-        <textarea id="textInput">to run / rennen - He runs fast every morning.
-to learn / lernen - We learn English together.
-house / Haus</textarea>
+        6. Titel der Seite (optional für Speichern)
+        <input id="pageTitleInput" type="text" placeholder="z. B. Englisch Vokabeln Unit 3" />
       </label>
 
-      <div class="toolbar" style="margin-top:10px;">
-        <button type="button" class="secondary" id="formatVocabBtn">Vokabeln anordnen (Englisch + --- + Satz)</button>
+      <label style="margin-top:10px;">
+        7. Inhalt eingeben (immer auf Linie, Trennstrich bei Wortumbruch)
+        <textarea id="textInput">to run / rennen - He runs fast every morning.
+to learn / lernen - We learn English together.
+extraordinary / außergewöhnlich</textarea>
+      </label>
+
+      <div class="toolbar" style="margin-top:12px;">
+        <button type="button" class="secondary hidden" id="formatVocabBtn">Vokabeln jetzt anordnen (Englisch + --- + Satz)</button>
+        <button type="button" class="ghost" id="savePageBtn">Seite speichern</button>
         <button type="button" class="ghost" id="rerollPreviewBtn">Zufallsvarianten neu würfeln</button>
       </div>
 
@@ -444,46 +475,56 @@ house / Haus</textarea>
         <canvas id="previewCanvas" width="850" height="1050"></canvas>
       </div>
 
-      <button id="buildBtn" type="button" style="margin-top:14px;">.goodnotes mit TtW-Handschrift erstellen &amp; herunterladen</button>
+      <div class="toolbar" style="margin-top:16px;">
+        <button id="buildBtn" type="button">Aktuelle Seite als .goodnotes exportieren</button>
+        <button id="exportSelectedPagesBtn" type="button" class="secondary">Ausgewählte Seiten (.goodnotes) exportieren</button>
+      </div>
       <div class="status" id="status">Bereit.</div>
+    </div>
+
+    <div class="panel glass">
+      <h2>Gespeicherte Seiten (Mehrfach-Export)</h2>
+      <div class="toolbar">
+        <button type="button" class="mini-btn" id="selectAllPagesBtn">Alle auswählen</button>
+        <button type="button" class="mini-btn" id="deselectAllPagesBtn">Auswahl aufheben</button>
+        <span id="selectedPagesCount" style="font-size:0.78rem; font-weight:700; color:var(--blue);">0 ausgewählt</span>
+      </div>
+      <div id="savedPagesList" class="saved-pages-list">Noch keine Seiten gespeichert.</div>
     </div>
   </div>
 
-  <!-- 4. ANSICHT: EIGENE HANDSCHRIFT (4x4 BLÖCKE) -->
+  <!-- 4. TRAINER -->
   <div id="trainerView" class="hidden">
-    <div class="topbar">
-      <h1>
-        <span class="brand-tag">TtW</span>
-        <span>Eigene Handschrift (4×4-Blöcke)</span>
-      </h1>
+    <div class="topbar glass">
+      <h1><span class="brand-pill">TtW</span><span>Eigene Handschrift (4×4-Blöcke)</span></h1>
       <div style="display:flex; gap:8px;">
         <button type="button" class="ghost" id="backFromTrainerBtn">Zurück</button>
-        <button type="button" class="secondary" id="lockFromTrainerBtn">Gerät sperren</button>
+        <button type="button" class="secondary" id="lockFromTrainerBtn">Abmelden</button>
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel glass">
       <h2>Extra Vorlage für Druckschrift oder Schreibschrift zeichnen</h2>
       <div class="toolbar">
-        <select id="trainerStyleSelect" style="width:auto; padding:8px 10px; font-weight:700;">
+        <select id="trainerStyleSelect" style="width:auto; padding:9px 12px; font-weight:700;">
           <option value="print">Vorlage: Druckschrift</option>
           <option value="cursive">Vorlage: Schreibschrift (extra)</option>
         </select>
-        <select id="filterGroup" style="width:auto; padding:8px 10px;">
+        <select id="filterGroup" style="width:auto; padding:9px 12px;">
           <option value="ALL">Alle Zeichen anzeigen</option>
-          <option value="UPPER">Nur Großbuchstaben (2 Blöcke)</option>
-          <option value="LOWER">Nur Kleinbuchstaben (3 Blöcke)</option>
+          <option value="UPPER">Großbuchstaben (2 Blöcke)</option>
+          <option value="LOWER">Kleinbuchstaben (3 Blöcke)</option>
           <option value="EXTRA">Zahlen &amp; Sonderzeichen (2 Blöcke)</option>
         </select>
         <button type="button" id="saveNowBtn">Jetzt speichern</button>
         <button type="button" class="secondary" id="exportJsonBtn">JSON herunterladen</button>
-        <label style="flex-direction:row; align-items:center; padding:7px 11px; cursor:pointer; margin:0; background:var(--blue-soft);">
+        <label style="flex-direction:row; align-items:center; padding:8px 14px; cursor:pointer; margin:0; border-radius:999px; background:rgba(37,99,235,0.16);">
           <span>JSON laden</span>
           <input id="importJsonFile" type="file" accept=".json" style="display:none;" />
         </label>
         <button type="button" class="ghost" id="clearAllBtn">Stil löschen</button>
       </div>
-      <div id="saveInfo" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.8rem; font-weight:700; color:var(--blue); margin-bottom:10px;">
+      <div id="saveInfo" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.8rem; font-weight:700; color:var(--blue); margin-bottom:12px;">
         Automatisch im Browser gespeichert.
       </div>
       <div class="scroll-list" id="rowsContainer"></div>
@@ -491,18 +532,22 @@ house / Haus</textarea>
   </div>
 
   <script>
-    const ACCESS_CODE = 'GN-2026-START';
-    const DEVICE_AUTH_KEY = 'gn_device_unlocked_v14';
+    const SUPABASE_URL = 'https://opyahopqwreifzdjaviq.supabase.co';
+    const SUPABASE_KEY = 'HIER_DEINEN_SB_PUBLISHABLE_KEY_EINFUEGEN';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const STORAGE_KEY_V2 = 'ttw_blocks_styles_v1';
     const LEGACY_PRINT_KEY = 'gn_4x4_blocks_v13';
+    const SAVED_PAGES_KEY = 'ttw_saved_pages_v1';
 
-    // Feste, unkomplizierte Start- & Seitenwerte
     const FIXED_START_X = 58.8;
     const FIXED_START_Y = 58.8;
     const FIXED_MAX_WIDTH = 720;
     const FIXED_PAGE_HEIGHT = 1050;
 
+    let currentSession = null;
     let currentView = 'home';
+    let contentMode = 'text';
     let previewPageIndex = 0;
     let cachedPreviewData = null;
 
@@ -587,59 +632,159 @@ house / Haus</textarea>
       ' ': { w: 4.5, s: [] }
     };
 
-    // styleStore = { print: { [key]: glyph }, cursive: { [key]: glyph } }
     let styleStore = { print: {}, cursive: {} };
+    let savedPages = [];
+    let selectedPageIds = new Set();
+
+    function cloneRawStrokes(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.map(st => Array.isArray(st) ? st.map(p => ({ x: Number(p.x), y: Number(p.y) })) : []);
+    }
+
+    function normalizeBlock(rawStrokes, w = 128, h = 128) {
+      if (!Array.isArray(rawStrokes) || rawStrokes.length === 0) return null;
+      const clonedRaw = cloneRawStrokes(rawStrokes).filter(st => st.length > 0);
+      if (!clonedRaw.length) return null;
+
+      let minX = Infinity, maxX = -Infinity;
+      for (const st of clonedRaw) {
+        for (const p of st) {
+          if (Number.isFinite(p.x)) {
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+          }
+        }
+      }
+      if (!Number.isFinite(minX)) return null;
+
+      const spanX = Math.max(w * 0.22, maxX - minX);
+      const glyphW = Math.max(3.2, Math.min(11, (spanX / w) * 10));
+
+      const s = clonedRaw.map(st => {
+        if (st.length === 1) {
+          const px = Number((((st[0].x - minX) / w) * 10).toFixed(2));
+          const py = Number(((st[0].y / h) * 13.33).toFixed(2));
+          return [[px, py], [px + 0.25, py]];
+        }
+        return st.map(p => [
+          Number((((p.x - minX) / w) * 10).toFixed(2)),
+          Number(((p.y / h) * 13.33).toFixed(2))
+        ]);
+      }).filter(st => st.length >= 2);
+
+      if (!s.length) return null;
+      return { w: Number(glyphW.toFixed(2)), s, raw: clonedRaw };
+    }
+
+    function normalizeEntry(entry) {
+      if (!entry || typeof entry !== 'object') return null;
+      if (Array.isArray(entry.s) && entry.s.length > 0) {
+        const cleanS = entry.s
+          .filter(poly => Array.isArray(poly) && poly.length >= 2)
+          .map(poly => poly.filter(pt => Array.isArray(pt) && pt.length >= 2 && Number.isFinite(pt[0]) && Number.isFinite(pt[1])))
+          .filter(poly => poly.length >= 2);
+        if (cleanS.length > 0) {
+          const w = typeof entry.w === 'number' && Number.isFinite(entry.w) ? entry.w : 7;
+          return { w, s: cleanS, raw: cloneRawStrokes(entry.raw) };
+        }
+      }
+      if (Array.isArray(entry.raw) && entry.raw.length > 0) {
+        return normalizeBlock(entry.raw, 128, 128);
+      }
+      return null;
+    }
+
+    function isValidGlyphEntry(entry) { return Boolean(normalizeEntry(entry)); }
+
+    function mergeStyleMaps(primary, secondary) {
+      const out = {};
+      const keys = new Set([...Object.keys(secondary || {}), ...Object.keys(primary || {})]);
+      for (const k of keys) {
+        const pNorm = normalizeEntry(primary?.[k]);
+        const sNorm = normalizeEntry(secondary?.[k]);
+        if (pNorm) out[k] = pNorm;
+        else if (sNorm) out[k] = sNorm;
+      }
+      return out;
+    }
 
     function loadStyleStore() {
+      let parsedPrint = {}, parsedCursive = {}, legacyPrint = {};
       try {
         const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
         if (rawV2) {
           const parsed = JSON.parse(rawV2);
-          styleStore = {
-            print: parsed.print || {},
-            cursive: parsed.cursive || {}
-          };
-          return;
-        }
-        const rawLegacy = localStorage.getItem(LEGACY_PRINT_KEY);
-        if (rawLegacy) {
-          styleStore.print = JSON.parse(rawLegacy) || {};
+          parsedPrint = (parsed && parsed.print) || {};
+          parsedCursive = (parsed && parsed.cursive) || {};
         }
       } catch (_) {}
+      try {
+        const rawLegacy = localStorage.getItem(LEGACY_PRINT_KEY);
+        if (rawLegacy) legacyPrint = JSON.parse(rawLegacy) || {};
+      } catch (_) {}
+
+      styleStore = {
+        print: mergeStyleMaps(parsedPrint, legacyPrint),
+        cursive: mergeStyleMaps(parsedCursive, {})
+      };
+    }
+
+    function loadSavedPages() {
+      try {
+        const raw = localStorage.getItem(SAVED_PAGES_KEY);
+        savedPages = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(savedPages)) savedPages = [];
+      } catch (_) { savedPages = []; }
+    }
+
+    function persistSavedPages() {
+      try { localStorage.setItem(SAVED_PAGES_KEY, JSON.stringify(savedPages)); }
+      catch (err) { document.getElementById('status').textContent = 'Speicherfehler: ' + err.message; }
+      renderSavedPages();
     }
 
     loadStyleStore();
+    loadSavedPages();
 
-    function getActiveTrainerStyle() {
-      return document.getElementById('trainerStyleSelect').value || 'print';
+    function getActiveTrainerStyle() { return document.getElementById('trainerStyleSelect').value || 'print'; }
+    function getActivePageStyle() { return document.getElementById('scriptMode').value || 'print'; }
+
+    function setContentMode(mode) {
+      contentMode = mode === 'vocab' ? 'vocab' : 'text';
+      document.getElementById('modeTextBtn').classList.toggle('active', contentMode === 'text');
+      document.getElementById('modeVocabBtn').classList.toggle('active', contentMode === 'vocab');
+      document.getElementById('formatVocabBtn').classList.toggle('hidden', contentMode !== 'vocab');
+      previewPageIndex = 0;
+      renderPreview(true);
     }
 
-    function getActivePageStyle() {
-      return document.getElementById('scriptMode').value || 'print';
-    }
+    document.getElementById('modeTextBtn').addEventListener('click', () => setContentMode('text'));
+    document.getElementById('modeVocabBtn').addEventListener('click', () => setContentMode('vocab'));
 
     function saveBlocksToStorage(msg = 'Gespeichert') {
-      localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(styleStore));
-      localStorage.setItem(LEGACY_PRINT_KEY, JSON.stringify(styleStore.print));
       const styleKey = getActiveTrainerStyle();
       const map = styleStore[styleKey] || {};
-      const count = Object.values(map).filter(b => b && Array.isArray(b.s) && b.s.length > 0).length;
+      const count = Object.values(map).filter(isValidGlyphEntry).length;
       const label = styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift';
-      document.getElementById('saveInfo').textContent =
-        `${msg} (${new Date().toLocaleTimeString('de-DE')}) | ${label} – gefüllte 4×4-Blöcke: ${count}`;
+      try {
+        localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(styleStore));
+        localStorage.setItem(LEGACY_PRINT_KEY, JSON.stringify(styleStore.print || {}));
+        document.getElementById('saveInfo').textContent =
+          `${msg} (${new Date().toLocaleTimeString('de-DE')}) | ${label} – gefüllte 4×4-Blöcke: ${count}`;
+      } catch (err) {
+        document.getElementById('saveInfo').textContent =
+          `Speicher voll (${err.message}) | ${label} – aktive Blöcke im Speicher: ${count}`;
+      }
     }
 
-    function isDeviceUnlocked() {
-      try { return localStorage.getItem(DEVICE_AUTH_KEY) === 'true'; }
-      catch (_) { return false; }
-    }
+    function isDeviceUnlocked() { return Boolean(currentSession); }
 
     function updateHomeSummary() {
-      const pCount = Object.values(styleStore.print || {}).filter(b => b && Array.isArray(b.s) && b.s.length > 0).length;
-      const cCount = Object.values(styleStore.cursive || {}).filter(b => b && Array.isArray(b.s) && b.s.length > 0).length;
-      const hasTpl = Boolean(document.getElementById('tplFile').files[0]);
+      const pCount = Object.values(styleStore.print || {}).filter(isValidGlyphEntry).length;
+      const cCount = Object.values(styleStore.cursive || {}).filter(isValidGlyphEntry).length;
+      const userEmail = currentSession?.user?.email || 'Angemeldet';
       document.getElementById('homeSummary').textContent =
-        `TtW Status | Druckschrift-Blöcke: ${pCount} | Schreibschrift-Blöcke: ${cCount} | Vorlage: ${hasTpl ? 'Ja' : 'Nein'}`;
+        `${userEmail} | Druckschrift: ${pCount} Blöcke | Schreibschrift: ${cCount} Blöcke | Gespeicherte Seiten: ${savedPages.length}`;
     }
 
     function navigateTo(view) {
@@ -650,47 +795,180 @@ house / Haus</textarea>
       document.getElementById('pageView').classList.toggle('hidden', !unlocked || view !== 'page');
       document.getElementById('trainerView').classList.toggle('hidden', !unlocked || view !== 'trainer');
       if (unlocked && view === 'home') updateHomeSummary();
-      if (unlocked && view === 'trainer') {
-        renderRows();
-        saveBlocksToStorage('Bereit');
-      }
-      if (unlocked && view === 'page') renderPreview(true);
+      if (unlocked && view === 'trainer') { renderRows(); saveBlocksToStorage('Bereit'); }
+      if (unlocked && view === 'page') { renderSavedPages(); renderPreview(true); }
     }
 
-    function lockDevice() {
-      localStorage.removeItem(DEVICE_AUTH_KEY);
+    async function lockDevice() {
+      await sb.auth.signOut();
+      currentSession = null;
       navigateTo('home');
     }
 
-    document.getElementById('unlockBtn').addEventListener('click', () => {
-      const entered = document.getElementById('codeInput').value.trim();
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
       const msg = document.getElementById('gateMsg');
-      if (entered === ACCESS_CODE) {
-        localStorage.setItem(DEVICE_AUTH_KEY, 'true');
-        document.getElementById('codeInput').value = '';
-        msg.textContent = '';
-        navigateTo('home');
-      } else {
-        msg.textContent = 'Falscher Startcode.';
-      }
+      msg.textContent = 'Prüfe Login...';
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { msg.textContent = 'Fehler: ' + error.message; return; }
+      currentSession = data.session;
+      msg.textContent = '';
+      navigateTo('home');
     });
 
-    document.getElementById('codeInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') document.getElementById('unlockBtn').click();
+    document.getElementById('registerBtn').addEventListener('click', async () => {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      const msg = document.getElementById('gateMsg');
+      msg.textContent = 'Erstelle Account...';
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) { msg.textContent = 'Fehler: ' + error.message; return; }
+      currentSession = data.session;
+      msg.textContent = data.session ? '' : 'Account erstellt! Jetzt einloggen (oder E-Mail bestätigen).';
+      if (data.session) navigateTo('home');
+    });
+
+    document.getElementById('authPass').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('loginBtn').click();
+    });
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      currentSession = session;
+      navigateTo(currentView || 'home');
     });
 
     document.getElementById('goNewPageBtn').addEventListener('click', () => navigateTo('page'));
     document.getElementById('goTrainerBtn').addEventListener('click', () => navigateTo('trainer'));
     document.getElementById('backFromPageBtn').addEventListener('click', () => navigateTo('home'));
     document.getElementById('backFromTrainerBtn').addEventListener('click', () => navigateTo('home'));
-
     document.getElementById('homeLockBtn').addEventListener('click', lockDevice);
     document.getElementById('lockFromPageBtn').addEventListener('click', lockDevice);
     document.getElementById('lockFromTrainerBtn').addEventListener('click', lockDevice);
-    document.getElementById('tplFile').addEventListener('change', updateHomeSummary);
 
-    // --- 4x4 BLÖCKE ZEICHNEN ---
+    function updateSelectedCountLabel() {
+      document.getElementById('selectedPagesCount').textContent = `${selectedPageIds.size} ausgewählt`;
+    }
+
+    document.getElementById('selectAllPagesBtn').addEventListener('click', () => {
+      selectedPageIds = new Set(savedPages.map(p => p.id));
+      renderSavedPages();
+    });
+
+    document.getElementById('deselectAllPagesBtn').addEventListener('click', () => {
+      selectedPageIds.clear();
+      renderSavedPages();
+    });
+
+    document.getElementById('savePageBtn').addEventListener('click', () => {
+      const text = document.getElementById('textInput').value;
+      const customTitle = document.getElementById('pageTitleInput').value.trim();
+      const title = customTitle || `Seite ${savedPages.length + 1}`;
+      const newId = String(Date.now());
+      savedPages.unshift({
+        id: newId,
+        title,
+        contentMode,
+        scriptMode: getActivePageStyle(),
+        penSize: Number(document.getElementById('penSize').value) || 29.4,
+        strokeWidth: Number(document.getElementById('strokeWidth').value) || 2.8,
+        text,
+        savedAt: new Date().toLocaleString('de-DE')
+      });
+      selectedPageIds.add(newId);
+      persistSavedPages();
+      document.getElementById('status').textContent = `Seite "${title}" gespeichert und für Mehrfach-Export markiert.`;
+    });
+
+    function renderSavedPages() {
+      const list = document.getElementById('savedPagesList');
+      updateSelectedCountLabel();
+      if (!savedPages.length) {
+        list.textContent = 'Noch keine Seiten gespeichert.';
+        return;
+      }
+      list.innerHTML = '';
+      for (const page of savedPages) {
+        const card = document.createElement('div');
+        card.className = 'saved-page-card';
+        const top = document.createElement('div');
+        top.className = 'saved-page-top';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = selectedPageIds.has(page.id);
+        cb.addEventListener('change', () => {
+          if (cb.checked) selectedPageIds.add(page.id);
+          else selectedPageIds.delete(page.id);
+          updateSelectedCountLabel();
+        });
+        const titleEl = document.createElement('div');
+        titleEl.className = 'saved-page-title';
+        titleEl.textContent = page.title;
+        top.appendChild(cb);
+        top.appendChild(titleEl);
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'saved-page-meta';
+        metaEl.textContent = `${page.contentMode === 'vocab' ? 'Vokabeln' : 'Text'} · ${page.scriptMode === 'cursive' ? 'Schreibschrift' : 'Druckschrift'} · ${page.savedAt}`;
+
+        const prevEl = document.createElement('div');
+        prevEl.className = 'saved-page-preview';
+        prevEl.textContent = page.text || '(Leer)';
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex';
+        actions.style.gap = '6px';
+
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'mini-btn';
+        loadBtn.textContent = 'Laden';
+        loadBtn.addEventListener('click', () => {
+          document.getElementById('pageTitleInput').value = page.title;
+          document.getElementById('scriptMode').value = page.scriptMode || 'print';
+          document.getElementById('penSize').value = page.penSize || 29.4;
+          document.getElementById('strokeWidth').value = page.strokeWidth || 2.8;
+          document.getElementById('textInput').value = page.text || '';
+          setContentMode(page.contentMode || 'text');
+          document.getElementById('status').textContent = `Seite "${page.title}" geladen.`;
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-btn danger';
+        delBtn.textContent = 'Löschen';
+        delBtn.addEventListener('click', () => {
+          savedPages = savedPages.filter(p => p.id !== page.id);
+          selectedPageIds.delete(page.id);
+          persistSavedPages();
+          document.getElementById('status').textContent = `Seite "${page.title}" gelöscht.`;
+        });
+
+        actions.appendChild(loadBtn);
+        actions.appendChild(delBtn);
+        card.appendChild(top);
+        card.appendChild(metaEl);
+        card.appendChild(prevEl);
+        card.appendChild(actions);
+        list.appendChild(card);
+      }
+    }
+
     const canvasRefs = {};
+
+    function drawSmoothPolyline(ctx, pts) {
+      if (!pts || pts.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+        const my = (pts[i][1] + pts[i + 1][1]) / 2;
+        ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last[0], last[1]);
+      ctx.stroke();
+    }
 
     function draw4x4Block(styleKey, key) {
       const ref = canvasRefs[key];
@@ -701,7 +979,7 @@ house / Haus</textarea>
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = '#dbeafe';
+      ctx.strokeStyle = 'rgba(37,99,235,0.16)';
       ctx.lineWidth = 1;
       for (let i = 1; i < 4; i++) {
         const p = (w / 4) * i;
@@ -709,44 +987,24 @@ house / Haus</textarea>
         ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(w, p); ctx.stroke();
       }
 
-      const baseY = h * 0.75;
-      ctx.strokeStyle = styleKey === 'cursive' ? '#ff5a1f' : '#1d4ed8';
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(0, baseY); ctx.lineTo(w, baseY); ctx.stroke();
-      ctx.setLineDash([]);
-
       const entry = (styleStore[styleKey] || {})[key];
       if (entry && Array.isArray(entry.raw)) {
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#0b1220';
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
         for (const st of entry.raw) {
-          if (!st.length) continue;
-          ctx.beginPath();
-          ctx.moveTo(st[0].x, st[0].y);
-          for (let i = 1; i < st.length; i++) ctx.lineTo(st[i].x, st[i].y);
-          ctx.stroke();
+          if (!Array.isArray(st) || st.length === 0) continue;
+          if (st.length === 1) {
+            ctx.beginPath();
+            ctx.arc(st[0].x, st[0].y, 1.4, 0, Math.PI * 2);
+            ctx.fillStyle = '#0b1220';
+            ctx.fill();
+          } else {
+            drawSmoothPolyline(ctx, st.map(p => [p.x, p.y]));
+          }
         }
       }
-    }
-
-    function normalizeBlock(rawStrokes, w, h) {
-      let minX = Infinity, maxX = -Infinity;
-      for (const st of rawStrokes) {
-        for (const p of st) {
-          if (p.x < minX) minX = p.x;
-          if (p.x > maxX) maxX = p.x;
-        }
-      }
-      if (!Number.isFinite(minX)) return null;
-      const glyphW = Math.max(2.5, ((maxX - minX) / w) * 10);
-      const s = rawStrokes
-        .map(st => st.map(p => [
-          Number((((p.x - minX) / w) * 10).toFixed(2)),
-          Number(((p.y / h) * 13.33).toFixed(2))
-        ]))
-        .filter(st => st.length >= 2);
-      if (!s.length) return null;
-      return { w: Number(glyphW.toFixed(2)), s, raw: rawStrokes };
     }
 
     function renderRows() {
@@ -762,10 +1020,9 @@ house / Haus</textarea>
       for (const { ch, count } of items) {
         const row = document.createElement('div');
         row.className = 'char-row';
-
         const badge = document.createElement('div');
         badge.className = 'char-label';
-        if (styleKey === 'cursive') badge.style.background = '#ff5a1f';
+        if (styleKey === 'cursive') badge.style.background = 'linear-gradient(135deg,#ff5a1f,#ff8247)';
         badge.textContent = ch;
         row.appendChild(badge);
 
@@ -776,10 +1033,25 @@ house / Haus</textarea>
           const key = `${ch}_${b}`;
           const box = document.createElement('div');
           box.className = 'block-box';
-
           const meta = document.createElement('div');
           meta.className = 'block-meta';
-          meta.innerHTML = `<span>Block ${b}/${count}</span>`;
+          meta.innerHTML = `<span>${b}/${count}</span>`;
+
+          const undoBtn = document.createElement('button');
+          undoBtn.type = 'button';
+          undoBtn.className = 'mini-btn';
+          undoBtn.textContent = 'Zurück';
+          undoBtn.addEventListener('click', () => {
+            const entry = styleStore[styleKey][key];
+            if (entry && Array.isArray(entry.raw) && entry.raw.length > 0) {
+              entry.raw.pop();
+              const norm = normalizeBlock(entry.raw, 128, 128);
+              if (norm) styleStore[styleKey][key] = norm;
+              else delete styleStore[styleKey][key];
+              draw4x4Block(styleKey, key);
+              saveBlocksToStorage(`Letzter Strich bei ${ch} #${b} rückgängig`);
+            }
+          });
 
           const clrBtn = document.createElement('button');
           clrBtn.type = 'button';
@@ -790,6 +1062,8 @@ house / Haus</textarea>
             draw4x4Block(styleKey, key);
             saveBlocksToStorage(`Block ${ch} #${b} geleert`);
           });
+
+          meta.appendChild(undoBtn);
           meta.appendChild(clrBtn);
 
           const c = document.createElement('canvas');
@@ -797,17 +1071,21 @@ house / Haus</textarea>
           c.width = 128;
           c.height = 128;
 
+          let activePointerId = null;
           let drawingStroke = null;
+
           const getPt = e => {
             const r = c.getBoundingClientRect();
             return {
-              x: (e.clientX - r.left) * (c.width / r.width),
-              y: (e.clientY - r.top) * (c.height / r.height)
+              x: Math.max(0, Math.min(c.width, (e.clientX - r.left) * (c.width / r.width))),
+              y: Math.max(0, Math.min(c.height, (e.clientY - r.top) * (c.height / r.height)))
             };
           };
 
           c.addEventListener('pointerdown', e => {
-            c.setPointerCapture(e.pointerId);
+            if (activePointerId !== null) return;
+            e.preventDefault();
+            activePointerId = e.pointerId;
             if (!styleStore[styleKey][key] || !Array.isArray(styleStore[styleKey][key].raw)) {
               styleStore[styleKey][key] = { w: 7, s: [], raw: [] };
             }
@@ -817,22 +1095,27 @@ house / Haus</textarea>
           });
 
           c.addEventListener('pointermove', e => {
-            if (!drawingStroke) return;
+            if (e.pointerId !== activePointerId || !drawingStroke) return;
+            e.preventDefault();
             const pt = getPt(e);
             const last = drawingStroke[drawingStroke.length - 1];
-            if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.5) {
+            if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.2) {
               drawingStroke.push(pt);
               draw4x4Block(styleKey, key);
             }
           });
 
-          const finishStroke = () => {
-            if (!drawingStroke) return;
+          const finishStroke = e => {
+            if (e.pointerId !== activePointerId) return;
+            activePointerId = null;
             drawingStroke = null;
-            const norm = normalizeBlock(styleStore[styleKey][key].raw, c.width, c.height);
-            if (norm) {
-              styleStore[styleKey][key] = norm;
-              saveBlocksToStorage(`Gespeichert: ${ch} (Block ${b})`);
+            const entry = styleStore[styleKey][key];
+            if (entry && Array.isArray(entry.raw)) {
+              const norm = normalizeBlock(entry.raw, c.width, c.height);
+              if (norm) {
+                styleStore[styleKey][key] = norm;
+                saveBlocksToStorage(`Gespeichert: ${ch} (Block ${b})`);
+              }
             }
           };
 
@@ -851,11 +1134,7 @@ house / Haus</textarea>
       }
     }
 
-    document.getElementById('trainerStyleSelect').addEventListener('change', () => {
-      renderRows();
-      saveBlocksToStorage('Stil gewechselt');
-    });
-
+    document.getElementById('trainerStyleSelect').addEventListener('change', () => { renderRows(); saveBlocksToStorage('Stil gewechselt'); });
     document.getElementById('filterGroup').addEventListener('change', renderRows);
     document.getElementById('saveNowBtn').addEventListener('click', () => saveBlocksToStorage('Manuell gespeichert'));
 
@@ -876,12 +1155,12 @@ house / Haus</textarea>
       const parsed = JSON.parse(await f.text());
       const styleKey = getActiveTrainerStyle();
       if (parsed && parsed.blocks && typeof parsed.blocks === 'object') {
-        styleStore[styleKey] = parsed.blocks;
+        styleStore[styleKey] = mergeStyleMaps(parsed.blocks, styleStore[styleKey]);
       } else if (parsed && (parsed.print || parsed.cursive)) {
-        styleStore.print = parsed.print || styleStore.print;
-        styleStore.cursive = parsed.cursive || styleStore.cursive;
+        styleStore.print = mergeStyleMaps(parsed.print || {}, styleStore.print);
+        styleStore.cursive = mergeStyleMaps(parsed.cursive || {}, styleStore.cursive);
       } else if (parsed && typeof parsed === 'object') {
-        styleStore[styleKey] = parsed;
+        styleStore[styleKey] = mergeStyleMaps(parsed, styleStore[styleKey]);
       }
       saveBlocksToStorage('JSON geladen');
       renderRows();
@@ -894,54 +1173,24 @@ house / Haus</textarea>
       renderRows();
     });
 
-    // --- VOKABEL-ANORDNUNG (ENGLISCH + --- + SATZ) ---
     function arrangeVocabularyText(rawText) {
-      const lines = rawText
-        .split(/\r?\n/)
-        .map(l => l.trim())
-        .filter(Boolean);
-
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (!lines.length) return '';
-
-      const formattedBlocks = [];
-      for (const line of lines) {
+      return lines.map(line => {
         let sentence = '';
         let pairPart = line;
-
-        // Trennt Beispielsatz am Bindestrich " - " ab, falls vorhanden
         const dashSplit = line.split(/\s+-\s+/);
         if (dashSplit.length >= 2) {
           pairPart = dashSplit[0].trim();
           sentence = dashSplit.slice(1).join(' - ').trim();
-        } else {
-          // Falls kein " - " vorhanden ist, prüft auf Satzende nach einem Slash/Doppelpunkt
-          const matchSentence = pairPart.match(/^(.*?)\s+([A-ZÄÖÜ][^.!?\n]{3,}[.!?])$/);
-          if (matchSentence && pairPart.includes('/')) {
-            pairPart = matchSentence[1].trim();
-            sentence = matchSentence[2].trim();
-          }
         }
-
-        // Extrahiert den englischen Teil (z. B. bei "to run / rennen" oder "rennen / to run")
         let englishPart = pairPart;
         if (pairPart.includes('/')) {
           const sides = pairPart.split('/').map(s => s.trim()).filter(Boolean);
-          const enCandidate = sides.find(s => /^(to\s+)?[a-zA-Z0-9\s'’-]+$/.test(s) && !/[äöüßÄÖÜ]/.test(s));
-          englishPart = enCandidate || sides[0] || pairPart;
-        } else if (pairPart.includes(':')) {
-          const sides = pairPart.split(':').map(s => s.trim()).filter(Boolean);
-          englishPart = sides[1] || sides[0] || pairPart;
+          englishPart = sides.find(s => /^(to\s+)?[a-zA-Z0-9\s'’-]+$/.test(s) && !/[äöüßÄÖÜ]/.test(s)) || sides[0] || pairPart;
         }
-
-        const entryLines = [englishPart];
-        if (sentence) {
-          entryLines.push('---');
-          entryLines.push(sentence);
-        }
-        formattedBlocks.push(entryLines.join('\n'));
-      }
-
-      return formattedBlocks.join('\n\n');
+        return sentence ? `${englishPart}\n---\n${sentence}` : englishPart;
+      }).join('\n\n');
     }
 
     document.getElementById('formatVocabBtn').addEventListener('click', () => {
@@ -949,32 +1198,108 @@ house / Haus</textarea>
       ta.value = arrangeVocabularyText(ta.value);
       previewPageIndex = 0;
       renderPreview(true);
-      document.getElementById('status').textContent =
-        'Vokabeln angeordnet: Englisch links/oben, darunter bei Sätzen drei Trennstriche (---) und der Satz.';
+      document.getElementById('status').textContent = 'Vokabeln angeordnet (Englisch + --- + Satz).';
     });
 
-    // --- GLYPHEN-AUSWAHL & SEITEN-SEGMENTE ---
-    function pickRandomGlyph(ch) {
-      const styleKey = getActivePageStyle();
-      const map = styleStore[styleKey] || {};
-      const maxB = LOWER.includes(ch) ? 3 : 2;
-      const candidates = [];
-      for (let b = 1; b <= maxB; b++) {
-        const entry = map[`${ch}_${b}`];
-        if (entry && Array.isArray(entry.s) && entry.s.length > 0) candidates.push(entry);
+    function getEffectiveInputText(rawText = null, mode = null) {
+      const raw = rawText !== null ? rawText : document.getElementById('textInput').value;
+      const activeMode = mode || contentMode;
+      return activeMode === 'vocab' ? arrangeVocabularyText(raw) : raw;
+    }
+
+    function getStyleMapsForLookup(styleKey) {
+      const maps = [styleStore[styleKey] || {}];
+      if (styleKey === 'print') {
+        try {
+          const legacy = JSON.parse(localStorage.getItem(LEGACY_PRINT_KEY) || '{}');
+          if (legacy && typeof legacy === 'object') maps.push(legacy);
+        } catch (_) {}
       }
-      if (candidates.length > 0) {
-        return candidates[Math.floor(Math.random() * candidates.length)];
+      return maps;
+    }
+
+    function pickRandomGlyph(ch, styleKeyOverride = null) {
+      const styleKey = styleKeyOverride || getActivePageStyle();
+      const charsToTry = [ch];
+      const alt = ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
+      if (alt !== ch) charsToTry.push(alt);
+
+      const mapsToCheck = getStyleMapsForLookup(styleKey);
+      for (const candidateCh of charsToTry) {
+        const maxB = LOWER.includes(candidateCh) ? 3 : 2;
+        for (const map of mapsToCheck) {
+          const candidates = [];
+          for (let b = 1; b <= maxB; b++) {
+            const normalized = normalizeEntry(map[`${candidateCh}_${b}`]);
+            if (normalized) candidates.push(normalized);
+          }
+          if (candidates.length > 0) {
+            return candidates[Math.floor(Math.random() * candidates.length)];
+          }
+        }
       }
       return FALLBACK_GLYPHS[ch] || FALLBACK_GLYPHS[ch.toUpperCase()] || { w: 4.5, s: [] };
     }
 
-    function getCurrentLayoutOpts() {
-      const fontSize = Math.max(8, Number(document.getElementById('penSize').value) || 29.4);
-      const lineGap = Number((fontSize * 2).toFixed(2));
+    function countCustomMatches(text, styleKey) {
+      const mapsToCheck = getStyleMapsForLookup(styleKey);
+      let custom = 0, total = 0;
+      for (const ch of text) {
+        if (ch === ' ' || ch === '\n' || ch === '\r') continue;
+        total++;
+        const charsToTry = [ch];
+        const alt = ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
+        if (alt !== ch) charsToTry.push(alt);
+        let found = false;
+        for (const candidateCh of charsToTry) {
+          const maxB = LOWER.includes(candidateCh) ? 3 : 2;
+          for (const map of mapsToCheck) {
+            for (let b = 1; b <= maxB; b++) {
+              if (isValidGlyphEntry(map[`${candidateCh}_${b}`])) { found = true; break; }
+            }
+            if (found) break;
+          }
+          if (found) break;
+        }
+        if (found) custom++;
+      }
+      return { custom, total };
+    }
+
+    function sampleQuadraticCurve(p0, p1, p2, steps = 6) {
+      const out = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const inv = 1 - t;
+        out.push([
+          inv * inv * p0[0] + 2 * inv * t * p1[0] + t * t * p2[0],
+          inv * inv * p0[1] + 2 * inv * t * p1[1] + t * t * p2[1]
+        ]);
+      }
+      return out;
+    }
+
+    function polylineToSmoothPoints(poly, scale, curX, curY) {
+      const pts = poly.map(p => [curX + p[0] * scale, curY + p[1] * scale]);
+      if (pts.length < 3) return pts;
+      const smooth = [pts[0]];
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+        const my = (pts[i][1] + pts[i + 1][1]) / 2;
+        const segPts = sampleQuadraticCurve(smooth[smooth.length - 1], pts[i], [mx, my], 5);
+        smooth.push(...segPts.slice(1));
+      }
+      smooth.push(pts[pts.length - 1]);
+      return smooth;
+    }
+
+    function getCurrentLayoutOpts(override = null) {
+      const fontSize = Math.max(10, Number(override?.penSize ?? document.getElementById('penSize').value) || 29.4);
+      const strokeWidth = Math.max(0.8, Number(override?.strokeWidth ?? document.getElementById('strokeWidth').value) || 2.8);
       return {
         fontSize,
-        lineGap,
+        strokeWidth,
+        lineGap: Number((fontSize * 2.05).toFixed(2)),
         startX: FIXED_START_X,
         startY: FIXED_START_Y,
         maxWidth: FIXED_MAX_WIDTH,
@@ -982,123 +1307,147 @@ house / Haus</textarea>
       };
     }
 
-    function textToPagedSegments(text, opts) {
+    function measureWordWidth(word, scale, isCursive, styleKey) {
+      let total = 0;
+      for (const ch of word) {
+        const g = pickRandomGlyph(ch, styleKey);
+        total += (g.w + (isCursive ? 0.4 : 1.5)) * scale;
+      }
+      return total;
+    }
+
+    function tokenizeTextWithHyphens(text, scale, maxWidth, isCursive, styleKey) {
+      const tokens = [];
+      const lines = text.split(/\r?\n/);
+      lines.forEach((line, lineIdx) => {
+        const words = line.split(/(\s+)/);
+        for (const part of words) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) { tokens.push({ type: 'space' }); continue; }
+          const wordW = measureWordWidth(part, scale, isCursive, styleKey);
+          if (wordW <= maxWidth || part.length <= 4) {
+            tokens.push({ type: 'word', text: part, width: wordW });
+          } else {
+            let chunk = '';
+            for (const ch of part) {
+              const candidate = chunk + ch;
+              if (measureWordWidth(candidate + '-', scale, isCursive, styleKey) > maxWidth && chunk.length >= 2) {
+                tokens.push({ type: 'word', text: chunk + '-', width: measureWordWidth(chunk + '-', scale, isCursive, styleKey) });
+                chunk = ch;
+              } else { chunk = candidate; }
+            }
+            if (chunk) tokens.push({ type: 'word', text: chunk, width: measureWordWidth(chunk, scale, isCursive, styleKey) });
+          }
+        }
+        if (lineIdx < lines.length - 1) tokens.push({ type: 'newline' });
+      });
+      return tokens;
+    }
+
+    function textToPagedStrokes(text, opts, styleKey = null, startPageOffset = 0) {
+      const activeStyle = styleKey || getActivePageStyle();
+      const isCursive = activeStyle === 'cursive';
       const scale = opts.fontSize / 10;
-      const bottomLimit = Math.max(200, opts.pageHeight - 30);
-      const segs = [];
-      let page = 0;
-      let curX = opts.startX;
-      let curY = opts.startY;
+      const bottomLimit = Math.max(220, opts.pageHeight - 36);
+      const strokes = [];
+      let page = startPageOffset, curX = opts.startX, curY = opts.startY, prevExit = null;
 
       function advanceLine() {
         curX = opts.startX;
         curY += opts.lineGap;
-        if (curY + opts.fontSize > bottomLimit) {
-          page++;
-          curY = opts.startY;
-        }
+        prevExit = null;
+        if (curY + opts.fontSize > bottomLimit) { page++; curY = opts.startY; }
       }
 
-      for (const ch of text) {
-        if (ch === '\n') {
-          advanceLine();
-          continue;
-        }
-        if (ch === ' ') {
-          curX += 4.5 * scale;
+      const tokens = tokenizeTextWithHyphens(text, scale, opts.maxWidth, isCursive, activeStyle);
+
+      for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
+        const tok = tokens[tIdx];
+        if (tok.type === 'newline') { advanceLine(); continue; }
+        if (tok.type === 'space') {
+          curX += 5.2 * scale;
+          prevExit = null;
           if (curX > opts.startX + opts.maxWidth) advanceLine();
           continue;
         }
-        const g = pickRandomGlyph(ch);
-        const adv = (g.w + 1.5) * scale;
-        if (curX + adv > opts.startX + opts.maxWidth) {
-          advanceLine();
-        }
-        const yPageOffset = page * opts.pageHeight;
-        for (const poly of g.s) {
-          for (let i = 0; i + 1 < poly.length; i++) {
-            segs.push({
-              page,
-              x1: curX + poly[i][0] * scale,
-              y1: curY + poly[i][1] * scale,
-              x2: curX + poly[i+1][0] * scale,
-              y2: curY + poly[i+1][1] * scale,
-              absY1: yPageOffset + curY + poly[i][1] * scale,
-              absY2: yPageOffset + curY + poly[i+1][1] * scale
-            });
+        if (curX > opts.startX && curX + tok.width > opts.startX + opts.maxWidth) advanceLine();
+
+        for (const ch of tok.text) {
+          const g = pickRandomGlyph(ch, activeStyle);
+          const adv = (g.w + (isCursive ? 0.4 : 1.5)) * scale;
+          const yPageOffset = page * opts.pageHeight;
+          const baseLineY = curY + 10 * scale;
+
+          if (isCursive && prevExit && prevExit.page === page && LOWER.includes(ch)) {
+            const entryX = curX + 0.5 * scale;
+            const entryY = curY + 7.2 * scale;
+            strokes.push(sampleQuadraticCurve(
+              [prevExit.x, prevExit.y],
+              [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale],
+              [entryX, entryY],
+              6
+            ).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y })));
           }
+
+          let lastPt = null;
+          for (const poly of g.s) {
+            if (!poly.length) continue;
+            const pts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
+            strokes.push(pts);
+            lastPt = pts[pts.length - 1];
+          }
+          prevExit = (isCursive && LOWER.includes(ch) && lastPt) ? { page, x: lastPt.x, y: lastPt.y } : null;
+          curX += adv;
         }
-        curX += adv;
       }
-      return { segs, totalPages: page + 1 };
+      return { strokes, totalPages: page - startPageOffset + 1, nextPageOffset: page + 1 };
     }
 
     function renderPreview(recompute = true) {
       const pCanvas = document.getElementById('previewCanvas');
       const pCtx = pCanvas.getContext('2d');
-      const text = document.getElementById('textInput').value;
+      const text = getEffectiveInputText();
       const opts = getCurrentLayoutOpts();
 
-      if (recompute || !cachedPreviewData) {
-        cachedPreviewData = textToPagedSegments(text, opts);
-      }
-
-      const { segs, totalPages } = cachedPreviewData;
+      if (recompute || !cachedPreviewData) cachedPreviewData = textToPagedStrokes(text, opts);
+      const { strokes, totalPages } = cachedPreviewData;
       if (previewPageIndex >= totalPages) previewPageIndex = Math.max(0, totalPages - 1);
 
       const gridStep = 29.4;
       pCanvas.width = 850;
       pCanvas.height = Math.round(opts.pageHeight);
-
       pCtx.fillStyle = '#ffffff';
       pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
 
-      pCtx.strokeStyle = '#dbeafe';
+      pCtx.strokeStyle = 'rgba(37, 99, 235, 0.14)';
       pCtx.lineWidth = 1;
-      for (let x = 0; x <= pCanvas.width; x += gridStep) {
-        pCtx.beginPath(); pCtx.moveTo(x, 0); pCtx.lineTo(x, pCanvas.height); pCtx.stroke();
-      }
-      for (let y = 0; y <= pCanvas.height; y += gridStep) {
-        pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(pCanvas.width, y); pCtx.stroke();
-      }
+      for (let x = 0; x <= pCanvas.width; x += gridStep) { pCtx.beginPath(); pCtx.moveTo(x, 0); pCtx.lineTo(x, pCanvas.height); pCtx.stroke(); }
+      for (let y = 0; y <= pCanvas.height; y += gridStep) { pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(pCanvas.width, y); pCtx.stroke(); }
 
-      pCtx.strokeStyle = '#0f172a';
-      pCtx.lineWidth = Math.max(1.5, opts.fontSize / 14);
+      pCtx.strokeStyle = '#0b1220';
+      pCtx.lineWidth = opts.strokeWidth;
       pCtx.lineCap = 'round';
-      for (const s of segs) {
-        if (s.page !== previewPageIndex) continue;
-        pCtx.beginPath();
-        pCtx.moveTo(s.x1, s.y1);
-        pCtx.lineTo(s.x2, s.y2);
-        pCtx.stroke();
+      pCtx.lineJoin = 'round';
+      for (const st of strokes) {
+        if (!st.length || st[0].page !== previewPageIndex) continue;
+        drawSmoothPolyline(pCtx, st.map(p => [p.x, p.y]));
       }
 
-      const styleLabel = getActivePageStyle() === 'cursive' ? 'Schreibschrift' : 'Druckschrift';
+      const styleKey = getActivePageStyle();
+      const match = countCustomMatches(text, styleKey);
       document.getElementById('previewMeta').textContent =
-        `TtW Vorschau (${styleLabel}) | Seite ${previewPageIndex + 1} von ${totalPages} | Segmente: ${segs.length}`;
+        `TtW Vorschau (${contentMode === 'vocab' ? 'Vokabeln' : 'Text'}, ${styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift'}, Stift ${opts.strokeWidth}pt, Eigene: ${match.custom}/${match.total}) | Seite ${previewPageIndex + 1} von ${totalPages}`;
     }
 
-    ['textInput', 'penSize', 'scriptMode'].forEach(id => {
+    ['textInput', 'penSize', 'strokeWidth', 'scriptMode'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => renderPreview(true));
       document.getElementById(id).addEventListener('change', () => renderPreview(true));
     });
 
-    document.getElementById('prevPreviewPageBtn').addEventListener('click', () => {
-      previewPageIndex = Math.max(0, previewPageIndex - 1);
-      renderPreview(false);
-    });
+    document.getElementById('prevPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.max(0, previewPageIndex - 1); renderPreview(false); });
+    document.getElementById('nextPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.min((cachedPreviewData?.totalPages || 1) - 1, previewPageIndex + 1); renderPreview(false); });
+    document.getElementById('rerollPreviewBtn').addEventListener('click', () => renderPreview(true));
 
-    document.getElementById('nextPreviewPageBtn').addEventListener('click', () => {
-      const maxP = (cachedPreviewData?.totalPages || 1) - 1;
-      previewPageIndex = Math.min(maxP, previewPageIndex + 1);
-      renderPreview(false);
-    });
-
-    document.getElementById('rerollPreviewBtn').addEventListener('click', () => {
-      renderPreview(true);
-    });
-
-    // --- .GOODNOTES EXPORT ---
     function concatBytes(arrays) {
       const total = arrays.reduce((s, a) => s + a.length, 0);
       const out = new Uint8Array(total);
@@ -1119,16 +1468,10 @@ house / Haus</textarea>
       const dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
       const newUuid = new TextEncoder().encode(genUUID());
       for (let i = 0; i < rec.length - 38; i++) {
-        if (rec[i] === 0x0a && rec[i+1] === 0x24) {
-          rec.set(newUuid, i + 2);
-        }
+        if (rec[i] === 0x0a && rec[i+1] === 0x24) rec.set(newUuid, i + 2);
       }
       for (let i = 0; i < rec.length - 28; i++) {
-        if (
-          rec[i] === 0x4a && rec[i+1] === 0x23 &&
-          rec[i+2] === 0x0a && rec[i+3] === 0x18 &&
-          rec[i+4] === 0x0a && rec[i+5] === 0x0a && rec[i+6] === 0x0d
-        ) {
+        if (rec[i] === 0x4a && rec[i+1] === 0x23 && rec[i+2] === 0x0a && rec[i+3] === 0x18 && rec[i+4] === 0x0a && rec[i+5] === 0x0a && rec[i+6] === 0x0d) {
           dv.setFloat32(i + 7, seg.x1, true);
           dv.setFloat32(i + 12, seg.absY1, true);
           dv.setFloat32(i + 19, seg.x2, true);
@@ -1226,58 +1569,87 @@ house / Haus</textarea>
       return concatBytes([...localParts, cd, new Uint8Array(eocd)]);
     }
 
+    async function exportStrokesToGoodnotes(file, allStrokes, filename) {
+      const buf = await file.arrayBuffer();
+      const entries = parseZip(buf);
+      const noteEntry = entries.find(e => e.name.startsWith('notes/'));
+      if (!noteEntry) throw new Error('Kein notes/-Eintrag gefunden.');
+
+      const raw = noteEntry.compMethod === 8 ? await inflateRaw(noteEntry.compressedData) : noteEntry.compressedData;
+      const recStarts = [];
+      for (let i = 0; i < raw.length - 3; i++) {
+        if (raw[i] === 0x45 && raw[i+1] === 0x0a && raw[i+2] === 0x24) recStarts.push(i);
+      }
+      if (!recStarts.length) throw new Error('Kein 45-Record in Vorlage gefunden.');
+      const templateRec = raw.slice(recStarts[0], recStarts.length > 1 ? recStarts[1] : raw.length);
+
+      const segs = [];
+      for (const st of allStrokes) {
+        for (let i = 0; i + 1 < st.length; i++) {
+          segs.push({ x1: st[i].x, absY1: st[i].absY, x2: st[i+1].x, absY2: st[i+1].absY });
+        }
+      }
+
+      const finalNote = concatBytes(segs.map(seg => buildSegmentRecord(templateRec, seg)));
+      const comp = await deflateRaw(finalNote);
+
+      noteEntry.compMethod = 8;
+      noteEntry.uncompSize = finalNote.length;
+      noteEntry.compSize = comp.length;
+      noteEntry.crc = crc32(finalNote);
+      noteEntry.compressedData = comp;
+
+      const blob = new Blob([buildZip(entries)], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      return segs.length;
+    }
+
     document.getElementById('buildBtn').addEventListener('click', async () => {
       const status = document.getElementById('status');
       const file = document.getElementById('tplFile').files[0];
-      const text = document.getElementById('textInput').value;
       if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage auswählen.'; return; }
-
       try {
-        const buf = await file.arrayBuffer();
-        const entries = parseZip(buf);
-        const noteEntry = entries.find(e => e.name.startsWith('notes/'));
-        if (!noteEntry) throw new Error('Kein notes/-Eintrag gefunden.');
-
-        const raw = noteEntry.compMethod === 8 ? await inflateRaw(noteEntry.compressedData) : noteEntry.compressedData;
-        const recStarts = [];
-        for (let i = 0; i < raw.length - 3; i++) {
-          if (raw[i] === 0x45 && raw[i+1] === 0x0a && raw[i+2] === 0x24) recStarts.push(i);
-        }
-        if (!recStarts.length) throw new Error('Kein 45-Record in Vorlage gefunden.');
-        const templateRec = raw.slice(recStarts[0], recStarts.length > 1 ? recStarts[1] : raw.length);
-
+        const text = getEffectiveInputText();
         const opts = getCurrentLayoutOpts();
-        const { segs, totalPages } = textToPagedSegments(text, opts);
-
-        const newRecords = segs.map(seg => buildSegmentRecord(templateRec, seg));
-        const finalNote = concatBytes(newRecords);
-        const comp = await deflateRaw(finalNote);
-
-        noteEntry.compMethod = 8;
-        noteEntry.uncompSize = finalNote.length;
-        noteEntry.compSize = comp.length;
-        noteEntry.crc = crc32(finalNote);
-        noteEntry.compressedData = comp;
-
-        const outZip = buildZip(entries);
-        const blob = new Blob([outZip], { type: 'application/octet-stream' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `TtW_${getActivePageStyle()}.goodnotes`;
-        a.click();
-        URL.revokeObjectURL(url);
-
-        status.textContent =
-          `TtW Export fertig!\n` +
-          `Stil: ${getActivePageStyle() === 'cursive' ? 'Schreibschrift' : 'Druckschrift'} | Stiftgröße: ${opts.fontSize} pt\n` +
-          `Seiten: ${totalPages} | Segmente: ${newRecords.length}`;
-      } catch (err) {
-        status.textContent = 'Fehler: ' + err.message;
-      }
+        const styleKey = getActivePageStyle();
+        const { strokes, totalPages } = textToPagedStrokes(text, opts, styleKey, 0);
+        const segCount = await exportStrokesToGoodnotes(file, strokes, `TtW_${styleKey}_v01.goodnotes`);
+        const match = countCustomMatches(text, styleKey);
+        status.textContent = `TtW Export fertig!\nSeiten: ${totalPages} | Segmente: ${segCount} | Eigene: ${match.custom}/${match.total}`;
+      } catch (err) { status.textContent = 'Fehler: ' + err.message; }
     });
 
-    navigateTo('home');
+    document.getElementById('exportSelectedPagesBtn').addEventListener('click', async () => {
+      const status = document.getElementById('status');
+      const file = document.getElementById('tplFile').files[0];
+      if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage auswählen.'; return; }
+      const pagesToExport = savedPages.filter(p => selectedPageIds.has(p.id));
+      if (!pagesToExport.length) { status.textContent = 'Bitte unten mindestens eine gespeicherte Seite auswählen.'; return; }
+      try {
+        let pageOffset = 0;
+        const combinedStrokes = [];
+        for (const page of pagesToExport) {
+          const styleKey = page.scriptMode || 'print';
+          const text = getEffectiveInputText(page.text || '', page.contentMode || 'text');
+          const opts = getCurrentLayoutOpts({ penSize: page.penSize, strokeWidth: page.strokeWidth });
+          const res = textToPagedStrokes(text, opts, styleKey, pageOffset);
+          combinedStrokes.push(...res.strokes);
+          pageOffset = res.nextPageOffset;
+        }
+        const segCount = await exportStrokesToGoodnotes(file, combinedStrokes, `TtW_Multi_${pagesToExport.length}_Seiten_v01.goodnotes`);
+        status.textContent = `Mehrfach-Export fertig!\nGespeicherte Seiten: ${pagesToExport.length} | Gesamte Seiten: ${pageOffset} | Segmente: ${segCount}`;
+      } catch (err) { status.textContent = 'Fehler beim Mehrfach-Export: ' + err.message; }
+    });
+
+    sb.auth.getSession().then(({ data }) => {
+      currentSession = data.session;
+      navigateTo('home');
+    });
   </script>
 </body>
 </html>
