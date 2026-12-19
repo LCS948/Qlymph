@@ -161,6 +161,13 @@
       border: 1px solid var(--glass-edge);
     }
 
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -231,14 +238,14 @@
       color: #ffffff;
     }
 
-    .saved-pages-list {
+    .saved-pages-list, .history-list {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
 
-    .saved-page-card {
+    .saved-page-card, .history-card {
       padding: 12px 14px;
       border-radius: 14px;
       background: rgba(255, 255, 255, 0.72);
@@ -355,21 +362,21 @@
   <!-- 1. STARTBILDSCHIRM -->
   <div id="homeScreen" class="home-box glass-strong">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid var(--glass-edge);">
-      <h1><span class="brand-pill">TtW</span><span>Startbildschirm</span><span class="brand-sub">v. 0.1</span></h1>
+      <h1><span class="brand-pill">TtW</span><span>Startbildschirm</span><span class="brand-sub">v. 0.2</span></h1>
     </div>
     <div id="homeSummary" class="summary-strip">Lade Status...</div>
     <div class="home-actions">
       <div class="home-card orange">
         <div>
           <div class="home-card-title">Neue Seite erstellen</div>
-          <div class="home-card-desc">Eigene Druckschrift oder Schreibschrift nutzen, Text/Vokabeln per Regler wählen, Seiten speichern und gesammelt exportieren.</div>
+          <div class="home-card-desc">Sprache wählen (DE, EN, FR, ES, RU), Schreibfeder wechseln, Blätter im Verlauf speichern und gesammelt exportieren.</div>
         </div>
         <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
       </div>
       <div class="home-card blue">
         <div>
           <div class="home-card-title">Eigene Handschrift (4×4)</div>
-          <div class="home-card-desc">Ruhig zeichnen ohne Versatz, Rückgängig-Funktion und getrennte Stile.</div>
+          <div class="home-card-desc">Handschrift für dich oder z. B. Jan anlegen – inkl. französischer, spanischer und russischer Buchstaben.</div>
         </div>
         <button type="button" class="secondary" id="goTrainerBtn">Handschrift öffnen</button>
       </div>
@@ -396,32 +403,55 @@
     </div>
 
     <div class="panel glass">
-      <h2>Schrift, Stiftdicke &amp; Modus</h2>
+      <h2>Sprache, Schreibfeder &amp; Modus</h2>
       <label>
         1. Vorlage (.goodnotes im Standardformat) auswählen
         <input id="tplFile" type="file" accept=".goodnotes,.zip" />
       </label>
 
+      <div class="grid-2">
+        <label>
+          2. Sprache des Blattes
+          <select id="languageSelect">
+            <option value="de">Deutsch (DE)</option>
+            <option value="en">Englisch (EN)</option>
+            <option value="fr">Französisch (FR — é, è, ç, œ…)</option>
+            <option value="es">Spanisch (ES — ñ, á, ¿, ¡…)</option>
+            <option value="ru">Russisch (RU — А–Я, ё, ь, ъ…)</option>
+          </select>
+        </label>
+        <label>
+          3. Schreibfeder
+          <select id="penStyle">
+            <option value="fountain">Füller (glatt, klassisch)</option>
+            <option value="fineliner">Fineliner (präzise, gleichmäßig)</option>
+            <option value="ballpoint">Kugelschreiber (leicht, alltagsnah)</option>
+            <option value="calligraphy">Pinsel / Kalligrafie (Schwellzug)</option>
+            <option value="marker">Breitfeder / Textmarker (breit)</option>
+          </select>
+        </label>
+      </div>
+
       <div class="grid-3">
         <label>
-          2. Schriftart
+          4. Schriftart
           <select id="scriptMode">
             <option value="print">Druckschrift (eigene Vorlage)</option>
             <option value="cursive">Schreibschrift (verbunden)</option>
           </select>
         </label>
         <label>
-          3. Schriftgröße (pt)
+          5. Schriftgröße (pt)
           <input id="penSize" type="number" value="29.4" min="10" max="90" step="0.5" />
         </label>
         <label>
-          4. Stiftdicke (pt)
+          6. Stiftdicke (pt)
           <input id="strokeWidth" type="number" value="2.8" min="0.8" max="10" step="0.2" />
         </label>
       </div>
 
       <div class="mode-switch-row">
-        <span class="mode-switch-label">5. Eingabe-Modus (Regler)</span>
+        <span class="mode-switch-label">7. Eingabe-Modus (Regler)</span>
         <div class="segmented-switch" role="group" aria-label="Text oder Vokabeln">
           <button type="button" id="modeTextBtn" class="active">Text</button>
           <button type="button" id="modeVocabBtn">Vokabeln</button>
@@ -429,20 +459,20 @@
       </div>
 
       <label style="margin-top:6px;">
-        6. Titel der Seite (optional für Speichern)
-        <input id="pageTitleInput" type="text" placeholder="z. B. Englisch Vokabeln Unit 3" />
+        8. Titel des Blattes (optional für Speichern)
+        <input id="pageTitleInput" type="text" placeholder="z. B. Französisch Unit 2 oder Russisch Alphabet" />
       </label>
 
       <label style="margin-top:10px;">
-        7. Inhalt eingeben (immer auf Linie, Trennstrich bei Wortumbruch)
+        9. Inhalt eingeben (immer auf Linie, Trennstrich bei Wortumbruch)
         <textarea id="textInput">to run / rennen - He runs fast every morning.
 to learn / lernen - We learn English together.
 extraordinary / außergewöhnlich</textarea>
       </label>
 
       <div class="toolbar" style="margin-top:12px;">
-        <button type="button" class="secondary hidden" id="formatVocabBtn">Vokabeln jetzt anordnen (Englisch + --- + Satz)</button>
-        <button type="button" class="ghost" id="savePageBtn">Seite speichern</button>
+        <button type="button" class="secondary hidden" id="formatVocabBtn">Vokabeln jetzt anordnen (Wort + --- + Satz)</button>
+        <button type="button" class="ghost" id="savePageBtn">Blatt speichern &amp; in Verlauf</button>
         <button type="button" class="ghost" id="rerollPreviewBtn">Zufallsvarianten neu würfeln</button>
       </div>
 
@@ -458,20 +488,38 @@ extraordinary / außergewöhnlich</textarea>
       </div>
 
       <div class="toolbar" style="margin-top:16px;">
-        <button id="buildBtn" type="button">Aktuelle Seite als .goodnotes exportieren</button>
-        <button id="exportSelectedPagesBtn" type="button" class="secondary">Ausgewählte Seiten (.goodnotes) exportieren</button>
+        <button id="buildBtn" type="button">Aktuelles Blatt als .goodnotes exportieren</button>
+        <button id="exportSelectedPagesBtn" type="button" class="secondary">Ausgewählte Blätter (.goodnotes) exportieren</button>
       </div>
       <div class="status" id="status">Bereit.</div>
     </div>
 
     <div class="panel glass">
-      <h2>Gespeicherte Seiten (Mehrfach-Export)</h2>
+      <h2>Gespeicherte Blätter (Mehrfach-Export)</h2>
       <div class="toolbar">
         <button type="button" class="mini-btn" id="selectAllPagesBtn">Alle auswählen</button>
         <button type="button" class="mini-btn" id="deselectAllPagesBtn">Auswahl aufheben</button>
+        <button type="button" class="mini-btn" id="exportPagesBackupBtn">Blätter sichern</button>
+        <label style="flex-direction:row; align-items:center; padding:5px 10px; cursor:pointer; margin:0; border-radius:999px; font-size:0.74rem; background:rgba(255,255,255,0.9); border:1px solid var(--glass-edge);">
+          <span>Blätter wiederherstellen</span>
+          <input id="importPagesBackupFile" type="file" accept=".json,.ttwpages" style="display:none;" />
+        </label>
         <span id="selectedPagesCount" style="font-size:0.78rem; font-weight:700; color:var(--blue);">0 ausgewählt</span>
       </div>
-      <div id="savedPagesList" class="saved-pages-list">Noch keine Seiten gespeichert.</div>
+      <div id="savedPagesList" class="saved-pages-list">Noch keine Blätter gespeichert.</div>
+    </div>
+
+    <div class="panel glass">
+      <h2>Blätter-Verlauf (automatisch gemerkt)</h2>
+      <div class="toolbar">
+        <button type="button" class="mini-btn" id="exportHistoryBtn">Verlauf sichern</button>
+        <label style="flex-direction:row; align-items:center; padding:5px 10px; cursor:pointer; margin:0; border-radius:999px; font-size:0.74rem; background:rgba(255,255,255,0.9); border:1px solid var(--glass-edge);">
+          <span>Verlauf wiederherstellen</span>
+          <input id="importHistoryFile" type="file" accept=".json,.ttwhistory" style="display:none;" />
+        </label>
+        <button type="button" class="mini-btn danger" id="clearHistoryBtn">Verlauf leeren</button>
+      </div>
+      <div id="historyList" class="history-list">Noch kein Verlauf vorhanden.</div>
     </div>
   </div>
 
@@ -485,8 +533,10 @@ extraordinary / außergewöhnlich</textarea>
     </div>
 
     <div class="panel glass">
-      <h2>Extra Vorlage für Druckschrift oder Schreibschrift zeichnen</h2>
+      <h2>Handschrift anlegen (z. B. für dich oder Jan)</h2>
       <div class="toolbar">
+        <input id="profileNameInput" type="text" placeholder="Name (z. B. Lucas oder Jan)" style="width:180px; padding:8px 12px; font-weight:700;" />
+        <button type="button" class="mini-btn" id="applyProfileNameBtn">Profil übernehmen</button>
         <select id="trainerStyleSelect" style="width:auto; padding:9px 12px; font-weight:700;">
           <option value="print">Vorlage: Druckschrift</option>
           <option value="cursive">Vorlage: Schreibschrift (extra)</option>
@@ -495,13 +545,15 @@ extraordinary / außergewöhnlich</textarea>
           <option value="ALL">Alle Zeichen anzeigen</option>
           <option value="UPPER">Großbuchstaben (2 Blöcke)</option>
           <option value="LOWER">Kleinbuchstaben (3 Blöcke)</option>
-          <option value="EXTRA">Zahlen &amp; Sonderzeichen (2 Blöcke)</option>
+          <option value="ACCENTS">Französisch &amp; Spanisch (é, ñ, ç…)</option>
+          <option value="CYRILLIC">Russisch / Kyrillisch (А–Я, ё…)</option>
+          <option value="EXTRA">Zahlen &amp; Sonderzeichen</option>
         </select>
         <button type="button" id="saveNowBtn">Jetzt speichern</button>
-        <button type="button" class="secondary" id="exportJsonBtn">JSON herunterladen</button>
+        <button type="button" class="secondary" id="exportHandwritingBtn">Handschrift sichern</button>
         <label style="flex-direction:row; align-items:center; padding:8px 14px; cursor:pointer; margin:0; border-radius:999px; background:rgba(37,99,235,0.16);">
-          <span>JSON laden</span>
-          <input id="importJsonFile" type="file" accept=".json" style="display:none;" />
+          <span>Handschrift wiederherstellen</span>
+          <input id="importHandwritingFile" type="file" accept=".json,.ttwhand" style="display:none;" />
         </label>
         <button type="button" class="ghost" id="clearAllBtn">Stil löschen</button>
       </div>
@@ -516,6 +568,8 @@ extraordinary / außergewöhnlich</textarea>
     const STORAGE_KEY_V2 = 'ttw_blocks_styles_v1';
     const LEGACY_PRINT_KEY = 'gn_4x4_blocks_v13';
     const SAVED_PAGES_KEY = 'ttw_saved_pages_v1';
+    const HISTORY_KEY = 'ttw_pages_history_v1';
+    const PROFILE_KEY = 'ttw_handwriting_profile_v1';
 
     const FIXED_START_X = 58.8;
     const FIXED_START_Y = 58.8;
@@ -529,12 +583,42 @@ extraordinary / außergewöhnlich</textarea>
 
     const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
     const LOWER = 'abcdefghijklmnopqrstuvwxyzäöüß'.split('');
-    const EXTRA = '0123456789.,!?-:;()/+=?"'.split('');
+    const ACCENTS_UPPER = 'ÉÈÊËÀÂÇÎÏÔÙÛÜÑÁÍÓÚŒÆ'.split('');
+    const ACCENTS_LOWER = 'éèêëàâçîïôùûüñáíóúœæ'.split('');
+    const CYRILLIC_UPPER = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('');
+    const CYRILLIC_LOWER = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'.split('');
+    const EXTRA = '0123456789.,!?-:;()/+=?"¿¡'.split('');
+
+    const ALL_LOWER_SET = new Set([...LOWER, ...ACCENTS_LOWER, ...CYRILLIC_LOWER]);
 
     const GROUPS = {
       UPPER: UPPER.map(ch => ({ ch, count: 2 })),
       LOWER: LOWER.map(ch => ({ ch, count: 3 })),
+      ACCENTS: [
+        ...ACCENTS_UPPER.map(ch => ({ ch, count: 2 })),
+        ...ACCENTS_LOWER.map(ch => ({ ch, count: 2 }))
+      ],
+      CYRILLIC: [
+        ...CYRILLIC_UPPER.map(ch => ({ ch, count: 2 })),
+        ...CYRILLIC_LOWER.map(ch => ({ ch, count: 2 }))
+      ],
       EXTRA: EXTRA.map(ch => ({ ch, count: 2 }))
+    };
+
+    const PEN_PRESETS = {
+      fountain: { label: 'Füller', widthMult: 1.0, alpha: 0.96, spacingMult: 1.0, taper: false, cap: 'round' },
+      fineliner: { label: 'Fineliner', widthMult: 0.72, alpha: 1.0, spacingMult: 1.05, taper: false, cap: 'round' },
+      ballpoint: { label: 'Kugelschreiber', widthMult: 0.85, alpha: 0.86, spacingMult: 1.0, taper: false, cap: 'round' },
+      calligraphy: { label: 'Kalligrafie', widthMult: 1.35, alpha: 0.95, spacingMult: 1.08, taper: true, cap: 'butt' },
+      marker: { label: 'Breitfeder', widthMult: 1.85, alpha: 0.62, spacingMult: 1.12, taper: false, cap: 'square' }
+    };
+
+    const LANGUAGE_SAMPLES = {
+      de: 'Der Hund läuft schnell über den Hof.\nWie geht es dir heute?',
+      en: 'to run / rennen - He runs fast every morning.\nto learn / lernen - We learn English together.',
+      fr: 'Bonjour! Ça va très bien?\nL’élève étudie à la bibliothèque.',
+      es: '¡Hola! ¿Cómo estás hoy?\nEl niño mañana aprende español.',
+      ru: 'Привет! Как дела?\nЯ учу русский язык каждый день.'
     };
 
     const FALLBACK_GLYPHS = {
@@ -610,7 +694,9 @@ extraordinary / außergewöhnlich</textarea>
 
     let styleStore = { print: {}, cursive: {} };
     let savedPages = [];
+    let historyItems = [];
     let selectedPageIds = new Set();
+    let handwritingProfile = 'Eigene Handschrift';
 
     function cloneRawStrokes(raw) {
       if (!Array.isArray(raw)) return [];
@@ -710,6 +796,10 @@ extraordinary / außergewöhnlich</textarea>
         print: mergeStyleMaps(parsedPrint, legacyPrint),
         cursive: mergeStyleMaps(parsedCursive, {})
       };
+      try {
+        const prof = localStorage.getItem(PROFILE_KEY);
+        if (prof) handwritingProfile = prof;
+      } catch (_) {}
     }
 
     function loadSavedPages() {
@@ -720,6 +810,14 @@ extraordinary / außergewöhnlich</textarea>
       } catch (_) { savedPages = []; }
     }
 
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        historyItems = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(historyItems)) historyItems = [];
+      } catch (_) { historyItems = []; }
+    }
+
     function persistSavedPages() {
       try {
         localStorage.setItem(SAVED_PAGES_KEY, JSON.stringify(savedPages));
@@ -727,13 +825,44 @@ extraordinary / außergewöhnlich</textarea>
         document.getElementById('status').textContent = 'Speicherfehler: ' + err.message;
       }
       renderSavedPages();
+      updateHomeSummary();
+    }
+
+    function persistHistory() {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems.slice(0, 60)));
+      } catch (_) {}
+      renderHistory();
+    }
+
+    function recordHistory(action, pageObj) {
+      historyItems.unshift({
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+        action,
+        title: pageObj.title || 'Unbenanntes Blatt',
+        language: pageObj.language || 'de',
+        penStyle: pageObj.penStyle || 'fountain',
+        scriptMode: pageObj.scriptMode || 'print',
+        contentMode: pageObj.contentMode || 'text',
+        penSize: pageObj.penSize || 29.4,
+        strokeWidth: pageObj.strokeWidth || 2.8,
+        text: pageObj.text || '',
+        timestamp: new Date().toLocaleString('de-DE')
+      });
+      persistHistory();
     }
 
     loadStyleStore();
     loadSavedPages();
+    loadHistory();
 
     function getActiveTrainerStyle() { return document.getElementById('trainerStyleSelect').value || 'print'; }
     function getActivePageStyle() { return document.getElementById('scriptMode').value || 'print'; }
+    function getActiveLanguage() { return document.getElementById('languageSelect').value || 'de'; }
+    function getActivePenPreset() {
+      const key = document.getElementById('penStyle').value || 'fountain';
+      return PEN_PRESETS[key] || PEN_PRESETS.fountain;
+    }
 
     function setContentMode(mode) {
       contentMode = mode === 'vocab' ? 'vocab' : 'text';
@@ -747,6 +876,16 @@ extraordinary / außergewöhnlich</textarea>
     document.getElementById('modeTextBtn').addEventListener('click', () => setContentMode('text'));
     document.getElementById('modeVocabBtn').addEventListener('click', () => setContentMode('vocab'));
 
+    document.getElementById('languageSelect').addEventListener('change', () => {
+      const lang = getActiveLanguage();
+      const ta = document.getElementById('textInput');
+      if (!ta.value.trim() || Object.values(LANGUAGE_SAMPLES).includes(ta.value.trim())) {
+        ta.value = LANGUAGE_SAMPLES[lang] || LANGUAGE_SAMPLES.de;
+      }
+      previewPageIndex = 0;
+      renderPreview(true);
+    });
+
     function saveBlocksToStorage(msg = 'Gespeichert') {
       const styleKey = getActiveTrainerStyle();
       const map = styleStore[styleKey] || {};
@@ -755,11 +894,13 @@ extraordinary / außergewöhnlich</textarea>
       try {
         localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(styleStore));
         localStorage.setItem(LEGACY_PRINT_KEY, JSON.stringify(styleStore.print || {}));
+        localStorage.setItem(PROFILE_KEY, handwritingProfile);
         document.getElementById('saveInfo').textContent =
-          `${msg} (${new Date().toLocaleTimeString('de-DE')}) | ${label} – gefüllte 4×4-Blöcke: ${count}`;
+          `${msg} (${new Date().toLocaleTimeString('de-DE')}) | Profil: ${handwritingProfile} | ${label}: ${count} Blöcke`;
+        updateHomeSummary();
       } catch (err) {
         document.getElementById('saveInfo').textContent =
-          `Speicher voll (${err.message}) | ${label} – aktive Blöcke im Speicher: ${count}`;
+          `Speicher voll (${err.message}) | ${label} – aktive Blöcke: ${count}`;
       }
     }
 
@@ -767,7 +908,7 @@ extraordinary / außergewöhnlich</textarea>
       const pCount = Object.values(styleStore.print || {}).filter(isValidGlyphEntry).length;
       const cCount = Object.values(styleStore.cursive || {}).filter(isValidGlyphEntry).length;
       document.getElementById('homeSummary').textContent =
-        `TtW v. 0.1 | Druckschrift: ${pCount} Blöcke | Schreibschrift: ${cCount} Blöcke | Gespeicherte Seiten: ${savedPages.length}`;
+        `TtW v. 0.2 | Profil: ${handwritingProfile} | Druck: ${pCount} | Schreib: ${cCount} | Blätter: ${savedPages.length} | Verlauf: ${historyItems.length}`;
     }
 
     function navigateTo(view) {
@@ -776,8 +917,12 @@ extraordinary / außergewöhnlich</textarea>
       document.getElementById('pageView').classList.toggle('hidden', view !== 'page');
       document.getElementById('trainerView').classList.toggle('hidden', view !== 'trainer');
       if (view === 'home') updateHomeSummary();
-      if (view === 'trainer') { renderRows(); saveBlocksToStorage('Bereit'); }
-      if (view === 'page') { renderSavedPages(); renderPreview(true); }
+      if (view === 'trainer') {
+        document.getElementById('profileNameInput').value = handwritingProfile;
+        renderRows();
+        saveBlocksToStorage('Bereit');
+      }
+      if (view === 'page') { renderSavedPages(); renderHistory(); renderPreview(true); }
     }
 
     document.getElementById('goNewPageBtn').addEventListener('click', () => navigateTo('page'));
@@ -785,7 +930,7 @@ extraordinary / außergewöhnlich</textarea>
     document.getElementById('backFromPageBtn').addEventListener('click', () => navigateTo('home'));
     document.getElementById('backFromTrainerBtn').addEventListener('click', () => navigateTo('home'));
 
-    // --- SEITEN SPEICHERN, AUSWÄHLEN & LÖSCHEN ---
+    // --- BLÄTTER SPEICHERN, AUSWÄHLEN & VERLAUF ---
     function updateSelectedCountLabel() {
       document.getElementById('selectedPagesCount').textContent = `${selectedPageIds.size} ausgewählt`;
     }
@@ -800,31 +945,47 @@ extraordinary / außergewöhnlich</textarea>
       renderSavedPages();
     });
 
+    function applyPageToEditor(page, statusText = '') {
+      document.getElementById('pageTitleInput').value = page.title || '';
+      document.getElementById('languageSelect').value = page.language || 'de';
+      document.getElementById('penStyle').value = page.penStyle || 'fountain';
+      document.getElementById('scriptMode').value = page.scriptMode || 'print';
+      document.getElementById('penSize').value = page.penSize || 29.4;
+      document.getElementById('strokeWidth').value = page.strokeWidth || 2.8;
+      document.getElementById('textInput').value = page.text || '';
+      setContentMode(page.contentMode || 'text');
+      if (statusText) document.getElementById('status').textContent = statusText;
+    }
+
     document.getElementById('savePageBtn').addEventListener('click', () => {
       const text = document.getElementById('textInput').value;
       const customTitle = document.getElementById('pageTitleInput').value.trim();
-      const title = customTitle || `Seite ${savedPages.length + 1}`;
+      const title = customTitle || `Blatt ${savedPages.length + 1}`;
       const newId = String(Date.now());
-      savedPages.unshift({
+      const pageObj = {
         id: newId,
         title,
+        language: getActiveLanguage(),
+        penStyle: document.getElementById('penStyle').value || 'fountain',
         contentMode,
         scriptMode: getActivePageStyle(),
         penSize: Number(document.getElementById('penSize').value) || 29.4,
         strokeWidth: Number(document.getElementById('strokeWidth').value) || 2.8,
         text,
         savedAt: new Date().toLocaleString('de-DE')
-      });
+      };
+      savedPages.unshift(pageObj);
       selectedPageIds.add(newId);
       persistSavedPages();
-      document.getElementById('status').textContent = `Seite "${title}" gespeichert und für Mehrfach-Export markiert.`;
+      recordHistory('Gespeichert', pageObj);
+      document.getElementById('status').textContent = `Blatt "${title}" gespeichert und im Verlauf abgelegt.`;
     });
 
     function renderSavedPages() {
       const list = document.getElementById('savedPagesList');
       updateSelectedCountLabel();
       if (!savedPages.length) {
-        list.textContent = 'Noch keine Seiten gespeichert.';
+        list.textContent = 'Noch keine Blätter gespeichert.';
         return;
       }
       list.innerHTML = '';
@@ -851,9 +1012,10 @@ extraordinary / außergewöhnlich</textarea>
         top.appendChild(cb);
         top.appendChild(titleEl);
 
+        const penLabel = (PEN_PRESETS[page.penStyle] || PEN_PRESETS.fountain).label;
         const metaEl = document.createElement('div');
         metaEl.className = 'saved-page-meta';
-        metaEl.textContent = `${page.contentMode === 'vocab' ? 'Vokabeln' : 'Text'} · ${page.scriptMode === 'cursive' ? 'Schreibschrift' : 'Druckschrift'} · ${page.savedAt}`;
+        metaEl.textContent = `${(page.language || 'de').toUpperCase()} · ${penLabel} · ${page.scriptMode === 'cursive' ? 'Schreibschrift' : 'Druckschrift'} · ${page.savedAt}`;
 
         const prevEl = document.createElement('div');
         prevEl.className = 'saved-page-preview';
@@ -867,15 +1029,7 @@ extraordinary / außergewöhnlich</textarea>
         loadBtn.type = 'button';
         loadBtn.className = 'mini-btn';
         loadBtn.textContent = 'Laden';
-        loadBtn.addEventListener('click', () => {
-          document.getElementById('pageTitleInput').value = page.title;
-          document.getElementById('scriptMode').value = page.scriptMode || 'print';
-          document.getElementById('penSize').value = page.penSize || 29.4;
-          document.getElementById('strokeWidth').value = page.strokeWidth || 2.8;
-          document.getElementById('textInput').value = page.text || '';
-          setContentMode(page.contentMode || 'text');
-          document.getElementById('status').textContent = `Seite "${page.title}" geladen.`;
-        });
+        loadBtn.addEventListener('click', () => applyPageToEditor(page, `Blatt "${page.title}" geladen.`));
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
@@ -885,7 +1039,7 @@ extraordinary / außergewöhnlich</textarea>
           savedPages = savedPages.filter(p => p.id !== page.id);
           selectedPageIds.delete(page.id);
           persistSavedPages();
-          document.getElementById('status').textContent = `Seite "${page.title}" gelöscht.`;
+          document.getElementById('status').textContent = `Blatt "${page.title}" gelöscht.`;
         });
 
         actions.appendChild(loadBtn);
@@ -897,6 +1051,94 @@ extraordinary / außergewöhnlich</textarea>
         list.appendChild(card);
       }
     }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      if (!historyItems.length) {
+        list.textContent = 'Noch kein Verlauf vorhanden.';
+        return;
+      }
+      list.innerHTML = '';
+      for (const item of historyItems.slice(0, 18)) {
+        const card = document.createElement('div');
+        card.className = 'history-card';
+
+        const title = document.createElement('div');
+        title.className = 'saved-page-title';
+        title.textContent = `${item.action}: ${item.title}`;
+
+        const meta = document.createElement('div');
+        meta.className = 'saved-page-meta';
+        meta.textContent = `${(item.language || 'de').toUpperCase()} · ${item.timestamp}`;
+
+        const prev = document.createElement('div');
+        prev.className = 'saved-page-preview';
+        prev.textContent = item.text || '(Leer)';
+
+        const restoreBtn = document.createElement('button');
+        restoreBtn.type = 'button';
+        restoreBtn.className = 'mini-btn';
+        restoreBtn.textContent = 'Aus Verlauf öffnen';
+        restoreBtn.addEventListener('click', () => applyPageToEditor(item, `Verlauf-Eintrag "${item.title}" geöffnet.`));
+
+        card.appendChild(title);
+        card.appendChild(meta);
+        card.appendChild(prev);
+        card.appendChild(restoreBtn);
+        list.appendChild(card);
+      }
+    }
+
+    function downloadJsonFile(data, filename) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('exportPagesBackupBtn').addEventListener('click', () => {
+      downloadJsonFile({ type: 'ttw_pages_backup', pages: savedPages }, 'ttw_blaetter_sicherung.json');
+      document.getElementById('status').textContent = 'Gespeicherte Blätter gesichert.';
+    });
+
+    document.getElementById('importPagesBackupFile').addEventListener('change', async e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const parsed = JSON.parse(await f.text());
+      const incoming = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.pages) ? parsed.pages : []);
+      if (!incoming.length) return;
+      const byId = new Map(savedPages.map(p => [p.id, p]));
+      for (const p of incoming) byId.set(p.id || String(Math.random()), p);
+      savedPages = Array.from(byId.values());
+      selectedPageIds = new Set(savedPages.map(p => p.id));
+      persistSavedPages();
+      document.getElementById('status').textContent = `${incoming.length} Blätter wiederhergestellt.`;
+    });
+
+    document.getElementById('exportHistoryBtn').addEventListener('click', () => {
+      downloadJsonFile({ type: 'ttw_history_backup', history: historyItems }, 'ttw_verlauf_sicherung.json');
+      document.getElementById('status').textContent = 'Blätter-Verlauf gesichert.';
+    });
+
+    document.getElementById('importHistoryFile').addEventListener('change', async e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const parsed = JSON.parse(await f.text());
+      const incoming = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.history) ? parsed.history : []);
+      if (!incoming.length) return;
+      historyItems = [...incoming, ...historyItems].slice(0, 60);
+      persistHistory();
+      document.getElementById('status').textContent = 'Verlauf wiederhergestellt.';
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      historyItems = [];
+      persistHistory();
+      document.getElementById('status').textContent = 'Verlauf geleert.';
+    });
 
     // --- 4x4 TRAINER ---
     const canvasRefs = {};
@@ -913,6 +1155,33 @@ extraordinary / außergewöhnlich</textarea>
       const last = pts[pts.length - 1];
       ctx.lineTo(last[0], last[1]);
       ctx.stroke();
+    }
+
+    function drawStyledStroke(ctx, pts, baseWidth, penPreset) {
+      if (!pts || pts.length < 2) return;
+      ctx.save();
+      ctx.globalAlpha = penPreset.alpha;
+      ctx.lineCap = penPreset.cap;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#0b1220';
+
+      if (!penPreset.taper) {
+        ctx.lineWidth = Math.max(0.8, baseWidth * penPreset.widthMult);
+        drawSmoothPolyline(ctx, pts);
+        ctx.restore();
+        return;
+      }
+
+      for (let i = 0; i < pts.length - 1; i++) {
+        const t = i / Math.max(1, pts.length - 1);
+        const envelope = Math.sin(Math.PI * Math.min(1, Math.max(0.12, t)));
+        ctx.lineWidth = Math.max(1.0, baseWidth * (0.55 + envelope * 1.35));
+        ctx.beginPath();
+        ctx.moveTo(pts[i][0], pts[i][1]);
+        ctx.lineTo(pts[i + 1][0], pts[i + 1][1]);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     function draw4x4Block(styleKey, key) {
@@ -959,8 +1228,8 @@ extraordinary / außergewöhnlich</textarea>
       container.innerHTML = '';
 
       const items = filter === 'ALL'
-        ? [...GROUPS.UPPER, ...GROUPS.LOWER, ...GROUPS.EXTRA]
-        : GROUPS[filter];
+        ? [...GROUPS.UPPER, ...GROUPS.LOWER, ...GROUPS.ACCENTS, ...GROUPS.CYRILLIC, ...GROUPS.EXTRA]
+        : (GROUPS[filter] || GROUPS.UPPER);
 
       for (const { ch, count } of items) {
         const row = document.createElement('div');
@@ -1080,26 +1349,35 @@ extraordinary / außergewöhnlich</textarea>
       }
     }
 
+    document.getElementById('applyProfileNameBtn').addEventListener('click', () => {
+      const val = document.getElementById('profileNameInput').value.trim();
+      handwritingProfile = val || 'Eigene Handschrift';
+      saveBlocksToStorage('Profil aktualisiert');
+    });
+
     document.getElementById('trainerStyleSelect').addEventListener('change', () => { renderRows(); saveBlocksToStorage('Stil gewechselt'); });
     document.getElementById('filterGroup').addEventListener('change', renderRows);
     document.getElementById('saveNowBtn').addEventListener('click', () => saveBlocksToStorage('Manuell gespeichert'));
 
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+    document.getElementById('exportHandwritingBtn').addEventListener('click', () => {
       const styleKey = getActiveTrainerStyle();
-      const blob = new Blob([JSON.stringify({ style: styleKey, blocks: styleStore[styleKey] }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ttw_${styleKey}_4x4.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const safeName = (handwritingProfile || 'handschrift').toLowerCase().replace(/[^a-z0-9_-]+/gi, '_');
+      downloadJsonFile({
+        profile: handwritingProfile,
+        style: styleKey,
+        blocks: styleStore[styleKey]
+      }, `ttw_${safeName}_${styleKey}.json`);
     });
 
-    document.getElementById('importJsonFile').addEventListener('change', async e => {
+    document.getElementById('importHandwritingFile').addEventListener('change', async e => {
       const f = e.target.files[0];
       if (!f) return;
       const parsed = JSON.parse(await f.text());
       const styleKey = getActiveTrainerStyle();
+      if (parsed && typeof parsed.profile === 'string' && parsed.profile.trim()) {
+        handwritingProfile = parsed.profile.trim();
+        document.getElementById('profileNameInput').value = handwritingProfile;
+      }
       if (parsed && parsed.blocks && typeof parsed.blocks === 'object') {
         styleStore[styleKey] = mergeStyleMaps(parsed.blocks, styleStore[styleKey]);
       } else if (parsed && (parsed.print || parsed.cursive)) {
@@ -1108,7 +1386,7 @@ extraordinary / außergewöhnlich</textarea>
       } else if (parsed && typeof parsed === 'object') {
         styleStore[styleKey] = mergeStyleMaps(parsed, styleStore[styleKey]);
       }
-      saveBlocksToStorage('JSON geladen');
+      saveBlocksToStorage('Handschrift wiederhergestellt');
       renderRows();
     });
 
@@ -1145,7 +1423,7 @@ extraordinary / außergewöhnlich</textarea>
       ta.value = arrangeVocabularyText(ta.value);
       previewPageIndex = 0;
       renderPreview(true);
-      document.getElementById('status').textContent = 'Vokabeln angeordnet (Englisch + --- + Satz).';
+      document.getElementById('status').textContent = 'Vokabeln angeordnet (Wort + --- + Satz).';
     });
 
     function getEffectiveInputText(rawText = null, mode = null) {
@@ -1174,7 +1452,7 @@ extraordinary / außergewöhnlich</textarea>
 
       const mapsToCheck = getStyleMapsForLookup(styleKey);
       for (const candidateCh of charsToTry) {
-        const maxB = LOWER.includes(candidateCh) ? 3 : 2;
+        const maxB = ALL_LOWER_SET.has(candidateCh) ? 3 : 2;
         for (const map of mapsToCheck) {
           const candidates = [];
           for (let b = 1; b <= maxB; b++) {
@@ -1201,7 +1479,7 @@ extraordinary / außergewöhnlich</textarea>
         if (alt !== ch) charsToTry.push(alt);
         let found = false;
         for (const candidateCh of charsToTry) {
-          const maxB = LOWER.includes(candidateCh) ? 3 : 2;
+          const maxB = ALL_LOWER_SET.has(candidateCh) ? 3 : 2;
           for (const map of mapsToCheck) {
             for (let b = 1; b <= maxB; b++) {
               if (isValidGlyphEntry(map[`${candidateCh}_${b}`])) { found = true; break; }
@@ -1245,9 +1523,11 @@ extraordinary / außergewöhnlich</textarea>
     function getCurrentLayoutOpts(override = null) {
       const fontSize = Math.max(10, Number(override?.penSize ?? document.getElementById('penSize').value) || 29.4);
       const strokeWidth = Math.max(0.8, Number(override?.strokeWidth ?? document.getElementById('strokeWidth').value) || 2.8);
+      const penPreset = PEN_PRESETS[override?.penStyle ?? document.getElementById('penStyle').value] || PEN_PRESETS.fountain;
       return {
         fontSize,
         strokeWidth,
+        penPreset,
         lineGap: Number((fontSize * 2.05).toFixed(2)),
         startX: FIXED_START_X,
         startY: FIXED_START_Y,
@@ -1256,16 +1536,16 @@ extraordinary / außergewöhnlich</textarea>
       };
     }
 
-    function measureWordWidth(word, scale, isCursive, styleKey) {
+    function measureWordWidth(word, scale, isCursive, styleKey, spacingMult = 1) {
       let total = 0;
       for (const ch of word) {
         const g = pickRandomGlyph(ch, styleKey);
-        total += (g.w + (isCursive ? 0.4 : 1.5)) * scale;
+        total += (g.w + (isCursive ? 0.4 : 1.5) * spacingMult) * scale;
       }
       return total;
     }
 
-    function tokenizeTextWithHyphens(text, scale, maxWidth, isCursive, styleKey) {
+    function tokenizeTextWithHyphens(text, scale, maxWidth, isCursive, styleKey, spacingMult = 1) {
       const tokens = [];
       const lines = text.split(/\r?\n/);
 
@@ -1277,23 +1557,23 @@ extraordinary / außergewöhnlich</textarea>
             tokens.push({ type: 'space' });
             continue;
           }
-          const wordW = measureWordWidth(part, scale, isCursive, styleKey);
+          const wordW = measureWordWidth(part, scale, isCursive, styleKey, spacingMult);
           if (wordW <= maxWidth || part.length <= 4) {
             tokens.push({ type: 'word', text: part, width: wordW });
           } else {
             let chunk = '';
             for (const ch of part) {
               const candidate = chunk + ch;
-              const candW = measureWordWidth(candidate + '-', scale, isCursive, styleKey);
+              const candW = measureWordWidth(candidate + '-', scale, isCursive, styleKey, spacingMult);
               if (candW > maxWidth && chunk.length >= 2) {
-                tokens.push({ type: 'word', text: chunk + '-', width: measureWordWidth(chunk + '-', scale, isCursive, styleKey) });
+                tokens.push({ type: 'word', text: chunk + '-', width: measureWordWidth(chunk + '-', scale, isCursive, styleKey, spacingMult) });
                 chunk = ch;
               } else {
                 chunk = candidate;
               }
             }
             if (chunk) {
-              tokens.push({ type: 'word', text: chunk, width: measureWordWidth(chunk, scale, isCursive, styleKey) });
+              tokens.push({ type: 'word', text: chunk, width: measureWordWidth(chunk, scale, isCursive, styleKey, spacingMult) });
             }
           }
         }
@@ -1307,6 +1587,7 @@ extraordinary / außergewöhnlich</textarea>
       const activeStyle = styleKey || getActivePageStyle();
       const isCursive = activeStyle === 'cursive';
       const scale = opts.fontSize / 10;
+      const spacingMult = opts.penPreset?.spacingMult || 1;
       const bottomLimit = Math.max(220, opts.pageHeight - 36);
       const strokes = [];
       let page = startPageOffset;
@@ -1324,7 +1605,7 @@ extraordinary / außergewöhnlich</textarea>
         }
       }
 
-      const tokens = tokenizeTextWithHyphens(text, scale, opts.maxWidth, isCursive, activeStyle);
+      const tokens = tokenizeTextWithHyphens(text, scale, opts.maxWidth, isCursive, activeStyle, spacingMult);
 
       for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
         const tok = tokens[tIdx];
@@ -1338,13 +1619,13 @@ extraordinary / außergewöhnlich</textarea>
 
         if (curX > opts.startX && curX + tok.width > opts.startX + opts.maxWidth) {
           const remaining = opts.startX + opts.maxWidth - curX;
-          const minChunkW = measureWordWidth('ab-', scale, isCursive, activeStyle);
+          const minChunkW = measureWordWidth('ab-', scale, isCursive, activeStyle, spacingMult);
           if (tok.text.length >= 5 && remaining >= minChunkW) {
             let cut = 0;
             let acc = '';
             for (let i = 0; i < tok.text.length - 1; i++) {
               const next = acc + tok.text[i];
-              if (measureWordWidth(next + '-', scale, isCursive, activeStyle) <= remaining) {
+              if (measureWordWidth(next + '-', scale, isCursive, activeStyle, spacingMult) <= remaining) {
                 acc = next;
                 cut = i + 1;
               } else break;
@@ -1355,7 +1636,7 @@ extraordinary / außergewöhnlich</textarea>
               tokens.splice(tIdx + 1, 0, {
                 type: 'word',
                 text: rightPart,
-                width: measureWordWidth(rightPart, scale, isCursive, activeStyle)
+                width: measureWordWidth(rightPart, scale, isCursive, activeStyle, spacingMult)
               });
               tok.text = leftPart;
             } else {
@@ -1368,11 +1649,11 @@ extraordinary / außergewöhnlich</textarea>
 
         for (const ch of tok.text) {
           const g = pickRandomGlyph(ch, activeStyle);
-          const adv = (g.w + (isCursive ? 0.4 : 1.5)) * scale;
+          const adv = (g.w + (isCursive ? 0.4 : 1.5 * spacingMult)) * scale;
           const yPageOffset = page * opts.pageHeight;
           const baseLineY = curY + 10 * scale;
 
-          if (isCursive && prevExit && prevExit.page === page && LOWER.includes(ch)) {
+          if (isCursive && prevExit && prevExit.page === page && ALL_LOWER_SET.has(ch)) {
             const entryX = curX + 0.5 * scale;
             const entryY = curY + 7.2 * scale;
             const ligature = sampleQuadraticCurve(
@@ -1394,7 +1675,7 @@ extraordinary / außergewöhnlich</textarea>
             lastPt = pts[pts.length - 1];
           }
 
-          if (isCursive && LOWER.includes(ch) && lastPt) {
+          if (isCursive && ALL_LOWER_SET.has(ch) && lastPt) {
             prevExit = { page, x: lastPt.x, y: lastPt.y };
           } else {
             prevExit = null;
@@ -1433,25 +1714,20 @@ extraordinary / außergewöhnlich</textarea>
         pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(pCanvas.width, y); pCtx.stroke();
       }
 
-      pCtx.strokeStyle = '#0b1220';
-      pCtx.lineWidth = opts.strokeWidth;
-      pCtx.lineCap = 'round';
-      pCtx.lineJoin = 'round';
-
       for (const st of strokes) {
         if (!st.length || st[0].page !== previewPageIndex) continue;
-        drawSmoothPolyline(pCtx, st.map(p => [p.x, p.y]));
+        drawStyledStroke(pCtx, st.map(p => [p.x, p.y]), opts.strokeWidth, opts.penPreset);
       }
 
       const styleKey = getActivePageStyle();
       const styleLabel = styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift';
-      const modeLabel = contentMode === 'vocab' ? 'Vokabeln' : 'Text';
+      const langLabel = getActiveLanguage().toUpperCase();
       const match = countCustomMatches(text, styleKey);
       document.getElementById('previewMeta').textContent =
-        `TtW Vorschau (${modeLabel}, ${styleLabel}, Stift ${opts.strokeWidth}pt, Eigene: ${match.custom}/${match.total}) | Seite ${previewPageIndex + 1} von ${totalPages}`;
+        `TtW Vorschau (${langLabel}, ${opts.penPreset.label}, ${styleLabel}, Eigene: ${match.custom}/${match.total}) | Seite ${previewPageIndex + 1} von ${totalPages}`;
     }
 
-    ['textInput', 'penSize', 'strokeWidth', 'scriptMode'].forEach(id => {
+    ['textInput', 'penSize', 'strokeWidth', 'scriptMode', 'penStyle'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => renderPreview(true));
       document.getElementById(id).addEventListener('change', () => renderPreview(true));
     });
@@ -1644,13 +1920,25 @@ extraordinary / außergewöhnlich</textarea>
         const text = getEffectiveInputText();
         const opts = getCurrentLayoutOpts();
         const styleKey = getActivePageStyle();
+        const lang = getActiveLanguage();
         const { strokes, totalPages } = textToPagedStrokes(text, opts, styleKey, 0);
-        const segCount = await exportStrokesToGoodnotes(file, strokes, `TtW_${styleKey}_v01.goodnotes`);
+        const segCount = await exportStrokesToGoodnotes(file, strokes, `TtW_${lang}_${styleKey}_v02.goodnotes`);
         const match = countCustomMatches(text, styleKey);
+
+        recordHistory('Exportiert', {
+          title: document.getElementById('pageTitleInput').value.trim() || `Blatt (${lang.toUpperCase()})`,
+          language: lang,
+          penStyle: document.getElementById('penStyle').value,
+          contentMode,
+          scriptMode: styleKey,
+          penSize: opts.fontSize,
+          strokeWidth: opts.strokeWidth,
+          text: document.getElementById('textInput').value
+        });
 
         status.textContent =
           `TtW Export fertig!\n` +
-          `Modus: ${contentMode === 'vocab' ? 'Vokabeln' : 'Text'} | Stil: ${styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift'} | Eigene: ${match.custom}/${match.total}\n` +
+          `Sprache: ${lang.toUpperCase()} | Feder: ${opts.penPreset.label} | Stil: ${styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift'} | Eigene: ${match.custom}/${match.total}\n` +
           `Seiten: ${totalPages} | Segmente: ${segCount}`;
       } catch (err) {
         status.textContent = 'Fehler: ' + err.message;
@@ -1664,7 +1952,7 @@ extraordinary / außergewöhnlich</textarea>
 
       const pagesToExport = savedPages.filter(p => selectedPageIds.has(p.id));
       if (!pagesToExport.length) {
-        status.textContent = 'Bitte unten mindestens eine gespeicherte Seite auswählen.';
+        status.textContent = 'Bitte unten mindestens ein gespeichertes Blatt auswählen.';
         return;
       }
 
@@ -1676,7 +1964,11 @@ extraordinary / außergewöhnlich</textarea>
         for (const page of pagesToExport) {
           const styleKey = page.scriptMode || 'print';
           const text = getEffectiveInputText(page.text || '', page.contentMode || 'text');
-          const opts = getCurrentLayoutOpts({ penSize: page.penSize, strokeWidth: page.strokeWidth });
+          const opts = getCurrentLayoutOpts({
+            penSize: page.penSize,
+            strokeWidth: page.strokeWidth,
+            penStyle: page.penStyle
+          });
           const res = textToPagedStrokes(text, opts, styleKey, pageOffset);
           combinedStrokes.push(...res.strokes);
           pageOffset = res.nextPageOffset;
@@ -1688,12 +1980,12 @@ extraordinary / außergewöhnlich</textarea>
         const segCount = await exportStrokesToGoodnotes(
           file,
           combinedStrokes,
-          `TtW_Multi_${pagesToExport.length}_Seiten_v01.goodnotes`
+          `TtW_Multi_${pagesToExport.length}_Blaetter_v02.goodnotes`
         );
 
         status.textContent =
           `Mehrfach-Export fertig!\n` +
-          `Gespeicherte Seiten: ${pagesToExport.length} | Gesamte Seiten: ${pageOffset} | Segmente: ${segCount}\n` +
+          `Gespeicherte Blätter: ${pagesToExport.length} | Gesamte Seiten: ${pageOffset} | Segmente: ${segCount}\n` +
           `Eigene Zeichen gesamt: ${totalCustom}/${totalChars}`;
       } catch (err) {
         status.textContent = 'Fehler beim Mehrfach-Export: ' + err.message;
