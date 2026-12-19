@@ -92,7 +92,7 @@
     }
 
     .panel { padding: 20px; margin-bottom: 18px; }
-    .gate-box, .home-box { max-width: 680px; margin: 40px auto; padding: 26px; }
+    .home-box { max-width: 680px; margin: 40px auto; padding: 26px; }
 
     .topbar {
       display: flex;
@@ -352,22 +352,10 @@
   </style>
 </head>
 <body>
-  <!-- 1. STARTCODE -->
-  <div id="gateScreen" class="gate-box glass-strong">
-    <h1><span class="brand-pill">TtW</span><span>Text to Writing</span></h1>
-    <p style="font-size:0.92rem; margin:12px 0; color:var(--ink-muted);">
-      Einmalig den Startcode für dieses Gerät eingeben. Danach bleibt TtW freigeschaltet.
-    </p>
-    <label>Startcode<input id="codeInput" type="password" autocomplete="off" placeholder="Code eingeben..." /></label>
-    <div style="display:flex; gap:8px; margin-top:14px;"><button type="button" id="unlockBtn">Gerät freischalten</button></div>
-    <div id="gateMsg" style="margin-top:10px; color:var(--orange-dark); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.82rem; font-weight:700;"></div>
-  </div>
-
-  <!-- 2. STARTBILDSCHIRM -->
-  <div id="homeScreen" class="home-box glass-strong hidden">
+  <!-- 1. STARTBILDSCHIRM -->
+  <div id="homeScreen" class="home-box glass-strong">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid var(--glass-edge);">
       <h1><span class="brand-pill">TtW</span><span>Startbildschirm</span><span class="brand-sub">v. 0.1</span></h1>
-      <button type="button" class="ghost" id="homeLockBtn">Gerät sperren</button>
     </div>
     <div id="homeSummary" class="summary-strip">Lade Status...</div>
     <div class="home-actions">
@@ -388,13 +376,12 @@
     </div>
   </div>
 
-  <!-- 3. NEUE SEITE ERSTELLEN -->
+  <!-- 2. NEUE SEITE ERSTELLEN -->
   <div id="pageView" class="hidden">
     <div class="topbar glass">
       <h1><span class="brand-pill">TtW</span><span>Neue Seite erstellen</span></h1>
       <div style="display:flex; gap:8px;">
         <button type="button" class="ghost" id="backFromPageBtn">Zurück</button>
-        <button type="button" class="secondary" id="lockFromPageBtn">Gerät sperren</button>
       </div>
     </div>
 
@@ -488,13 +475,12 @@ extraordinary / außergewöhnlich</textarea>
     </div>
   </div>
 
-  <!-- 4. TRAINER -->
+  <!-- 3. TRAINER -->
   <div id="trainerView" class="hidden">
     <div class="topbar glass">
       <h1><span class="brand-pill">TtW</span><span>Eigene Handschrift (4×4-Blöcke)</span></h1>
       <div style="display:flex; gap:8px;">
         <button type="button" class="ghost" id="backFromTrainerBtn">Zurück</button>
-        <button type="button" class="secondary" id="lockFromTrainerBtn">Gerät sperren</button>
       </div>
     </div>
 
@@ -527,8 +513,6 @@ extraordinary / außergewöhnlich</textarea>
   </div>
 
   <script>
-    const ACCESS_CODE = 'GN-2026-START';
-    const DEVICE_AUTH_KEY = 'gn_device_unlocked_v14';
     const STORAGE_KEY_V2 = 'ttw_blocks_styles_v1';
     const LEGACY_PRINT_KEY = 'gn_4x4_blocks_v13';
     const SAVED_PAGES_KEY = 'ttw_saved_pages_v1';
@@ -779,11 +763,6 @@ extraordinary / außergewöhnlich</textarea>
       }
     }
 
-    function isDeviceUnlocked() {
-      try { return localStorage.getItem(DEVICE_AUTH_KEY) === 'true'; }
-      catch (_) { return false; }
-    }
-
     function updateHomeSummary() {
       const pCount = Object.values(styleStore.print || {}).filter(isValidGlyphEntry).length;
       const cCount = Object.values(styleStore.cursive || {}).filter(isValidGlyphEntry).length;
@@ -793,39 +772,18 @@ extraordinary / außergewöhnlich</textarea>
 
     function navigateTo(view) {
       currentView = view;
-      const unlocked = isDeviceUnlocked();
-      document.getElementById('gateScreen').classList.toggle('hidden', unlocked);
-      document.getElementById('homeScreen').classList.toggle('hidden', !unlocked || view !== 'home');
-      document.getElementById('pageView').classList.toggle('hidden', !unlocked || view !== 'page');
-      document.getElementById('trainerView').classList.toggle('hidden', !unlocked || view !== 'trainer');
-      if (unlocked && view === 'home') updateHomeSummary();
-      if (unlocked && view === 'trainer') { renderRows(); saveBlocksToStorage('Bereit'); }
-      if (unlocked && view === 'page') { renderSavedPages(); renderPreview(true); }
+      document.getElementById('homeScreen').classList.toggle('hidden', view !== 'home');
+      document.getElementById('pageView').classList.toggle('hidden', view !== 'page');
+      document.getElementById('trainerView').classList.toggle('hidden', view !== 'trainer');
+      if (view === 'home') updateHomeSummary();
+      if (view === 'trainer') { renderRows(); saveBlocksToStorage('Bereit'); }
+      if (view === 'page') { renderSavedPages(); renderPreview(true); }
     }
-
-    function lockDevice() { localStorage.removeItem(DEVICE_AUTH_KEY); navigateTo('home'); }
-
-    document.getElementById('unlockBtn').addEventListener('click', () => {
-      const entered = document.getElementById('codeInput').value.trim();
-      const msg = document.getElementById('gateMsg');
-      if (entered === ACCESS_CODE) {
-        localStorage.setItem(DEVICE_AUTH_KEY, 'true');
-        document.getElementById('codeInput').value = '';
-        msg.textContent = '';
-        navigateTo('home');
-      } else {
-        msg.textContent = 'Falscher Startcode.';
-      }
-    });
-    document.getElementById('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('unlockBtn').click(); });
 
     document.getElementById('goNewPageBtn').addEventListener('click', () => navigateTo('page'));
     document.getElementById('goTrainerBtn').addEventListener('click', () => navigateTo('trainer'));
     document.getElementById('backFromPageBtn').addEventListener('click', () => navigateTo('home'));
     document.getElementById('backFromTrainerBtn').addEventListener('click', () => navigateTo('home'));
-    document.getElementById('homeLockBtn').addEventListener('click', lockDevice);
-    document.getElementById('lockFromPageBtn').addEventListener('click', lockDevice);
-    document.getElementById('lockFromTrainerBtn').addEventListener('click', lockDevice);
 
     // --- SEITEN SPEICHERN, AUSWÄHLEN & LÖSCHEN ---
     function updateSelectedCountLabel() {
