@@ -362,21 +362,21 @@
   <!-- 1. STARTBILDSCHIRM -->
   <div id="homeScreen" class="home-box glass-strong">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid var(--glass-edge);">
-      <h1><span class="brand-pill">TtW</span><span>Startbildschirm</span><span class="brand-sub">v. 0.2</span></h1>
+      <h1><span class="brand-pill">TtW</span><span>Startbildschirm</span><span class="brand-sub">v. 0.3</span></h1>
     </div>
     <div id="homeSummary" class="summary-strip">Lade Status...</div>
     <div class="home-actions">
       <div class="home-card orange">
         <div>
           <div class="home-card-title">Neue Seite erstellen</div>
-          <div class="home-card-desc">Sprache wählen (DE, EN, FR, ES, RU), Schreibfeder wechseln, Blätter im Verlauf speichern und gesammelt exportieren.</div>
+          <div class="home-card-desc">Vorlage wählen (Deutsch, Französisch, Spanisch, Russisch), Schreibfeder wechseln, Blätter im Verlauf speichern und exportieren.</div>
         </div>
         <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
       </div>
       <div class="home-card blue">
         <div>
           <div class="home-card-title">Eigene Handschrift (4×4)</div>
-          <div class="home-card-desc">Handschrift für dich oder z. B. Jan anlegen – inkl. französischer, spanischer und russischer Buchstaben.</div>
+          <div class="home-card-desc">Handschrift für dich oder z. B. Jan anlegen – passend zur gewählten Vorlage.</div>
         </div>
         <button type="button" class="secondary" id="goTrainerBtn">Handschrift öffnen</button>
       </div>
@@ -398,26 +398,26 @@
         <li><b>Goodnotes öffnen:</b> Neues Notizbuch anlegen, Namen vergeben und das <b>Goodnotes Standardformat</b> (Kästchen) wählen.</li>
         <li><b>Striche setzen:</b> Auf der Seite ein paar Striche zeichnen, damit Goodnotes den <code>notes/</code>-Stream anlegt.</li>
         <li><b>Als .goodnotes exportieren:</b> Notizbuch exportieren → Format <b>.goodnotes</b> wählen und speichern.</li>
-        <li><b>Hier auswählen &amp; prüfen:</b> Vorlage wählen, Text oder Vokabeln einfügen, Vorschau prüfen und herunterladen.</li>
+        <li><b>Hier auswählen &amp; prüfen:</b> Vorlage wählen, Vorlagen-Stil festlegen, Text oder Vokabeln einfügen, Vorschau prüfen und herunterladen.</li>
       </ol>
     </div>
 
     <div class="panel glass">
-      <h2>Sprache, Schreibfeder &amp; Modus</h2>
+      <h2>Vorlage, Schreibfeder &amp; Modus</h2>
       <label>
-        1. Vorlage (.goodnotes im Standardformat) auswählen
+        1. Goodnotes-Datei (.goodnotes im Standardformat) auswählen
         <input id="tplFile" type="file" accept=".goodnotes,.zip" />
       </label>
 
       <div class="grid-2">
         <label>
-          2. Sprache des Blattes
-          <select id="languageSelect">
-            <option value="de">Deutsch (DE)</option>
-            <option value="en">Englisch (EN)</option>
-            <option value="fr">Französisch (FR — é, è, ç, œ…)</option>
-            <option value="es">Spanisch (ES — ñ, á, ¿, ¡…)</option>
-            <option value="ru">Russisch (RU — А–Я, ё, ь, ъ…)</option>
+          2. Vorlage auswählen
+          <select id="templatePresetSelect">
+            <option value="de_print">Deutsch Druckschrift</option>
+            <option value="de_cursive">Deutsch Schreibschrift</option>
+            <option value="fr_print">Französisch Druckschrift</option>
+            <option value="es_print">Spanisch Druckschrift</option>
+            <option value="ru_print">Russisch Druckschrift</option>
           </select>
         </label>
         <label>
@@ -432,26 +432,19 @@
         </label>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-2">
         <label>
-          4. Schriftart
-          <select id="scriptMode">
-            <option value="print">Druckschrift (eigene Vorlage)</option>
-            <option value="cursive">Schreibschrift (verbunden)</option>
-          </select>
-        </label>
-        <label>
-          5. Schriftgröße (pt)
+          4. Schriftgröße (pt)
           <input id="penSize" type="number" value="29.4" min="10" max="90" step="0.5" />
         </label>
         <label>
-          6. Stiftdicke (pt)
+          5. Stiftdicke (pt)
           <input id="strokeWidth" type="number" value="2.8" min="0.8" max="10" step="0.2" />
         </label>
       </div>
 
       <div class="mode-switch-row">
-        <span class="mode-switch-label">7. Eingabe-Modus (Regler)</span>
+        <span class="mode-switch-label">6. Eingabe-Modus (Regler)</span>
         <div class="segmented-switch" role="group" aria-label="Text oder Vokabeln">
           <button type="button" id="modeTextBtn" class="active">Text</button>
           <button type="button" id="modeVocabBtn">Vokabeln</button>
@@ -459,15 +452,14 @@
       </div>
 
       <label style="margin-top:6px;">
-        8. Titel des Blattes (optional für Speichern)
+        7. Titel des Blattes (optional für Speichern)
         <input id="pageTitleInput" type="text" placeholder="z. B. Französisch Unit 2 oder Russisch Alphabet" />
       </label>
 
       <label style="margin-top:10px;">
-        9. Inhalt eingeben (immer auf Linie, Trennstrich bei Wortumbruch)
-        <textarea id="textInput">to run / rennen - He runs fast every morning.
-to learn / lernen - We learn English together.
-extraordinary / außergewöhnlich</textarea>
+        8. Inhalt eingeben (immer auf Linie, Trennstrich bei Wortumbruch)
+        <textarea id="textInput">Der Hund läuft schnell über den Hof.
+Wie geht es dir heute?</textarea>
       </label>
 
       <div class="toolbar" style="margin-top:12px;">
@@ -537,16 +529,17 @@ extraordinary / außergewöhnlich</textarea>
       <div class="toolbar">
         <input id="profileNameInput" type="text" placeholder="Name (z. B. Lucas oder Jan)" style="width:180px; padding:8px 12px; font-weight:700;" />
         <button type="button" class="mini-btn" id="applyProfileNameBtn">Profil übernehmen</button>
-        <select id="trainerStyleSelect" style="width:auto; padding:9px 12px; font-weight:700;">
-          <option value="print">Vorlage: Druckschrift</option>
-          <option value="cursive">Vorlage: Schreibschrift (extra)</option>
+        <select id="trainerPresetSelect" style="width:auto; padding:9px 12px; font-weight:700;">
+          <option value="de_print">Deutsch Druckschrift</option>
+          <option value="de_cursive">Deutsch Schreibschrift</option>
+          <option value="fr_print">Französisch Druckschrift</option>
+          <option value="es_print">Spanisch Druckschrift</option>
+          <option value="ru_print">Russisch Druckschrift</option>
         </select>
         <select id="filterGroup" style="width:auto; padding:9px 12px;">
-          <option value="ALL">Alle Zeichen anzeigen</option>
+          <option value="ALL">Passende Zeichen anzeigen</option>
           <option value="UPPER">Großbuchstaben (2 Blöcke)</option>
           <option value="LOWER">Kleinbuchstaben (3 Blöcke)</option>
-          <option value="ACCENTS">Französisch &amp; Spanisch (é, ñ, ç…)</option>
-          <option value="CYRILLIC">Russisch / Kyrillisch (А–Я, ё…)</option>
           <option value="EXTRA">Zahlen &amp; Sonderzeichen</option>
         </select>
         <button type="button" id="saveNowBtn">Jetzt speichern</button>
@@ -555,7 +548,7 @@ extraordinary / außergewöhnlich</textarea>
           <span>Handschrift wiederherstellen</span>
           <input id="importHandwritingFile" type="file" accept=".json,.ttwhand" style="display:none;" />
         </label>
-        <button type="button" class="ghost" id="clearAllBtn">Stil löschen</button>
+        <button type="button" class="ghost" id="clearAllBtn">Vorlage löschen</button>
       </div>
       <div id="saveInfo" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.8rem; font-weight:700; color:var(--blue); margin-bottom:12px;">
         Automatisch im Browser gespeichert.
@@ -565,11 +558,29 @@ extraordinary / außergewöhnlich</textarea>
   </div>
 
   <script>
+    const STORAGE_KEY_V3 = 'ttw_template_presets_v1';
     const STORAGE_KEY_V2 = 'ttw_blocks_styles_v1';
     const LEGACY_PRINT_KEY = 'gn_4x4_blocks_v13';
     const SAVED_PAGES_KEY = 'ttw_saved_pages_v1';
     const HISTORY_KEY = 'ttw_pages_history_v1';
     const PROFILE_KEY = 'ttw_handwriting_profile_v1';
+
+    const PRESET_KEYS = ['de_print', 'de_cursive', 'fr_print', 'es_print', 'ru_print'];
+    const PRESET_LABELS = {
+      de_print: 'Deutsch Druckschrift',
+      de_cursive: 'Deutsch Schreibschrift',
+      fr_print: 'Französisch Druckschrift',
+      es_print: 'Spanisch Druckschrift',
+      ru_print: 'Russisch Druckschrift'
+    };
+
+    const PRESET_SAMPLES = {
+      de_print: 'Der Hund läuft schnell über den Hof.\nWie geht es dir heute?',
+      de_cursive: 'Der Hund läuft schnell über den Hof.\nWie geht es dir heute?',
+      fr_print: 'Bonjour! Ça va très bien?\nL’élève étudie à la bibliothèque.',
+      es_print: '¡Hola! ¿Cómo estás hoy?\nEl niño mañana aprende español.',
+      ru_print: 'Привет! Как дела?\nЯ учу русский язык каждый день.'
+    };
 
     const FIXED_START_X = 58.8;
     const FIXED_START_Y = 58.8;
@@ -581,29 +592,30 @@ extraordinary / außergewöhnlich</textarea>
     let previewPageIndex = 0;
     let cachedPreviewData = null;
 
-    const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
-    const LOWER = 'abcdefghijklmnopqrstuvwxyzäöüß'.split('');
-    const ACCENTS_UPPER = 'ÉÈÊËÀÂÇÎÏÔÙÛÜÑÁÍÓÚŒÆ'.split('');
-    const ACCENTS_LOWER = 'éèêëàâçîïôùûüñáíóúœæ'.split('');
-    const CYRILLIC_UPPER = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('');
-    const CYRILLIC_LOWER = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'.split('');
+    const DE_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
+    const DE_LOWER = 'abcdefghijklmnopqrstuvwxyzäöüß'.split('');
+    const FR_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÊËÀÂÇÎÏÔÙÛÜŒÆ'.split('');
+    const FR_LOWER = 'abcdefghijklmnopqrstuvwxyzéèêëàâçîïôùûüœæ'.split('');
+    const ES_UPPER = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZÁÉÍÓÚÜ'.split('');
+    const ES_LOWER = 'abcdefghijklmnñopqrstuvwxyzáéíóúü'.split('');
+    const RU_UPPER = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('');
+    const RU_LOWER = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'.split('');
     const EXTRA = '0123456789.,!?-:;()/+=?"¿¡'.split('');
 
-    const ALL_LOWER_SET = new Set([...LOWER, ...ACCENTS_LOWER, ...CYRILLIC_LOWER]);
+    const ALL_LOWER_SET = new Set([...DE_LOWER, ...FR_LOWER, ...ES_LOWER, ...RU_LOWER]);
 
-    const GROUPS = {
-      UPPER: UPPER.map(ch => ({ ch, count: 2 })),
-      LOWER: LOWER.map(ch => ({ ch, count: 3 })),
-      ACCENTS: [
-        ...ACCENTS_UPPER.map(ch => ({ ch, count: 2 })),
-        ...ACCENTS_LOWER.map(ch => ({ ch, count: 2 }))
-      ],
-      CYRILLIC: [
-        ...CYRILLIC_UPPER.map(ch => ({ ch, count: 2 })),
-        ...CYRILLIC_LOWER.map(ch => ({ ch, count: 2 }))
-      ],
-      EXTRA: EXTRA.map(ch => ({ ch, count: 2 }))
-    };
+    function getCharsetForPreset(presetKey) {
+      let upper = DE_UPPER;
+      let lower = DE_LOWER;
+      if (presetKey === 'fr_print') { upper = FR_UPPER; lower = FR_LOWER; }
+      else if (presetKey === 'es_print') { upper = ES_UPPER; lower = ES_LOWER; }
+      else if (presetKey === 'ru_print') { upper = RU_UPPER; lower = RU_LOWER; }
+      return {
+        UPPER: upper.map(ch => ({ ch, count: 2 })),
+        LOWER: lower.map(ch => ({ ch, count: presetKey === 'de_cursive' ? 3 : 2 })),
+        EXTRA: EXTRA.map(ch => ({ ch, count: 2 }))
+      };
+    }
 
     const PEN_PRESETS = {
       fountain: { label: 'Füller', widthMult: 1.0, alpha: 0.96, spacingMult: 1.0, taper: false, cap: 'round' },
@@ -611,14 +623,6 @@ extraordinary / außergewöhnlich</textarea>
       ballpoint: { label: 'Kugelschreiber', widthMult: 0.85, alpha: 0.86, spacingMult: 1.0, taper: false, cap: 'round' },
       calligraphy: { label: 'Kalligrafie', widthMult: 1.35, alpha: 0.95, spacingMult: 1.08, taper: true, cap: 'butt' },
       marker: { label: 'Breitfeder', widthMult: 1.85, alpha: 0.62, spacingMult: 1.12, taper: false, cap: 'square' }
-    };
-
-    const LANGUAGE_SAMPLES = {
-      de: 'Der Hund läuft schnell über den Hof.\nWie geht es dir heute?',
-      en: 'to run / rennen - He runs fast every morning.\nto learn / lernen - We learn English together.',
-      fr: 'Bonjour! Ça va très bien?\nL’élève étudie à la bibliothèque.',
-      es: '¡Hola! ¿Cómo estás hoy?\nEl niño mañana aprende español.',
-      ru: 'Привет! Как дела?\nЯ учу русский язык каждый день.'
     };
 
     const FALLBACK_GLYPHS = {
@@ -692,7 +696,13 @@ extraordinary / außergewöhnlich</textarea>
       ' ': { w: 4.5, s: [] }
     };
 
-    let styleStore = { print: {}, cursive: {} };
+    let presetStore = {
+      de_print: {},
+      de_cursive: {},
+      fr_print: {},
+      es_print: {},
+      ru_print: {}
+    };
     let savedPages = [];
     let historyItems = [];
     let selectedPageIds = new Set();
@@ -760,12 +770,9 @@ extraordinary / außergewöhnlich</textarea>
       return Boolean(normalizeEntry(entry));
     }
 
-    function mergeStyleMaps(primary, secondary) {
+    function mergeMaps(primary, secondary) {
       const out = {};
-      const keys = new Set([
-        ...Object.keys(secondary || {}),
-        ...Object.keys(primary || {})
-      ]);
+      const keys = new Set([...Object.keys(secondary || {}), ...Object.keys(primary || {})]);
       for (const k of keys) {
         const pNorm = normalizeEntry(primary?.[k]);
         const sNorm = normalizeEntry(secondary?.[k]);
@@ -775,27 +782,32 @@ extraordinary / außergewöhnlich</textarea>
       return out;
     }
 
-    function loadStyleStore() {
-      let parsedPrint = {};
-      let parsedCursive = {};
-      let legacyPrint = {};
+    function loadPresetStore() {
+      presetStore = { de_print: {}, de_cursive: {}, fr_print: {}, es_print: {}, ru_print: {} };
+      try {
+        const rawV3 = localStorage.getItem(STORAGE_KEY_V3);
+        if (rawV3) {
+          const parsed = JSON.parse(rawV3);
+          for (const k of PRESET_KEYS) {
+            if (parsed && parsed[k]) presetStore[k] = mergeMaps(parsed[k], {});
+          }
+        }
+      } catch (_) {}
+
+      // Legacy-Migration aus früheren Versionen
       try {
         const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
         if (rawV2) {
           const parsed = JSON.parse(rawV2);
-          parsedPrint = (parsed && parsed.print) || {};
-          parsedCursive = (parsed && parsed.cursive) || {};
+          if (parsed?.print) presetStore.de_print = mergeMaps(presetStore.de_print, parsed.print);
+          if (parsed?.cursive) presetStore.de_cursive = mergeMaps(presetStore.de_cursive, parsed.cursive);
         }
       } catch (_) {}
       try {
         const rawLegacy = localStorage.getItem(LEGACY_PRINT_KEY);
-        if (rawLegacy) legacyPrint = JSON.parse(rawLegacy) || {};
+        if (rawLegacy) presetStore.de_print = mergeMaps(presetStore.de_print, JSON.parse(rawLegacy));
       } catch (_) {}
 
-      styleStore = {
-        print: mergeStyleMaps(parsedPrint, legacyPrint),
-        cursive: mergeStyleMaps(parsedCursive, {})
-      };
       try {
         const prof = localStorage.getItem(PROFILE_KEY);
         if (prof) handwritingProfile = prof;
@@ -840,9 +852,8 @@ extraordinary / außergewöhnlich</textarea>
         id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
         action,
         title: pageObj.title || 'Unbenanntes Blatt',
-        language: pageObj.language || 'de',
+        preset: pageObj.preset || 'de_print',
         penStyle: pageObj.penStyle || 'fountain',
-        scriptMode: pageObj.scriptMode || 'print',
         contentMode: pageObj.contentMode || 'text',
         penSize: pageObj.penSize || 29.4,
         strokeWidth: pageObj.strokeWidth || 2.8,
@@ -852,13 +863,13 @@ extraordinary / außergewöhnlich</textarea>
       persistHistory();
     }
 
-    loadStyleStore();
+    loadPresetStore();
     loadSavedPages();
     loadHistory();
 
-    function getActiveTrainerStyle() { return document.getElementById('trainerStyleSelect').value || 'print'; }
-    function getActivePageStyle() { return document.getElementById('scriptMode').value || 'print'; }
-    function getActiveLanguage() { return document.getElementById('languageSelect').value || 'de'; }
+    function getActivePagePreset() { return document.getElementById('templatePresetSelect').value || 'de_print'; }
+    function getActiveTrainerPreset() { return document.getElementById('trainerPresetSelect').value || 'de_print'; }
+    function isCursivePreset(presetKey) { return presetKey === 'de_cursive'; }
     function getActivePenPreset() {
       const key = document.getElementById('penStyle').value || 'fountain';
       return PEN_PRESETS[key] || PEN_PRESETS.fountain;
@@ -876,39 +887,43 @@ extraordinary / außergewöhnlich</textarea>
     document.getElementById('modeTextBtn').addEventListener('click', () => setContentMode('text'));
     document.getElementById('modeVocabBtn').addEventListener('click', () => setContentMode('vocab'));
 
-    document.getElementById('languageSelect').addEventListener('change', () => {
-      const lang = getActiveLanguage();
+    document.getElementById('templatePresetSelect').addEventListener('change', () => {
+      const preset = getActivePagePreset();
       const ta = document.getElementById('textInput');
-      if (!ta.value.trim() || Object.values(LANGUAGE_SAMPLES).includes(ta.value.trim())) {
-        ta.value = LANGUAGE_SAMPLES[lang] || LANGUAGE_SAMPLES.de;
+      if (!ta.value.trim() || Object.values(PRESET_SAMPLES).includes(ta.value.trim())) {
+        ta.value = PRESET_SAMPLES[preset] || PRESET_SAMPLES.de_print;
       }
       previewPageIndex = 0;
       renderPreview(true);
     });
 
-    function saveBlocksToStorage(msg = 'Gespeichert') {
-      const styleKey = getActiveTrainerStyle();
-      const map = styleStore[styleKey] || {};
-      const count = Object.values(map).filter(isValidGlyphEntry).length;
-      const label = styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift';
+    function savePresetsToStorage(msg = 'Gespeichert') {
+      const presetKey = getActiveTrainerPreset();
+      const count = Object.values(presetStore[presetKey] || {}).filter(isValidGlyphEntry).length;
       try {
-        localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(styleStore));
-        localStorage.setItem(LEGACY_PRINT_KEY, JSON.stringify(styleStore.print || {}));
+        localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(presetStore));
+        localStorage.setItem(STORAGE_KEY_V2, JSON.stringify({
+          print: presetStore.de_print || {},
+          cursive: presetStore.de_cursive || {}
+        }));
+        localStorage.setItem(LEGACY_PRINT_KEY, JSON.stringify(presetStore.de_print || {}));
         localStorage.setItem(PROFILE_KEY, handwritingProfile);
         document.getElementById('saveInfo').textContent =
-          `${msg} (${new Date().toLocaleTimeString('de-DE')}) | Profil: ${handwritingProfile} | ${label}: ${count} Blöcke`;
+          `${msg} (${new Date().toLocaleTimeString('de-DE')}) | Profil: ${handwritingProfile} | ${PRESET_LABELS[presetKey]}: ${count} Blöcke`;
         updateHomeSummary();
       } catch (err) {
         document.getElementById('saveInfo').textContent =
-          `Speicher voll (${err.message}) | ${label} – aktive Blöcke: ${count}`;
+          `Speicher voll (${err.message}) | ${PRESET_LABELS[presetKey]}: ${count} Blöcke`;
       }
     }
 
     function updateHomeSummary() {
-      const pCount = Object.values(styleStore.print || {}).filter(isValidGlyphEntry).length;
-      const cCount = Object.values(styleStore.cursive || {}).filter(isValidGlyphEntry).length;
+      const totalBlocks = PRESET_KEYS.reduce(
+        (sum, k) => sum + Object.values(presetStore[k] || {}).filter(isValidGlyphEntry).length,
+        0
+      );
       document.getElementById('homeSummary').textContent =
-        `TtW v. 0.2 | Profil: ${handwritingProfile} | Druck: ${pCount} | Schreib: ${cCount} | Blätter: ${savedPages.length} | Verlauf: ${historyItems.length}`;
+        `TtW v. 0.3 | Profil: ${handwritingProfile} | Vorlagen-Blöcke: ${totalBlocks} | Blätter: ${savedPages.length} | Verlauf: ${historyItems.length}`;
     }
 
     function navigateTo(view) {
@@ -920,7 +935,7 @@ extraordinary / außergewöhnlich</textarea>
       if (view === 'trainer') {
         document.getElementById('profileNameInput').value = handwritingProfile;
         renderRows();
-        saveBlocksToStorage('Bereit');
+        savePresetsToStorage('Bereit');
       }
       if (view === 'page') { renderSavedPages(); renderHistory(); renderPreview(true); }
     }
@@ -946,10 +961,12 @@ extraordinary / außergewöhnlich</textarea>
     });
 
     function applyPageToEditor(page, statusText = '') {
+      const preset = PRESET_KEYS.includes(page.preset)
+        ? page.preset
+        : (page.scriptMode === 'cursive' ? 'de_cursive' : 'de_print');
       document.getElementById('pageTitleInput').value = page.title || '';
-      document.getElementById('languageSelect').value = page.language || 'de';
+      document.getElementById('templatePresetSelect').value = preset;
       document.getElementById('penStyle').value = page.penStyle || 'fountain';
-      document.getElementById('scriptMode').value = page.scriptMode || 'print';
       document.getElementById('penSize').value = page.penSize || 29.4;
       document.getElementById('strokeWidth').value = page.strokeWidth || 2.8;
       document.getElementById('textInput').value = page.text || '';
@@ -965,10 +982,9 @@ extraordinary / außergewöhnlich</textarea>
       const pageObj = {
         id: newId,
         title,
-        language: getActiveLanguage(),
+        preset: getActivePagePreset(),
         penStyle: document.getElementById('penStyle').value || 'fountain',
         contentMode,
-        scriptMode: getActivePageStyle(),
         penSize: Number(document.getElementById('penSize').value) || 29.4,
         strokeWidth: Number(document.getElementById('strokeWidth').value) || 2.8,
         text,
@@ -1012,10 +1028,11 @@ extraordinary / außergewöhnlich</textarea>
         top.appendChild(cb);
         top.appendChild(titleEl);
 
+        const presetLabel = PRESET_LABELS[page.preset] || (page.scriptMode === 'cursive' ? 'Deutsch Schreibschrift' : 'Deutsch Druckschrift');
         const penLabel = (PEN_PRESETS[page.penStyle] || PEN_PRESETS.fountain).label;
         const metaEl = document.createElement('div');
         metaEl.className = 'saved-page-meta';
-        metaEl.textContent = `${(page.language || 'de').toUpperCase()} · ${penLabel} · ${page.scriptMode === 'cursive' ? 'Schreibschrift' : 'Druckschrift'} · ${page.savedAt}`;
+        metaEl.textContent = `${presetLabel} · ${penLabel} · ${page.savedAt}`;
 
         const prevEl = document.createElement('div');
         prevEl.className = 'saved-page-preview';
@@ -1067,9 +1084,10 @@ extraordinary / außergewöhnlich</textarea>
         title.className = 'saved-page-title';
         title.textContent = `${item.action}: ${item.title}`;
 
+        const presetLabel = PRESET_LABELS[item.preset] || 'Deutsch Druckschrift';
         const meta = document.createElement('div');
         meta.className = 'saved-page-meta';
-        meta.textContent = `${(item.language || 'de').toUpperCase()} · ${item.timestamp}`;
+        meta.textContent = `${presetLabel} · ${item.timestamp}`;
 
         const prev = document.createElement('div');
         prev.className = 'saved-page-preview';
@@ -1184,7 +1202,7 @@ extraordinary / außergewöhnlich</textarea>
       ctx.restore();
     }
 
-    function draw4x4Block(styleKey, key) {
+    function draw4x4Block(presetKey, key) {
       const ref = canvasRefs[key];
       if (!ref) return;
       const { canvas, ctx } = ref;
@@ -1201,7 +1219,7 @@ extraordinary / außergewöhnlich</textarea>
         ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(w, p); ctx.stroke();
       }
 
-      const entry = (styleStore[styleKey] || {})[key];
+      const entry = (presetStore[presetKey] || {})[key];
       if (entry && Array.isArray(entry.raw)) {
         ctx.strokeStyle = '#0b1220';
         ctx.lineWidth = 2.8;
@@ -1222,14 +1240,15 @@ extraordinary / außergewöhnlich</textarea>
     }
 
     function renderRows() {
-      const styleKey = getActiveTrainerStyle();
+      const presetKey = getActiveTrainerPreset();
       const filter = document.getElementById('filterGroup').value;
       const container = document.getElementById('rowsContainer');
       container.innerHTML = '';
 
+      const charset = getCharsetForPreset(presetKey);
       const items = filter === 'ALL'
-        ? [...GROUPS.UPPER, ...GROUPS.LOWER, ...GROUPS.ACCENTS, ...GROUPS.CYRILLIC, ...GROUPS.EXTRA]
-        : (GROUPS[filter] || GROUPS.UPPER);
+        ? [...charset.UPPER, ...charset.LOWER, ...charset.EXTRA]
+        : (charset[filter] || charset.UPPER);
 
       for (const { ch, count } of items) {
         const row = document.createElement('div');
@@ -1237,7 +1256,7 @@ extraordinary / außergewöhnlich</textarea>
 
         const badge = document.createElement('div');
         badge.className = 'char-label';
-        if (styleKey === 'cursive') badge.style.background = 'linear-gradient(135deg,#ff5a1f,#ff8247)';
+        if (isCursivePreset(presetKey)) badge.style.background = 'linear-gradient(135deg,#ff5a1f,#ff8247)';
         badge.textContent = ch;
         row.appendChild(badge);
 
@@ -1258,14 +1277,14 @@ extraordinary / außergewöhnlich</textarea>
           undoBtn.className = 'mini-btn';
           undoBtn.textContent = 'Zurück';
           undoBtn.addEventListener('click', () => {
-            const entry = styleStore[styleKey][key];
+            const entry = presetStore[presetKey][key];
             if (entry && Array.isArray(entry.raw) && entry.raw.length > 0) {
               entry.raw.pop();
               const norm = normalizeBlock(entry.raw, 128, 128);
-              if (norm) styleStore[styleKey][key] = norm;
-              else delete styleStore[styleKey][key];
-              draw4x4Block(styleKey, key);
-              saveBlocksToStorage(`Letzter Strich bei ${ch} #${b} rückgängig`);
+              if (norm) presetStore[presetKey][key] = norm;
+              else delete presetStore[presetKey][key];
+              draw4x4Block(presetKey, key);
+              savePresetsToStorage(`Letzter Strich bei ${ch} #${b} rückgängig`);
             }
           });
 
@@ -1274,9 +1293,9 @@ extraordinary / außergewöhnlich</textarea>
           clrBtn.className = 'mini-btn';
           clrBtn.textContent = 'Leeren';
           clrBtn.addEventListener('click', () => {
-            delete styleStore[styleKey][key];
-            draw4x4Block(styleKey, key);
-            saveBlocksToStorage(`Block ${ch} #${b} geleert`);
+            delete presetStore[presetKey][key];
+            draw4x4Block(presetKey, key);
+            savePresetsToStorage(`Block ${ch} #${b} geleert`);
           });
 
           meta.appendChild(undoBtn);
@@ -1301,12 +1320,12 @@ extraordinary / außergewöhnlich</textarea>
             if (activePointerId !== null) return;
             e.preventDefault();
             activePointerId = e.pointerId;
-            if (!styleStore[styleKey][key] || !Array.isArray(styleStore[styleKey][key].raw)) {
-              styleStore[styleKey][key] = { w: 7, s: [], raw: [] };
+            if (!presetStore[presetKey][key] || !Array.isArray(presetStore[presetKey][key].raw)) {
+              presetStore[presetKey][key] = { w: 7, s: [], raw: [] };
             }
             drawingStroke = [getPt(e)];
-            styleStore[styleKey][key].raw.push(drawingStroke);
-            draw4x4Block(styleKey, key);
+            presetStore[presetKey][key].raw.push(drawingStroke);
+            draw4x4Block(presetKey, key);
           });
 
           c.addEventListener('pointermove', e => {
@@ -1316,7 +1335,7 @@ extraordinary / außergewöhnlich</textarea>
             const last = drawingStroke[drawingStroke.length - 1];
             if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.2) {
               drawingStroke.push(pt);
-              draw4x4Block(styleKey, key);
+              draw4x4Block(presetKey, key);
             }
           });
 
@@ -1324,12 +1343,12 @@ extraordinary / außergewöhnlich</textarea>
             if (e.pointerId !== activePointerId) return;
             activePointerId = null;
             drawingStroke = null;
-            const entry = styleStore[styleKey][key];
+            const entry = presetStore[presetKey][key];
             if (entry && Array.isArray(entry.raw)) {
               const norm = normalizeBlock(entry.raw, c.width, c.height);
               if (norm) {
-                styleStore[styleKey][key] = norm;
-                saveBlocksToStorage(`Gespeichert: ${ch} (Block ${b})`);
+                presetStore[presetKey][key] = norm;
+                savePresetsToStorage(`Gespeichert: ${ch} (Block ${b})`);
               }
             }
           };
@@ -1341,7 +1360,7 @@ extraordinary / außergewöhnlich</textarea>
           box.appendChild(meta);
           box.appendChild(c);
           wrap.appendChild(box);
-          draw4x4Block(styleKey, key);
+          draw4x4Block(presetKey, key);
         }
 
         row.appendChild(wrap);
@@ -1352,48 +1371,47 @@ extraordinary / außergewöhnlich</textarea>
     document.getElementById('applyProfileNameBtn').addEventListener('click', () => {
       const val = document.getElementById('profileNameInput').value.trim();
       handwritingProfile = val || 'Eigene Handschrift';
-      saveBlocksToStorage('Profil aktualisiert');
+      savePresetsToStorage('Profil aktualisiert');
     });
 
-    document.getElementById('trainerStyleSelect').addEventListener('change', () => { renderRows(); saveBlocksToStorage('Stil gewechselt'); });
+    document.getElementById('trainerPresetSelect').addEventListener('change', () => { renderRows(); savePresetsToStorage('Vorlage gewechselt'); });
     document.getElementById('filterGroup').addEventListener('change', renderRows);
-    document.getElementById('saveNowBtn').addEventListener('click', () => saveBlocksToStorage('Manuell gespeichert'));
+    document.getElementById('saveNowBtn').addEventListener('click', () => savePresetsToStorage('Manuell gespeichert'));
 
     document.getElementById('exportHandwritingBtn').addEventListener('click', () => {
-      const styleKey = getActiveTrainerStyle();
+      const presetKey = getActiveTrainerPreset();
       const safeName = (handwritingProfile || 'handschrift').toLowerCase().replace(/[^a-z0-9_-]+/gi, '_');
       downloadJsonFile({
         profile: handwritingProfile,
-        style: styleKey,
-        blocks: styleStore[styleKey]
-      }, `ttw_${safeName}_${styleKey}.json`);
+        preset: presetKey,
+        blocks: presetStore[presetKey]
+      }, `ttw_${safeName}_${presetKey}.json`);
     });
 
     document.getElementById('importHandwritingFile').addEventListener('change', async e => {
       const f = e.target.files[0];
       if (!f) return;
       const parsed = JSON.parse(await f.text());
-      const styleKey = getActiveTrainerStyle();
+      const presetKey = getActiveTrainerPreset();
       if (parsed && typeof parsed.profile === 'string' && parsed.profile.trim()) {
         handwritingProfile = parsed.profile.trim();
         document.getElementById('profileNameInput').value = handwritingProfile;
       }
       if (parsed && parsed.blocks && typeof parsed.blocks === 'object') {
-        styleStore[styleKey] = mergeStyleMaps(parsed.blocks, styleStore[styleKey]);
-      } else if (parsed && (parsed.print || parsed.cursive)) {
-        styleStore.print = mergeStyleMaps(parsed.print || {}, styleStore.print);
-        styleStore.cursive = mergeStyleMaps(parsed.cursive || {}, styleStore.cursive);
+        presetStore[presetKey] = mergeMaps(parsed.blocks, presetStore[presetKey]);
       } else if (parsed && typeof parsed === 'object') {
-        styleStore[styleKey] = mergeStyleMaps(parsed, styleStore[styleKey]);
+        for (const k of PRESET_KEYS) {
+          if (parsed[k]) presetStore[k] = mergeMaps(parsed[k], presetStore[k]);
+        }
       }
-      saveBlocksToStorage('Handschrift wiederhergestellt');
+      savePresetsToStorage('Handschrift wiederhergestellt');
       renderRows();
     });
 
     document.getElementById('clearAllBtn').addEventListener('click', () => {
-      const styleKey = getActiveTrainerStyle();
-      styleStore[styleKey] = {};
-      saveBlocksToStorage('Aktuellen Stil geleert');
+      const presetKey = getActiveTrainerPreset();
+      presetStore[presetKey] = {};
+      savePresetsToStorage('Vorlage geleert');
       renderRows();
     });
 
@@ -1409,12 +1427,12 @@ extraordinary / außergewöhnlich</textarea>
           pairPart = dashSplit[0].trim();
           sentence = dashSplit.slice(1).join(' - ').trim();
         }
-        let englishPart = pairPart;
+        let targetPart = pairPart;
         if (pairPart.includes('/')) {
           const sides = pairPart.split('/').map(s => s.trim()).filter(Boolean);
-          englishPart = sides.find(s => /^(to\s+)?[a-zA-Z0-9\s'’-]+$/.test(s) && !/[äöüßÄÖÜ]/.test(s)) || sides[0] || pairPart;
+          targetPart = sides[0] || pairPart;
         }
-        return sentence ? `${englishPart}\n---\n${sentence}` : englishPart;
+        return sentence ? `${targetPart}\n---\n${sentence}` : targetPart;
       }).join('\n\n');
     }
 
@@ -1433,27 +1451,17 @@ extraordinary / außergewöhnlich</textarea>
     }
 
     // --- EIGENE HANDSCHRIFT ---
-    function getStyleMapsForLookup(styleKey) {
-      const maps = [styleStore[styleKey] || {}];
-      if (styleKey === 'print') {
-        try {
-          const legacy = JSON.parse(localStorage.getItem(LEGACY_PRINT_KEY) || '{}');
-          if (legacy && typeof legacy === 'object') maps.push(legacy);
-        } catch (_) {}
-      }
-      return maps;
-    }
-
-    function pickRandomGlyph(ch, styleKeyOverride = null) {
-      const styleKey = styleKeyOverride || getActivePageStyle();
+    function pickRandomGlyph(ch, presetKey = null) {
+      const activePreset = presetKey || getActivePagePreset();
       const charsToTry = [ch];
       const alt = ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
       if (alt !== ch) charsToTry.push(alt);
 
-      const mapsToCheck = getStyleMapsForLookup(styleKey);
-      for (const candidateCh of charsToTry) {
-        const maxB = ALL_LOWER_SET.has(candidateCh) ? 3 : 2;
-        for (const map of mapsToCheck) {
+      const lookupOrder = [activePreset, 'de_print'];
+      for (const pKey of lookupOrder) {
+        const map = presetStore[pKey] || {};
+        const maxB = isCursivePreset(pKey) ? 3 : 2;
+        for (const candidateCh of charsToTry) {
           const candidates = [];
           for (let b = 1; b <= maxB; b++) {
             const normalized = normalizeEntry(map[`${candidateCh}_${b}`]);
@@ -1468,9 +1476,10 @@ extraordinary / außergewöhnlich</textarea>
       return FALLBACK_GLYPHS[ch] || FALLBACK_GLYPHS[ch.toUpperCase()] || { w: 4.5, s: [] };
     }
 
-    function countCustomMatches(text, styleKey) {
-      const mapsToCheck = getStyleMapsForLookup(styleKey);
+    function countCustomMatches(text, presetKey) {
       let custom = 0, total = 0;
+      const map = presetStore[presetKey] || {};
+      const maxB = isCursivePreset(presetKey) ? 3 : 2;
       for (const ch of text) {
         if (ch === ' ' || ch === '\n' || ch === '\r') continue;
         total++;
@@ -1479,12 +1488,8 @@ extraordinary / außergewöhnlich</textarea>
         if (alt !== ch) charsToTry.push(alt);
         let found = false;
         for (const candidateCh of charsToTry) {
-          const maxB = ALL_LOWER_SET.has(candidateCh) ? 3 : 2;
-          for (const map of mapsToCheck) {
-            for (let b = 1; b <= maxB; b++) {
-              if (isValidGlyphEntry(map[`${candidateCh}_${b}`])) { found = true; break; }
-            }
-            if (found) break;
+          for (let b = 1; b <= maxB; b++) {
+            if (isValidGlyphEntry(map[`${candidateCh}_${b}`])) { found = true; break; }
           }
           if (found) break;
         }
@@ -1536,16 +1541,16 @@ extraordinary / außergewöhnlich</textarea>
       };
     }
 
-    function measureWordWidth(word, scale, isCursive, styleKey, spacingMult = 1) {
+    function measureWordWidth(word, scale, isCursive, presetKey, spacingMult = 1) {
       let total = 0;
       for (const ch of word) {
-        const g = pickRandomGlyph(ch, styleKey);
-        total += (g.w + (isCursive ? 0.4 : 1.5) * spacingMult) * scale;
+        const g = pickRandomGlyph(ch, presetKey);
+        total += (g.w + (isCursive ? 0.4 : 1.5 * spacingMult)) * scale;
       }
       return total;
     }
 
-    function tokenizeTextWithHyphens(text, scale, maxWidth, isCursive, styleKey, spacingMult = 1) {
+    function tokenizeTextWithHyphens(text, scale, maxWidth, isCursive, presetKey, spacingMult = 1) {
       const tokens = [];
       const lines = text.split(/\r?\n/);
 
@@ -1557,23 +1562,23 @@ extraordinary / außergewöhnlich</textarea>
             tokens.push({ type: 'space' });
             continue;
           }
-          const wordW = measureWordWidth(part, scale, isCursive, styleKey, spacingMult);
+          const wordW = measureWordWidth(part, scale, isCursive, presetKey, spacingMult);
           if (wordW <= maxWidth || part.length <= 4) {
             tokens.push({ type: 'word', text: part, width: wordW });
           } else {
             let chunk = '';
             for (const ch of part) {
               const candidate = chunk + ch;
-              const candW = measureWordWidth(candidate + '-', scale, isCursive, styleKey, spacingMult);
+              const candW = measureWordWidth(candidate + '-', scale, isCursive, presetKey, spacingMult);
               if (candW > maxWidth && chunk.length >= 2) {
-                tokens.push({ type: 'word', text: chunk + '-', width: measureWordWidth(chunk + '-', scale, isCursive, styleKey, spacingMult) });
+                tokens.push({ type: 'word', text: chunk + '-', width: measureWordWidth(chunk + '-', scale, isCursive, presetKey, spacingMult) });
                 chunk = ch;
               } else {
                 chunk = candidate;
               }
             }
             if (chunk) {
-              tokens.push({ type: 'word', text: chunk, width: measureWordWidth(chunk, scale, isCursive, styleKey, spacingMult) });
+              tokens.push({ type: 'word', text: chunk, width: measureWordWidth(chunk, scale, isCursive, presetKey, spacingMult) });
             }
           }
         }
@@ -1583,9 +1588,9 @@ extraordinary / außergewöhnlich</textarea>
       return tokens;
     }
 
-    function textToPagedStrokes(text, opts, styleKey = null, startPageOffset = 0) {
-      const activeStyle = styleKey || getActivePageStyle();
-      const isCursive = activeStyle === 'cursive';
+    function textToPagedStrokes(text, opts, presetKey = null, startPageOffset = 0) {
+      const activePreset = presetKey || getActivePagePreset();
+      const cursive = isCursivePreset(activePreset);
       const scale = opts.fontSize / 10;
       const spacingMult = opts.penPreset?.spacingMult || 1;
       const bottomLimit = Math.max(220, opts.pageHeight - 36);
@@ -1605,7 +1610,7 @@ extraordinary / außergewöhnlich</textarea>
         }
       }
 
-      const tokens = tokenizeTextWithHyphens(text, scale, opts.maxWidth, isCursive, activeStyle, spacingMult);
+      const tokens = tokenizeTextWithHyphens(text, scale, opts.maxWidth, cursive, activePreset, spacingMult);
 
       for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
         const tok = tokens[tIdx];
@@ -1619,13 +1624,13 @@ extraordinary / außergewöhnlich</textarea>
 
         if (curX > opts.startX && curX + tok.width > opts.startX + opts.maxWidth) {
           const remaining = opts.startX + opts.maxWidth - curX;
-          const minChunkW = measureWordWidth('ab-', scale, isCursive, activeStyle, spacingMult);
+          const minChunkW = measureWordWidth('ab-', scale, cursive, activePreset, spacingMult);
           if (tok.text.length >= 5 && remaining >= minChunkW) {
             let cut = 0;
             let acc = '';
             for (let i = 0; i < tok.text.length - 1; i++) {
               const next = acc + tok.text[i];
-              if (measureWordWidth(next + '-', scale, isCursive, activeStyle, spacingMult) <= remaining) {
+              if (measureWordWidth(next + '-', scale, cursive, activePreset, spacingMult) <= remaining) {
                 acc = next;
                 cut = i + 1;
               } else break;
@@ -1636,7 +1641,7 @@ extraordinary / außergewöhnlich</textarea>
               tokens.splice(tIdx + 1, 0, {
                 type: 'word',
                 text: rightPart,
-                width: measureWordWidth(rightPart, scale, isCursive, activeStyle, spacingMult)
+                width: measureWordWidth(rightPart, scale, cursive, activePreset, spacingMult)
               });
               tok.text = leftPart;
             } else {
@@ -1648,12 +1653,12 @@ extraordinary / außergewöhnlich</textarea>
         }
 
         for (const ch of tok.text) {
-          const g = pickRandomGlyph(ch, activeStyle);
-          const adv = (g.w + (isCursive ? 0.4 : 1.5 * spacingMult)) * scale;
+          const g = pickRandomGlyph(ch, activePreset);
+          const adv = (g.w + (cursive ? 0.4 : 1.5 * spacingMult)) * scale;
           const yPageOffset = page * opts.pageHeight;
           const baseLineY = curY + 10 * scale;
 
-          if (isCursive && prevExit && prevExit.page === page && ALL_LOWER_SET.has(ch)) {
+          if (cursive && prevExit && prevExit.page === page && ALL_LOWER_SET.has(ch)) {
             const entryX = curX + 0.5 * scale;
             const entryY = curY + 7.2 * scale;
             const ligature = sampleQuadraticCurve(
@@ -1675,7 +1680,7 @@ extraordinary / außergewöhnlich</textarea>
             lastPt = pts[pts.length - 1];
           }
 
-          if (isCursive && ALL_LOWER_SET.has(ch) && lastPt) {
+          if (cursive && ALL_LOWER_SET.has(ch) && lastPt) {
             prevExit = { page, x: lastPt.x, y: lastPt.y };
           } else {
             prevExit = null;
@@ -1719,15 +1724,13 @@ extraordinary / außergewöhnlich</textarea>
         drawStyledStroke(pCtx, st.map(p => [p.x, p.y]), opts.strokeWidth, opts.penPreset);
       }
 
-      const styleKey = getActivePageStyle();
-      const styleLabel = styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift';
-      const langLabel = getActiveLanguage().toUpperCase();
-      const match = countCustomMatches(text, styleKey);
+      const presetKey = getActivePagePreset();
+      const match = countCustomMatches(text, presetKey);
       document.getElementById('previewMeta').textContent =
-        `TtW Vorschau (${langLabel}, ${opts.penPreset.label}, ${styleLabel}, Eigene: ${match.custom}/${match.total}) | Seite ${previewPageIndex + 1} von ${totalPages}`;
+        `TtW Vorschau (${PRESET_LABELS[presetKey]}, ${opts.penPreset.label}, Eigene: ${match.custom}/${match.total}) | Seite ${previewPageIndex + 1} von ${totalPages}`;
     }
 
-    ['textInput', 'penSize', 'strokeWidth', 'scriptMode', 'penStyle'].forEach(id => {
+    ['textInput', 'penSize', 'strokeWidth', 'templatePresetSelect', 'penStyle'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => renderPreview(true));
       document.getElementById(id).addEventListener('change', () => renderPreview(true));
     });
@@ -1919,18 +1922,16 @@ extraordinary / außergewöhnlich</textarea>
       try {
         const text = getEffectiveInputText();
         const opts = getCurrentLayoutOpts();
-        const styleKey = getActivePageStyle();
-        const lang = getActiveLanguage();
-        const { strokes, totalPages } = textToPagedStrokes(text, opts, styleKey, 0);
-        const segCount = await exportStrokesToGoodnotes(file, strokes, `TtW_${lang}_${styleKey}_v02.goodnotes`);
-        const match = countCustomMatches(text, styleKey);
+        const presetKey = getActivePagePreset();
+        const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
+        const segCount = await exportStrokesToGoodnotes(file, strokes, `TtW_${presetKey}_v03.goodnotes`);
+        const match = countCustomMatches(text, presetKey);
 
         recordHistory('Exportiert', {
-          title: document.getElementById('pageTitleInput').value.trim() || `Blatt (${lang.toUpperCase()})`,
-          language: lang,
+          title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey],
+          preset: presetKey,
           penStyle: document.getElementById('penStyle').value,
           contentMode,
-          scriptMode: styleKey,
           penSize: opts.fontSize,
           strokeWidth: opts.strokeWidth,
           text: document.getElementById('textInput').value
@@ -1938,7 +1939,7 @@ extraordinary / außergewöhnlich</textarea>
 
         status.textContent =
           `TtW Export fertig!\n` +
-          `Sprache: ${lang.toUpperCase()} | Feder: ${opts.penPreset.label} | Stil: ${styleKey === 'cursive' ? 'Schreibschrift' : 'Druckschrift'} | Eigene: ${match.custom}/${match.total}\n` +
+          `Vorlage: ${PRESET_LABELS[presetKey]} | Feder: ${opts.penPreset.label} | Eigene: ${match.custom}/${match.total}\n` +
           `Seiten: ${totalPages} | Segmente: ${segCount}`;
       } catch (err) {
         status.textContent = 'Fehler: ' + err.message;
@@ -1962,17 +1963,19 @@ extraordinary / außergewöhnlich</textarea>
         let totalCustom = 0, totalChars = 0;
 
         for (const page of pagesToExport) {
-          const styleKey = page.scriptMode || 'print';
+          const presetKey = PRESET_KEYS.includes(page.preset)
+            ? page.preset
+            : (page.scriptMode === 'cursive' ? 'de_cursive' : 'de_print');
           const text = getEffectiveInputText(page.text || '', page.contentMode || 'text');
           const opts = getCurrentLayoutOpts({
             penSize: page.penSize,
             strokeWidth: page.strokeWidth,
             penStyle: page.penStyle
           });
-          const res = textToPagedStrokes(text, opts, styleKey, pageOffset);
+          const res = textToPagedStrokes(text, opts, presetKey, pageOffset);
           combinedStrokes.push(...res.strokes);
           pageOffset = res.nextPageOffset;
-          const match = countCustomMatches(text, styleKey);
+          const match = countCustomMatches(text, presetKey);
           totalCustom += match.custom;
           totalChars += match.total;
         }
@@ -1980,7 +1983,7 @@ extraordinary / außergewöhnlich</textarea>
         const segCount = await exportStrokesToGoodnotes(
           file,
           combinedStrokes,
-          `TtW_Multi_${pagesToExport.length}_Blaetter_v02.goodnotes`
+          `TtW_Multi_${pagesToExport.length}_Blaetter_v03.goodnotes`
         );
 
         status.textContent =
