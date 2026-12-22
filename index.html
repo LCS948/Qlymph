@@ -168,13 +168,6 @@
       margin: 12px 0;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin: 12px 0;
-    }
-
     label {
       display: flex;
       flex-direction: column;
@@ -217,12 +210,12 @@
 
     .segmented-switch {
       display: inline-grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       background: rgba(15, 23, 42, 0.08);
       border: 1px solid var(--glass-edge);
       border-radius: 999px;
       padding: 3px;
-      min-width: 220px;
+      min-width: 320px;
     }
 
     .segmented-switch button {
@@ -236,6 +229,21 @@
     .segmented-switch button.active {
       background: linear-gradient(135deg, var(--blue), var(--blue-bright));
       color: #ffffff;
+    }
+
+    .pdf-box {
+      margin: 10px 0 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.66);
+      border: 1px dashed rgba(37, 99, 235, 0.45);
+    }
+
+    .pdf-hint {
+      margin: 8px 0 0;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
     }
 
     .saved-pages-list, .history-list {
@@ -357,19 +365,20 @@
     ol.tutorial-list { margin: 8px 0 0; padding-left: 20px; font-size: 0.89rem; line-height: 1.6; color: var(--ink-muted); }
     .hidden { display: none !important; }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
   <!-- 1. STARTBILDSCHIRM -->
   <div id="homeScreen" class="home-box glass-strong">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid var(--glass-edge);">
-      <h1><span class="brand-pill">TtW</span><span>Startbildschirm</span><span class="brand-sub">v. 0.3</span></h1>
+      <h1><span class="brand-pill">TtW</span><span>Startbildschirm</span><span class="brand-sub">v. 0.4</span></h1>
     </div>
     <div id="homeSummary" class="summary-strip">Lade Status...</div>
     <div class="home-actions">
       <div class="home-card orange">
         <div>
           <div class="home-card-title">Neue Seite erstellen</div>
-          <div class="home-card-desc">Vorlage wählen (Deutsch, Französisch, Spanisch, Russisch), Schreibfeder wechseln, Blätter im Verlauf speichern und exportieren.</div>
+          <div class="home-card-desc">Vorlage wählen (Deutsch, Englisch, Französisch, Spanisch, Russisch), Text/Vokabeln/PDF in Goodnotes umwandeln und exportieren.</div>
         </div>
         <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
       </div>
@@ -398,7 +407,7 @@
         <li><b>Goodnotes öffnen:</b> Neues Notizbuch anlegen, Namen vergeben und das <b>Goodnotes Standardformat</b> (Kästchen) wählen.</li>
         <li><b>Striche setzen:</b> Auf der Seite ein paar Striche zeichnen, damit Goodnotes den <code>notes/</code>-Stream anlegt.</li>
         <li><b>Als .goodnotes exportieren:</b> Notizbuch exportieren → Format <b>.goodnotes</b> wählen und speichern.</li>
-        <li><b>Hier auswählen &amp; prüfen:</b> Vorlage wählen, Vorlagen-Stil festlegen, Text oder Vokabeln einfügen, Vorschau prüfen und herunterladen.</li>
+        <li><b>Hier auswählen &amp; prüfen:</b> Vorlage wählen, Text, Vokabeln oder PDF einfügen, Vorschau prüfen und herunterladen.</li>
       </ol>
     </div>
 
@@ -415,6 +424,7 @@
           <select id="templatePresetSelect">
             <option value="de_print">Deutsch Druckschrift</option>
             <option value="de_cursive">Deutsch Schreibschrift</option>
+            <option value="en_print">Englisch Druckschrift</option>
             <option value="fr_print">Französisch Druckschrift</option>
             <option value="es_print">Spanisch Druckschrift</option>
             <option value="ru_print">Russisch Druckschrift</option>
@@ -445,18 +455,29 @@
 
       <div class="mode-switch-row">
         <span class="mode-switch-label">6. Eingabe-Modus (Regler)</span>
-        <div class="segmented-switch" role="group" aria-label="Text oder Vokabeln">
+        <div class="segmented-switch" role="group" aria-label="Text, Vokabeln oder PDF in Goodnotes">
           <button type="button" id="modeTextBtn" class="active">Text</button>
           <button type="button" id="modeVocabBtn">Vokabeln</button>
+          <button type="button" id="modePdfBtn">PDF in Goodnotes</button>
+        </div>
+      </div>
+
+      <div id="pdfDropBox" class="pdf-box hidden">
+        <label style="margin:0; background:rgba(255,255,255,0.85);">
+          PDF-Datei auswählen (Text-Positionen werden 1:1 in Handschrift übersetzt)
+          <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" />
+        </label>
+        <div id="pdfInfo" class="pdf-hint">
+          Hinweis: Funktioniert direkt mit PDFs, die einen Text-Layer enthalten. Bei reinen Foto-/Scan-PDFs ohne Text-Layer wird kein Text erkannt – dann den Text oben in „Text“ einfügen.
         </div>
       </div>
 
       <label style="margin-top:6px;">
         7. Titel des Blattes (optional für Speichern)
-        <input id="pageTitleInput" type="text" placeholder="z. B. Französisch Unit 2 oder Russisch Alphabet" />
+        <input id="pageTitleInput" type="text" placeholder="z. B. English Unit 2 oder PDF Arbeitsblatt" />
       </label>
 
-      <label style="margin-top:10px;">
+      <label id="textInputLabel" style="margin-top:10px;">
         8. Inhalt eingeben (immer auf Linie, Trennstrich bei Wortumbruch)
         <textarea id="textInput">Der Hund läuft schnell über den Hof.
 Wie geht es dir heute?</textarea>
@@ -532,6 +553,7 @@ Wie geht es dir heute?</textarea>
         <select id="trainerPresetSelect" style="width:auto; padding:9px 12px; font-weight:700;">
           <option value="de_print">Deutsch Druckschrift</option>
           <option value="de_cursive">Deutsch Schreibschrift</option>
+          <option value="en_print">Englisch Druckschrift</option>
           <option value="fr_print">Französisch Druckschrift</option>
           <option value="es_print">Spanisch Druckschrift</option>
           <option value="ru_print">Russisch Druckschrift</option>
@@ -558,6 +580,11 @@ Wie geht es dir heute?</textarea>
   </div>
 
   <script>
+    if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     const STORAGE_KEY_V3 = 'ttw_template_presets_v1';
     const STORAGE_KEY_V2 = 'ttw_blocks_styles_v1';
     const LEGACY_PRINT_KEY = 'gn_4x4_blocks_v13';
@@ -565,10 +592,11 @@ Wie geht es dir heute?</textarea>
     const HISTORY_KEY = 'ttw_pages_history_v1';
     const PROFILE_KEY = 'ttw_handwriting_profile_v1';
 
-    const PRESET_KEYS = ['de_print', 'de_cursive', 'fr_print', 'es_print', 'ru_print'];
+    const PRESET_KEYS = ['de_print', 'de_cursive', 'en_print', 'fr_print', 'es_print', 'ru_print'];
     const PRESET_LABELS = {
       de_print: 'Deutsch Druckschrift',
       de_cursive: 'Deutsch Schreibschrift',
+      en_print: 'Englisch Druckschrift',
       fr_print: 'Französisch Druckschrift',
       es_print: 'Spanisch Druckschrift',
       ru_print: 'Russisch Druckschrift'
@@ -577,6 +605,7 @@ Wie geht es dir heute?</textarea>
     const PRESET_SAMPLES = {
       de_print: 'Der Hund läuft schnell über den Hof.\nWie geht es dir heute?',
       de_cursive: 'Der Hund läuft schnell über den Hof.\nWie geht es dir heute?',
+      en_print: 'The dog runs fast across the yard.\nHow are you doing today?',
       fr_print: 'Bonjour! Ça va très bien?\nL’élève étudie à la bibliothèque.',
       es_print: '¡Hola! ¿Cómo estás hoy?\nEl niño mañana aprende español.',
       ru_print: 'Привет! Как дела?\nЯ учу русский язык каждый день.'
@@ -588,12 +617,17 @@ Wie geht es dir heute?</textarea>
     const FIXED_PAGE_HEIGHT = 1050;
 
     let currentView = 'home';
-    let contentMode = 'text';
+    let contentMode = 'text'; // 'text' | 'vocab' | 'pdf'
     let previewPageIndex = 0;
     let cachedPreviewData = null;
+    let pdfPlacements = []; // { page, x, y, fontSize, text }
+    let pdfPageCount = 0;
+    let pdfFileName = '';
 
     const DE_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
     const DE_LOWER = 'abcdefghijklmnopqrstuvwxyzäöüß'.split('');
+    const EN_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const EN_LOWER = 'abcdefghijklmnopqrstuvwxyz'.split('');
     const FR_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÊËÀÂÇÎÏÔÙÛÜŒÆ'.split('');
     const FR_LOWER = 'abcdefghijklmnopqrstuvwxyzéèêëàâçîïôùûüœæ'.split('');
     const ES_UPPER = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZÁÉÍÓÚÜ'.split('');
@@ -602,12 +636,13 @@ Wie geht es dir heute?</textarea>
     const RU_LOWER = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'.split('');
     const EXTRA = '0123456789.,!?-:;()/+=?"¿¡'.split('');
 
-    const ALL_LOWER_SET = new Set([...DE_LOWER, ...FR_LOWER, ...ES_LOWER, ...RU_LOWER]);
+    const ALL_LOWER_SET = new Set([...DE_LOWER, ...EN_LOWER, ...FR_LOWER, ...ES_LOWER, ...RU_LOWER]);
 
     function getCharsetForPreset(presetKey) {
       let upper = DE_UPPER;
       let lower = DE_LOWER;
-      if (presetKey === 'fr_print') { upper = FR_UPPER; lower = FR_LOWER; }
+      if (presetKey === 'en_print') { upper = EN_UPPER; lower = EN_LOWER; }
+      else if (presetKey === 'fr_print') { upper = FR_UPPER; lower = FR_LOWER; }
       else if (presetKey === 'es_print') { upper = ES_UPPER; lower = ES_LOWER; }
       else if (presetKey === 'ru_print') { upper = RU_UPPER; lower = RU_LOWER; }
       return {
@@ -699,6 +734,7 @@ Wie geht es dir heute?</textarea>
     let presetStore = {
       de_print: {},
       de_cursive: {},
+      en_print: {},
       fr_print: {},
       es_print: {},
       ru_print: {}
@@ -783,7 +819,7 @@ Wie geht es dir heute?</textarea>
     }
 
     function loadPresetStore() {
-      presetStore = { de_print: {}, de_cursive: {}, fr_print: {}, es_print: {}, ru_print: {} };
+      presetStore = { de_print: {}, de_cursive: {}, en_print: {}, fr_print: {}, es_print: {}, ru_print: {} };
       try {
         const rawV3 = localStorage.getItem(STORAGE_KEY_V3);
         if (rawV3) {
@@ -794,7 +830,6 @@ Wie geht es dir heute?</textarea>
         }
       } catch (_) {}
 
-      // Legacy-Migration aus früheren Versionen
       try {
         const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
         if (rawV2) {
@@ -870,22 +905,22 @@ Wie geht es dir heute?</textarea>
     function getActivePagePreset() { return document.getElementById('templatePresetSelect').value || 'de_print'; }
     function getActiveTrainerPreset() { return document.getElementById('trainerPresetSelect').value || 'de_print'; }
     function isCursivePreset(presetKey) { return presetKey === 'de_cursive'; }
-    function getActivePenPreset() {
-      const key = document.getElementById('penStyle').value || 'fountain';
-      return PEN_PRESETS[key] || PEN_PRESETS.fountain;
-    }
 
     function setContentMode(mode) {
-      contentMode = mode === 'vocab' ? 'vocab' : 'text';
+      contentMode = (mode === 'vocab' || mode === 'pdf') ? mode : 'text';
       document.getElementById('modeTextBtn').classList.toggle('active', contentMode === 'text');
       document.getElementById('modeVocabBtn').classList.toggle('active', contentMode === 'vocab');
+      document.getElementById('modePdfBtn').classList.toggle('active', contentMode === 'pdf');
       document.getElementById('formatVocabBtn').classList.toggle('hidden', contentMode !== 'vocab');
+      document.getElementById('pdfDropBox').classList.toggle('hidden', contentMode !== 'pdf');
+      document.getElementById('textInputLabel').classList.toggle('hidden', contentMode === 'pdf');
       previewPageIndex = 0;
       renderPreview(true);
     }
 
     document.getElementById('modeTextBtn').addEventListener('click', () => setContentMode('text'));
     document.getElementById('modeVocabBtn').addEventListener('click', () => setContentMode('vocab'));
+    document.getElementById('modePdfBtn').addEventListener('click', () => setContentMode('pdf'));
 
     document.getElementById('templatePresetSelect').addEventListener('change', () => {
       const preset = getActivePagePreset();
@@ -895,6 +930,70 @@ Wie geht es dir heute?</textarea>
       }
       previewPageIndex = 0;
       renderPreview(true);
+    });
+
+    // --- PDF IN GOODNOTES (TEXT-LAYER + POSITIONEN) ---
+    document.getElementById('pdfFileInput').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      const infoEl = document.getElementById('pdfInfo');
+      const statusEl = document.getElementById('status');
+      if (!file) return;
+
+      if (!window.pdfjsLib) {
+        infoEl.textContent = 'pdf.js konnte nicht geladen werden (Internetverbindung prüfen).';
+        return;
+      }
+
+      try {
+        statusEl.textContent = `Lese PDF "${file.name}"...`;
+        const buf = await file.arrayBuffer();
+        const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+        pdfPageCount = doc.numPages;
+        pdfFileName = file.name;
+        const placements = [];
+        let totalChars = 0;
+
+        for (let p = 1; p <= doc.numPages; p++) {
+          const page = await doc.getPage(p);
+          const viewport = page.getViewport({ scale: 1 });
+          const scaleX = 850 / Math.max(1, viewport.width);
+          const scaleY = FIXED_PAGE_HEIGHT / Math.max(1, viewport.height);
+          const textContent = await page.getTextContent();
+
+          for (const item of textContent.items || []) {
+            if (!item || typeof item.str !== 'string') continue;
+            const str = item.str.trim();
+            if (!str) continue;
+            const tx = item.transform || [1, 0, 0, 1, 0, 0];
+            const pdfX = tx[4];
+            const pdfY = tx[5];
+            const rawFont = Math.hypot(tx[0] || 0, tx[1] || 0) || item.height || 12;
+
+            const x = Math.max(12, Math.min(820, pdfX * scaleX));
+            const baselineY = (viewport.height - pdfY) * scaleY;
+            const fontSize = Math.max(10, Math.min(46, rawFont * scaleY * 1.15));
+            const y = Math.max(12, Math.min(FIXED_PAGE_HEIGHT - 24, baselineY - fontSize * 0.82));
+
+            placements.push({ page: p - 1, x, y, fontSize, text: item.str });
+            totalChars += str.length;
+          }
+        }
+
+        pdfPlacements = placements;
+        previewPageIndex = 0;
+
+        if (placements.length === 0) {
+          infoEl.textContent = `PDF "${file.name}" (${pdfPageCount} Seiten) hat keinen Text-Layer (vermutlich ein reines Foto/Scan).`;
+          statusEl.textContent = 'Kein Text-Layer im PDF gefunden. Bitte Text manuell einfügen.';
+        } else {
+          infoEl.textContent = `PDF geladen: ${file.name} (${pdfPageCount} Seiten, ${placements.length} Textblöcke, ${totalChars} Zeichen).`;
+          statusEl.textContent = `PDF bereit für Goodnotes-Export (${placements.length} Positionen erkannt).`;
+        }
+        renderPreview(true);
+      } catch (err) {
+        infoEl.textContent = 'Fehler beim Lesen des PDFs: ' + err.message;
+        statusEl.textContent = 'PDF-Fehler: ' + err.message;
+      }
     });
 
     function savePresetsToStorage(msg = 'Gespeichert') {
@@ -923,7 +1022,7 @@ Wie geht es dir heute?</textarea>
         0
       );
       document.getElementById('homeSummary').textContent =
-        `TtW v. 0.3 | Profil: ${handwritingProfile} | Vorlagen-Blöcke: ${totalBlocks} | Blätter: ${savedPages.length} | Verlauf: ${historyItems.length}`;
+        `TtW v. 0.4 | Profil: ${handwritingProfile} | Vorlagen-Blöcke: ${totalBlocks} | Blätter: ${savedPages.length} | Verlauf: ${historyItems.length}`;
     }
 
     function navigateTo(view) {
@@ -975,7 +1074,7 @@ Wie geht es dir heute?</textarea>
     }
 
     document.getElementById('savePageBtn').addEventListener('click', () => {
-      const text = document.getElementById('textInput').value;
+      const text = contentMode === 'pdf' ? `[PDF: ${pdfFileName || 'Datei'}]` : document.getElementById('textInput').value;
       const customTitle = document.getElementById('pageTitleInput').value.trim();
       const title = customTitle || `Blatt ${savedPages.length + 1}`;
       const newId = String(Date.now());
@@ -1457,7 +1556,7 @@ Wie geht es dir heute?</textarea>
       const alt = ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
       if (alt !== ch) charsToTry.push(alt);
 
-      const lookupOrder = [activePreset, 'de_print'];
+      const lookupOrder = [activePreset, 'de_print', 'en_print'];
       for (const pKey of lookupOrder) {
         const map = presetStore[pKey] || {};
         const maxB = isCursivePreset(pKey) ? 3 : 2;
@@ -1588,8 +1687,50 @@ Wie geht es dir heute?</textarea>
       return tokens;
     }
 
-    function textToPagedStrokes(text, opts, presetKey = null, startPageOffset = 0) {
+    function pdfPlacementsToPagedStrokes(placements, opts, presetKey, startPageOffset = 0) {
+      const cursive = isCursivePreset(presetKey);
+      const spacingMult = opts.penPreset?.spacingMult || 1;
+      const strokes = [];
+      let maxPage = 0;
+
+      for (const item of placements) {
+        const page = startPageOffset + (item.page || 0);
+        if (item.page > maxPage) maxPage = item.page;
+        const scale = Math.max(0.85, (item.fontSize || opts.fontSize * 0.55) / 10);
+        let curX = item.x;
+        const curY = item.y;
+        const yPageOffset = page * opts.pageHeight;
+
+        for (const ch of item.text) {
+          if (ch === ' ') {
+            curX += 4.2 * scale;
+            continue;
+          }
+          const g = pickRandomGlyph(ch, presetKey);
+          const adv = (g.w + (cursive ? 0.4 : 1.4 * spacingMult)) * scale;
+          for (const poly of g.s) {
+            if (!poly.length) continue;
+            const pts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({
+              page, x, y, absY: yPageOffset + y
+            }));
+            strokes.push(pts);
+          }
+          curX += adv;
+        }
+      }
+
+      const totalPages = Math.max(1, pdfPageCount || (maxPage + 1));
+      return { strokes, totalPages, nextPageOffset: startPageOffset + totalPages };
+    }
+
+    function textToPagedStrokes(text, opts, presetKey = null, startPageOffset = 0, modeOverride = null) {
       const activePreset = presetKey || getActivePagePreset();
+      const activeMode = modeOverride || contentMode;
+
+      if (activeMode === 'pdf' && pdfPlacements.length > 0) {
+        return pdfPlacementsToPagedStrokes(pdfPlacements, opts, activePreset, startPageOffset);
+      }
+
       const cursive = isCursivePreset(activePreset);
       const scale = opts.fontSize / 10;
       const spacingMult = opts.penPreset?.spacingMult || 1;
@@ -1696,7 +1837,9 @@ Wie geht es dir heute?</textarea>
     function renderPreview(recompute = true) {
       const pCanvas = document.getElementById('previewCanvas');
       const pCtx = pCanvas.getContext('2d');
-      const text = getEffectiveInputText();
+      const text = contentMode === 'pdf'
+        ? pdfPlacements.map(p => p.text).join(' ')
+        : getEffectiveInputText();
       const opts = getCurrentLayoutOpts();
 
       if (recompute || !cachedPreviewData) cachedPreviewData = textToPagedStrokes(text, opts);
@@ -1726,8 +1869,9 @@ Wie geht es dir heute?</textarea>
 
       const presetKey = getActivePagePreset();
       const match = countCustomMatches(text, presetKey);
+      const modeTag = contentMode === 'pdf' ? 'PDF-Modus' : (contentMode === 'vocab' ? 'Vokabeln' : 'Text');
       document.getElementById('previewMeta').textContent =
-        `TtW Vorschau (${PRESET_LABELS[presetKey]}, ${opts.penPreset.label}, Eigene: ${match.custom}/${match.total}) | Seite ${previewPageIndex + 1} von ${totalPages}`;
+        `TtW Vorschau (${modeTag}, ${PRESET_LABELS[presetKey]}, ${opts.penPreset.label}, Eigene: ${match.custom}/${match.total}) | Seite ${previewPageIndex + 1} von ${totalPages}`;
     }
 
     ['textInput', 'penSize', 'strokeWidth', 'templatePresetSelect', 'penStyle'].forEach(id => {
@@ -1919,12 +2063,19 @@ Wie geht es dir heute?</textarea>
       const file = document.getElementById('tplFile').files[0];
       if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage auswählen.'; return; }
 
+      if (contentMode === 'pdf' && pdfPlacements.length === 0) {
+        status.textContent = 'Bitte zuerst ein PDF mit Text-Layer auswählen.';
+        return;
+      }
+
       try {
-        const text = getEffectiveInputText();
+        const text = contentMode === 'pdf'
+          ? pdfPlacements.map(p => p.text).join(' ')
+          : getEffectiveInputText();
         const opts = getCurrentLayoutOpts();
         const presetKey = getActivePagePreset();
         const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
-        const segCount = await exportStrokesToGoodnotes(file, strokes, `TtW_${presetKey}_v03.goodnotes`);
+        const segCount = await exportStrokesToGoodnotes(file, strokes, `TtW_${presetKey}_v04.goodnotes`);
         const match = countCustomMatches(text, presetKey);
 
         recordHistory('Exportiert', {
@@ -1934,12 +2085,12 @@ Wie geht es dir heute?</textarea>
           contentMode,
           penSize: opts.fontSize,
           strokeWidth: opts.strokeWidth,
-          text: document.getElementById('textInput').value
+          text: contentMode === 'pdf' ? `[PDF: ${pdfFileName}]` : document.getElementById('textInput').value
         });
 
         status.textContent =
           `TtW Export fertig!\n` +
-          `Vorlage: ${PRESET_LABELS[presetKey]} | Feder: ${opts.penPreset.label} | Eigene: ${match.custom}/${match.total}\n` +
+          `Vorlage: ${PRESET_LABELS[presetKey]} | Modus: ${contentMode} | Feder: ${opts.penPreset.label} | Eigene: ${match.custom}/${match.total}\n` +
           `Seiten: ${totalPages} | Segmente: ${segCount}`;
       } catch (err) {
         status.textContent = 'Fehler: ' + err.message;
@@ -1966,13 +2117,16 @@ Wie geht es dir heute?</textarea>
           const presetKey = PRESET_KEYS.includes(page.preset)
             ? page.preset
             : (page.scriptMode === 'cursive' ? 'de_cursive' : 'de_print');
-          const text = getEffectiveInputText(page.text || '', page.contentMode || 'text');
+          const mode = page.contentMode || 'text';
+          const text = mode === 'pdf'
+            ? pdfPlacements.map(p => p.text).join(' ')
+            : getEffectiveInputText(page.text || '', mode);
           const opts = getCurrentLayoutOpts({
             penSize: page.penSize,
             strokeWidth: page.strokeWidth,
             penStyle: page.penStyle
           });
-          const res = textToPagedStrokes(text, opts, presetKey, pageOffset);
+          const res = textToPagedStrokes(text, opts, presetKey, pageOffset, mode);
           combinedStrokes.push(...res.strokes);
           pageOffset = res.nextPageOffset;
           const match = countCustomMatches(text, presetKey);
@@ -1983,7 +2137,7 @@ Wie geht es dir heute?</textarea>
         const segCount = await exportStrokesToGoodnotes(
           file,
           combinedStrokes,
-          `TtW_Multi_${pagesToExport.length}_Blaetter_v03.goodnotes`
+          `TtW_Multi_${pagesToExport.length}_Blaetter_v04.goodnotes`
         );
 
         status.textContent =
