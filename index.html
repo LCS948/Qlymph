@@ -3,22 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TtW — Text to Writing</title>
+  <title>Qlymph — Grid Handwriting</title>
   <style>
     :root {
-      --glass-bg: rgba(255, 255, 255, 0.72);
-      --glass-bg-strong: rgba(255, 255, 255, 0.88);
-      --glass-tint-blue: rgba(37, 99, 235, 0.14);
-      --glass-tint-orange: rgba(255, 90, 31, 0.16);
-      --glass-border: rgba(255, 255, 255, 0.78);
-      --glass-edge: rgba(15, 23, 42, 0.16);
-      --ink: #0b1220;
-      --ink-muted: #334155;
-      --orange: #ff5a1f;
-      --orange-dark: #dc430d;
-      --blue: #1d4ed8;
-      --blue-bright: #2563eb;
-      --shadow-glass: 0 18px 45px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --navy-950: #07111f;
+      --navy-900: #0d1d34;
+      --navy-800: #152b4b;
+      --navy-700: #1f3c66;
+      --navy-100: #e6ecf4;
+      --navy-50: #f4f7fb;
+      --paper: #ffffff;
+      --ink: #0d1b2a;
+      --ink-muted: #4b5d73;
+      --line: #c6d2e0;
+      --line-strong: #0d1d34;
+      --accent: #1b4b82;
+      --accent-hover: #133863;
+      --danger-bg: #fdf2f2;
+      --danger-ink: #8b1e1e;
+      --danger-line: #d9a1a1;
     }
 
     * { box-sizing: border-box; }
@@ -28,71 +31,21 @@
       padding: 24px;
       min-height: 100vh;
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 12% 14%, rgba(255, 90, 31, 0.26), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(37, 99, 235, 0.28), transparent 45%),
-        radial-gradient(circle at 52% 92%, rgba(15, 23, 42, 0.14), transparent 50%),
-        linear-gradient(155deg, #eef4ff 0%, #f8fafc 48%, #fff3ec 100%);
+      background: var(--navy-50);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       max-width: 1080px;
       margin-inline: auto;
     }
 
-    .glass, .glass-strong {
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-glass);
+    .surface {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      box-shadow: 0 2px 0 var(--navy-100);
     }
 
-    .glass { background: var(--glass-bg); border-radius: 22px; }
-    .glass-strong { background: var(--glass-bg-strong); border-radius: 24px; }
-
-    h1 {
-      font-size: 1.38rem;
-      margin: 0;
-      letter-spacing: -0.025em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, var(--orange), #ff8247);
-      color: #ffffff;
-      font-size: 0.85rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-    }
-
-    .brand-sub { font-size: 0.85rem; font-weight: 700; color: var(--blue); }
-
-    h2 {
-      font-size: 1.04rem;
-      margin: 0 0 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--glass-edge);
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    h2::before {
-      content: "";
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, var(--blue-bright), var(--orange));
-    }
-
-    .panel { padding: 20px; margin-bottom: 18px; }
-    .home-box { max-width: 680px; margin: 40px auto; padding: 26px; }
+    .panel { padding: 20px; margin-bottom: 16px; }
+    .home-box { max-width: 700px; margin: 40px auto; padding: 28px; border-top: 4px solid var(--navy-900); }
 
     .topbar {
       display: flex;
@@ -101,64 +54,124 @@
       gap: 12px;
       flex-wrap: wrap;
       padding: 14px 20px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+      background: var(--navy-900);
+      color: #ffffff;
+      border-color: var(--navy-900);
+    }
+
+    .topbar .brand-sub { color: #b8cae0; }
+    .topbar button.ghost {
+      background: var(--navy-800);
+      color: #ffffff;
+      border-color: #39577f;
+    }
+
+    h1 {
+      font-size: 1.32rem;
+      margin: 0;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-weight: 700;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 2px;
+      background: var(--navy-950);
+      border: 1px solid #496b96;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub { font-size: 0.84rem; font-weight: 600; color: var(--navy-700); }
+
+    h2 {
+      font-size: 1rem;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      color: var(--navy-900);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h2::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--navy-900);
+      display: inline-block;
     }
 
     .summary-strip {
       margin: 14px 0 18px;
-      padding: 12px 16px;
-      border-radius: 14px;
-      background: linear-gradient(120deg, var(--glass-tint-orange), var(--glass-tint-blue));
-      border: 1px solid rgba(255, 255, 255, 0.75);
+      padding: 10px 14px;
+      background: var(--navy-100);
+      border-left: 3px solid var(--navy-900);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-size: 0.79rem;
+      color: var(--navy-900);
+      font-weight: 600;
     }
 
     .home-actions {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
     }
 
     .home-card {
       padding: 20px;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: var(--navy-50);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: 16px;
     }
 
-    .home-card.orange { background: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(255, 90, 31, 0.14)); }
-    .home-card.blue { background: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(37, 99, 235, 0.14)); }
-    .home-card-title { font-weight: 800; font-size: 1.08rem; }
-    .home-card-desc { font-size: 0.88rem; color: var(--ink-muted); line-height: 1.5; }
+    .home-card.primary { border-top: 3px solid var(--navy-900); }
+    .home-card.secondary { border-top: 3px solid var(--accent); }
+    .home-card-title { font-weight: 700; font-size: 1.04rem; color: var(--navy-900); }
+    .home-card-desc { font-size: 0.87rem; color: var(--ink-muted); line-height: 1.5; }
 
     button {
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      border-radius: 999px;
-      background: linear-gradient(135deg, var(--orange), #ff7b42);
+      border: 1px solid var(--navy-900);
+      border-radius: 2px;
+      background: var(--navy-900);
       color: #ffffff;
-      padding: 10px 18px;
-      font-size: 0.88rem;
-      font-weight: 700;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    button:hover { filter: brightness(1.04); }
-    button.secondary { background: linear-gradient(135deg, var(--blue), #3b82f6); }
-    button.ghost { background: rgba(255, 255, 255, 0.8); color: var(--ink); border: 1px solid var(--glass-edge); }
-    button.danger { background: rgba(220, 38, 38, 0.14); color: #991b1b; border: 1px solid rgba(220, 38, 38, 0.35); }
+    button:hover { background: var(--navy-800); }
+    button.secondary { background: var(--accent); border-color: var(--accent); }
+    button.secondary:hover { background: var(--accent-hover); }
+    button.ghost { background: var(--paper); color: var(--navy-900); border-color: var(--line); }
+    button.ghost:hover { background: var(--navy-100); }
+    button.danger { background: var(--danger-bg); color: var(--danger-ink); border-color: var(--danger-line); }
 
     .mini-btn {
       padding: 5px 10px;
-      font-size: 0.74rem;
-      background: rgba(255, 255, 255, 0.9);
-      color: var(--ink);
-      border: 1px solid var(--glass-edge);
+      font-size: 0.75rem;
+      background: var(--paper);
+      color: var(--navy-900);
+      border: 1px solid var(--line);
     }
 
     .grid-2 {
@@ -172,22 +185,28 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 0.84rem;
-      font-weight: 700;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--navy-900);
       padding: 12px 14px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 2px;
+      background: var(--navy-50);
+      border: 1px solid var(--line);
     }
 
     textarea, input, select {
-      border: 1px solid rgba(15, 23, 42, 0.18);
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: var(--paper);
       color: var(--ink);
-      padding: 9px 11px;
-      font-size: 0.94rem;
+      padding: 8px 10px;
+      font-size: 0.92rem;
       width: 100%;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--navy-900);
     }
 
     textarea { min-height: 112px; resize: vertical; }
@@ -201,20 +220,20 @@
       gap: 12px;
       padding: 12px 14px;
       margin: 10px 0;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 2px;
+      background: var(--navy-50);
+      border: 1px solid var(--line);
     }
 
-    .mode-switch-label { font-size: 0.86rem; font-weight: 800; }
+    .mode-switch-label { font-size: 0.84rem; font-weight: 700; color: var(--navy-900); }
 
     .segmented-switch {
       display: inline-grid;
       grid-template-columns: repeat(3, 1fr);
-      background: rgba(15, 23, 42, 0.08);
-      border: 1px solid var(--glass-edge);
-      border-radius: 999px;
-      padding: 3px;
+      background: var(--navy-100);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      padding: 2px;
       min-width: 320px;
     }
 
@@ -222,21 +241,22 @@
       background: transparent;
       color: var(--ink-muted);
       border: none;
-      padding: 7px 14px;
+      border-radius: 1px;
+      padding: 7px 12px;
       font-size: 0.82rem;
     }
 
     .segmented-switch button.active {
-      background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+      background: var(--navy-900);
       color: #ffffff;
     }
 
     .pdf-box {
       margin: 10px 0 14px;
       padding: 14px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.66);
-      border: 1px dashed rgba(37, 99, 235, 0.45);
+      border-radius: 2px;
+      background: var(--navy-50);
+      border: 1px dashed var(--navy-700);
     }
 
     .pdf-hint {
@@ -255,26 +275,26 @@
 
     .saved-page-card, .history-card {
       padding: 12px 14px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 2px;
+      background: var(--navy-50);
+      border: 1px solid var(--line);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .saved-page-top { display: flex; align-items: center; gap: 8px; }
     .saved-page-top input[type="checkbox"] { width: auto; margin: 0; }
-    .saved-page-title { font-weight: 800; font-size: 0.92rem; }
-    .saved-page-meta { font-size: 0.74rem; color: var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .saved-page-title { font-weight: 700; font-size: 0.9rem; color: var(--navy-900); }
+    .saved-page-meta { font-size: 0.73rem; color: var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .saved-page-preview { font-size: 0.82rem; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .preview-wrap {
       margin-top: 16px;
-      padding: 16px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.56);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      padding: 14px;
+      border-radius: 2px;
+      background: var(--navy-50);
+      border: 1px solid var(--line);
     }
 
     .preview-header {
@@ -285,9 +305,9 @@
       gap: 8px;
       margin-bottom: 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--blue);
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--navy-900);
     }
 
     canvas#previewCanvas {
@@ -295,20 +315,21 @@
       width: 100%;
       max-width: 850px;
       height: auto;
-      border-radius: 12px;
-      border: 1px solid rgba(15, 23, 42, 0.16);
+      border-radius: 2px;
+      border: 1px solid var(--line-strong);
       background: #ffffff;
     }
 
     .status {
       margin-top: 14px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: rgba(11, 18, 32, 0.9);
-      color: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 2px;
+      background: var(--navy-950);
+      color: #e6ecf4;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       white-space: pre-wrap;
+      border-left: 3px solid var(--accent);
     }
 
     .char-row {
@@ -316,22 +337,22 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.66);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-radius: 2px;
+      background: var(--navy-50);
+      border: 1px solid var(--line);
     }
 
     .char-label {
-      min-width: 68px;
+      min-width: 64px;
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: 2px;
       text-align: center;
-      font-weight: 800;
-      font-size: 1.2rem;
+      font-weight: 700;
+      font-size: 1.15rem;
       color: #ffffff;
-      background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+      background: var(--navy-900);
     }
 
     .blocks-wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
@@ -343,7 +364,7 @@
       align-items: center;
       gap: 4px;
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--ink-muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -352,8 +373,8 @@
       display: block;
       width: 128px;
       height: 128px;
-      border-radius: 12px;
-      border: 1px solid rgba(15, 23, 42, 0.2);
+      border-radius: 2px;
+      border: 1px solid var(--line-strong);
       background: #ffffff;
       touch-action: none;
       cursor: crosshair;
@@ -362,27 +383,27 @@
     }
 
     .scroll-list { max-height: 560px; overflow-y: auto; padding-right: 6px; }
-    ol.tutorial-list { margin: 8px 0 0; padding-left: 20px; font-size: 0.89rem; line-height: 1.6; color: var(--ink-muted); }
+    ol.tutorial-list { margin: 8px 0 0; padding-left: 20px; font-size: 0.88rem; line-height: 1.6; color: var(--ink-muted); }
     .hidden { display: none !important; }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
   <!-- 1. STARTBILDSCHIRM -->
-  <div id="homeScreen" class="home-box glass-strong">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid var(--glass-edge);">
-      <h1><span class="brand-pill">TtW</span><span>Startbildschirm</span><span class="brand-sub">v. 0.4</span></h1>
+  <div id="homeScreen" class="home-box surface">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-bottom:12px; border-bottom:1px solid var(--line);">
+      <h1><span class="brand-pill">Qlymph</span><span>Startbildschirm</span><span class="brand-sub">v. 0.4</span></h1>
     </div>
     <div id="homeSummary" class="summary-strip">Lade Status...</div>
     <div class="home-actions">
-      <div class="home-card orange">
+      <div class="home-card primary">
         <div>
           <div class="home-card-title">Neue Seite erstellen</div>
-          <div class="home-card-desc">Vorlage wählen (Deutsch, Englisch, Französisch, Spanisch, Russisch), Text/Vokabeln/PDF in Goodnotes umwandeln und exportieren.</div>
+          <div class="home-card-desc">Vorlage wählen (Deutsch, Englisch, Französisch, Spanisch, Russisch), Text, Vokabeln oder PDF in Goodnotes exportieren.</div>
         </div>
         <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
       </div>
-      <div class="home-card blue">
+      <div class="home-card secondary">
         <div>
           <div class="home-card-title">Eigene Handschrift (4×4)</div>
           <div class="home-card-desc">Handschrift für dich oder z. B. Jan anlegen – passend zur gewählten Vorlage.</div>
@@ -394,14 +415,14 @@
 
   <!-- 2. NEUE SEITE ERSTELLEN -->
   <div id="pageView" class="hidden">
-    <div class="topbar glass">
-      <h1><span class="brand-pill">TtW</span><span>Neue Seite erstellen</span></h1>
+    <div class="topbar surface">
+      <h1><span class="brand-pill">Qlymph</span><span>Neue Seite erstellen</span></h1>
       <div style="display:flex; gap:8px;">
         <button type="button" class="ghost" id="backFromPageBtn">Zurück</button>
       </div>
     </div>
 
-    <div class="panel glass">
+    <div class="panel surface">
       <h2>Vorlagen-Tutorial (Goodnotes Standardformat)</h2>
       <ol class="tutorial-list">
         <li><b>Goodnotes öffnen:</b> Neues Notizbuch anlegen, Namen vergeben und das <b>Goodnotes Standardformat</b> (Kästchen) wählen.</li>
@@ -411,7 +432,7 @@
       </ol>
     </div>
 
-    <div class="panel glass">
+    <div class="panel surface">
       <h2>Vorlage, Schreibfeder &amp; Modus</h2>
       <label>
         1. Goodnotes-Datei (.goodnotes im Standardformat) auswählen
@@ -454,7 +475,7 @@
       </div>
 
       <div class="mode-switch-row">
-        <span class="mode-switch-label">6. Eingabe-Modus (Regler)</span>
+        <span class="mode-switch-label">6. Eingabe-Modus</span>
         <div class="segmented-switch" role="group" aria-label="Text, Vokabeln oder PDF in Goodnotes">
           <button type="button" id="modeTextBtn" class="active">Text</button>
           <button type="button" id="modeVocabBtn">Vokabeln</button>
@@ -463,8 +484,8 @@
       </div>
 
       <div id="pdfDropBox" class="pdf-box hidden">
-        <label style="margin:0; background:rgba(255,255,255,0.85);">
-          PDF-Datei auswählen (Text-Positionen werden 1:1 in Handschrift übersetzt)
+        <label style="margin:0; background:var(--paper);">
+          PDF-Datei auswählen (Text-Positionen werden in Handschrift übersetzt)
           <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" />
         </label>
         <div id="pdfInfo" class="pdf-hint">
@@ -491,7 +512,7 @@ Wie geht es dir heute?</textarea>
 
       <div class="preview-wrap">
         <div class="preview-header">
-          <span id="previewMeta">TtW Vorschau: Seite 1 von 1</span>
+          <span id="previewMeta">Qlymph Vorschau: Seite 1 von 1</span>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <button type="button" class="mini-btn" id="prevPreviewPageBtn">Vorherige Seite</button>
             <button type="button" class="mini-btn" id="nextPreviewPageBtn">Nächste Seite</button>
@@ -507,28 +528,28 @@ Wie geht es dir heute?</textarea>
       <div class="status" id="status">Bereit.</div>
     </div>
 
-    <div class="panel glass">
+    <div class="panel surface">
       <h2>Gespeicherte Blätter (Mehrfach-Export)</h2>
       <div class="toolbar">
         <button type="button" class="mini-btn" id="selectAllPagesBtn">Alle auswählen</button>
         <button type="button" class="mini-btn" id="deselectAllPagesBtn">Auswahl aufheben</button>
         <button type="button" class="mini-btn" id="exportPagesBackupBtn">Blätter sichern</button>
-        <label style="flex-direction:row; align-items:center; padding:5px 10px; cursor:pointer; margin:0; border-radius:999px; font-size:0.74rem; background:rgba(255,255,255,0.9); border:1px solid var(--glass-edge);">
+        <label style="flex-direction:row; align-items:center; padding:5px 10px; cursor:pointer; margin:0; border-radius:2px; font-size:0.74rem; background:var(--paper);">
           <span>Blätter wiederherstellen</span>
-          <input id="importPagesBackupFile" type="file" accept=".json,.ttwpages" style="display:none;" />
+          <input id="importPagesBackupFile" type="file" accept=".json,.qlymphpages" style="display:none;" />
         </label>
-        <span id="selectedPagesCount" style="font-size:0.78rem; font-weight:700; color:var(--blue);">0 ausgewählt</span>
+        <span id="selectedPagesCount" style="font-size:0.78rem; font-weight:700; color:var(--navy-900);">0 ausgewählt</span>
       </div>
       <div id="savedPagesList" class="saved-pages-list">Noch keine Blätter gespeichert.</div>
     </div>
 
-    <div class="panel glass">
+    <div class="panel surface">
       <h2>Blätter-Verlauf (automatisch gemerkt)</h2>
       <div class="toolbar">
         <button type="button" class="mini-btn" id="exportHistoryBtn">Verlauf sichern</button>
-        <label style="flex-direction:row; align-items:center; padding:5px 10px; cursor:pointer; margin:0; border-radius:999px; font-size:0.74rem; background:rgba(255,255,255,0.9); border:1px solid var(--glass-edge);">
+        <label style="flex-direction:row; align-items:center; padding:5px 10px; cursor:pointer; margin:0; border-radius:2px; font-size:0.74rem; background:var(--paper);">
           <span>Verlauf wiederherstellen</span>
-          <input id="importHistoryFile" type="file" accept=".json,.ttwhistory" style="display:none;" />
+          <input id="importHistoryFile" type="file" accept=".json,.qlymphhistory" style="display:none;" />
         </label>
         <button type="button" class="mini-btn danger" id="clearHistoryBtn">Verlauf leeren</button>
       </div>
@@ -538,19 +559,19 @@ Wie geht es dir heute?</textarea>
 
   <!-- 3. TRAINER -->
   <div id="trainerView" class="hidden">
-    <div class="topbar glass">
-      <h1><span class="brand-pill">TtW</span><span>Eigene Handschrift (4×4-Blöcke)</span></h1>
+    <div class="topbar surface">
+      <h1><span class="brand-pill">Qlymph</span><span>Eigene Handschrift (4×4-Blöcke)</span></h1>
       <div style="display:flex; gap:8px;">
         <button type="button" class="ghost" id="backFromTrainerBtn">Zurück</button>
       </div>
     </div>
 
-    <div class="panel glass">
+    <div class="panel surface">
       <h2>Handschrift anlegen (z. B. für dich oder Jan)</h2>
       <div class="toolbar">
-        <input id="profileNameInput" type="text" placeholder="Name (z. B. Lucas oder Jan)" style="width:180px; padding:8px 12px; font-weight:700;" />
+        <input id="profileNameInput" type="text" placeholder="Name (z. B. Lucas oder Jan)" style="width:180px; padding:8px 10px; font-weight:600;" />
         <button type="button" class="mini-btn" id="applyProfileNameBtn">Profil übernehmen</button>
-        <select id="trainerPresetSelect" style="width:auto; padding:9px 12px; font-weight:700;">
+        <select id="trainerPresetSelect" style="width:auto; padding:8px 10px; font-weight:600;">
           <option value="de_print">Deutsch Druckschrift</option>
           <option value="de_cursive">Deutsch Schreibschrift</option>
           <option value="en_print">Englisch Druckschrift</option>
@@ -558,7 +579,7 @@ Wie geht es dir heute?</textarea>
           <option value="es_print">Spanisch Druckschrift</option>
           <option value="ru_print">Russisch Druckschrift</option>
         </select>
-        <select id="filterGroup" style="width:auto; padding:9px 12px;">
+        <select id="filterGroup" style="width:auto; padding:8px 10px;">
           <option value="ALL">Passende Zeichen anzeigen</option>
           <option value="UPPER">Großbuchstaben (2 Blöcke)</option>
           <option value="LOWER">Kleinbuchstaben (3 Blöcke)</option>
@@ -566,13 +587,13 @@ Wie geht es dir heute?</textarea>
         </select>
         <button type="button" id="saveNowBtn">Jetzt speichern</button>
         <button type="button" class="secondary" id="exportHandwritingBtn">Handschrift sichern</button>
-        <label style="flex-direction:row; align-items:center; padding:8px 14px; cursor:pointer; margin:0; border-radius:999px; background:rgba(37,99,235,0.16);">
+        <label style="flex-direction:row; align-items:center; padding:8px 12px; cursor:pointer; margin:0; border-radius:2px; background:var(--navy-100);">
           <span>Handschrift wiederherstellen</span>
-          <input id="importHandwritingFile" type="file" accept=".json,.ttwhand" style="display:none;" />
+          <input id="importHandwritingFile" type="file" accept=".json,.qlymphhand" style="display:none;" />
         </label>
         <button type="button" class="ghost" id="clearAllBtn">Vorlage löschen</button>
       </div>
-      <div id="saveInfo" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.8rem; font-weight:700; color:var(--blue); margin-bottom:12px;">
+      <div id="saveInfo" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.8rem; font-weight:600; color:var(--navy-900); margin-bottom:12px;">
         Automatisch im Browser gespeichert.
       </div>
       <div class="scroll-list" id="rowsContainer"></div>
@@ -585,12 +606,12 @@ Wie geht es dir heute?</textarea>
         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    const STORAGE_KEY_V3 = 'ttw_template_presets_v1';
-    const STORAGE_KEY_V2 = 'ttw_blocks_styles_v1';
+    const STORAGE_KEY_V3 = 'qlymph_template_presets_v1';
+    const STORAGE_KEY_V2 = 'qlymph_blocks_styles_v1';
     const LEGACY_PRINT_KEY = 'gn_4x4_blocks_v13';
-    const SAVED_PAGES_KEY = 'ttw_saved_pages_v1';
-    const HISTORY_KEY = 'ttw_pages_history_v1';
-    const PROFILE_KEY = 'ttw_handwriting_profile_v1';
+    const SAVED_PAGES_KEY = 'qlymph_saved_pages_v1';
+    const HISTORY_KEY = 'qlymph_pages_history_v1';
+    const PROFILE_KEY = 'qlymph_handwriting_profile_v1';
 
     const PRESET_KEYS = ['de_print', 'de_cursive', 'en_print', 'fr_print', 'es_print', 'ru_print'];
     const PRESET_LABELS = {
@@ -617,10 +638,10 @@ Wie geht es dir heute?</textarea>
     const FIXED_PAGE_HEIGHT = 1050;
 
     let currentView = 'home';
-    let contentMode = 'text'; // 'text' | 'vocab' | 'pdf'
+    let contentMode = 'text';
     let previewPageIndex = 0;
     let cachedPreviewData = null;
-    let pdfPlacements = []; // { page, x, y, fontSize, text }
+    let pdfPlacements = [];
     let pdfPageCount = 0;
     let pdfFileName = '';
 
@@ -731,14 +752,7 @@ Wie geht es dir heute?</textarea>
       ' ': { w: 4.5, s: [] }
     };
 
-    let presetStore = {
-      de_print: {},
-      de_cursive: {},
-      en_print: {},
-      fr_print: {},
-      es_print: {},
-      ru_print: {}
-    };
+    let presetStore = { de_print: {}, de_cursive: {}, en_print: {}, fr_print: {}, es_print: {}, ru_print: {} };
     let savedPages = [];
     let historyItems = [];
     let selectedPageIds = new Set();
@@ -802,9 +816,7 @@ Wie geht es dir heute?</textarea>
       return null;
     }
 
-    function isValidGlyphEntry(entry) {
-      return Boolean(normalizeEntry(entry));
-    }
+    function isValidGlyphEntry(entry) { return Boolean(normalizeEntry(entry)); }
 
     function mergeMaps(primary, secondary) {
       const out = {};
@@ -821,7 +833,7 @@ Wie geht es dir heute?</textarea>
     function loadPresetStore() {
       presetStore = { de_print: {}, de_cursive: {}, en_print: {}, fr_print: {}, es_print: {}, ru_print: {} };
       try {
-        const rawV3 = localStorage.getItem(STORAGE_KEY_V3);
+        const rawV3 = localStorage.getItem(STORAGE_KEY_V3) || localStorage.getItem('ttw_template_presets_v1');
         if (rawV3) {
           const parsed = JSON.parse(rawV3);
           for (const k of PRESET_KEYS) {
@@ -829,9 +841,8 @@ Wie geht es dir heute?</textarea>
           }
         }
       } catch (_) {}
-
       try {
-        const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+        const rawV2 = localStorage.getItem(STORAGE_KEY_V2) || localStorage.getItem('ttw_blocks_styles_v1');
         if (rawV2) {
           const parsed = JSON.parse(rawV2);
           if (parsed?.print) presetStore.de_print = mergeMaps(presetStore.de_print, parsed.print);
@@ -842,16 +853,15 @@ Wie geht es dir heute?</textarea>
         const rawLegacy = localStorage.getItem(LEGACY_PRINT_KEY);
         if (rawLegacy) presetStore.de_print = mergeMaps(presetStore.de_print, JSON.parse(rawLegacy));
       } catch (_) {}
-
       try {
-        const prof = localStorage.getItem(PROFILE_KEY);
+        const prof = localStorage.getItem(PROFILE_KEY) || localStorage.getItem('ttw_handwriting_profile_v1');
         if (prof) handwritingProfile = prof;
       } catch (_) {}
     }
 
     function loadSavedPages() {
       try {
-        const raw = localStorage.getItem(SAVED_PAGES_KEY);
+        const raw = localStorage.getItem(SAVED_PAGES_KEY) || localStorage.getItem('ttw_saved_pages_v1');
         savedPages = raw ? JSON.parse(raw) : [];
         if (!Array.isArray(savedPages)) savedPages = [];
       } catch (_) { savedPages = []; }
@@ -859,26 +869,21 @@ Wie geht es dir heute?</textarea>
 
     function loadHistory() {
       try {
-        const raw = localStorage.getItem(HISTORY_KEY);
+        const raw = localStorage.getItem(HISTORY_KEY) || localStorage.getItem('ttw_pages_history_v1');
         historyItems = raw ? JSON.parse(raw) : [];
         if (!Array.isArray(historyItems)) historyItems = [];
       } catch (_) { historyItems = []; }
     }
 
     function persistSavedPages() {
-      try {
-        localStorage.setItem(SAVED_PAGES_KEY, JSON.stringify(savedPages));
-      } catch (err) {
-        document.getElementById('status').textContent = 'Speicherfehler: ' + err.message;
-      }
+      try { localStorage.setItem(SAVED_PAGES_KEY, JSON.stringify(savedPages)); }
+      catch (err) { document.getElementById('status').textContent = 'Speicherfehler: ' + err.message; }
       renderSavedPages();
       updateHomeSummary();
     }
 
     function persistHistory() {
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems.slice(0, 60)));
-      } catch (_) {}
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems.slice(0, 60))); } catch (_) {}
       renderHistory();
     }
 
@@ -932,18 +937,15 @@ Wie geht es dir heute?</textarea>
       renderPreview(true);
     });
 
-    // --- PDF IN GOODNOTES (TEXT-LAYER + POSITIONEN) ---
     document.getElementById('pdfFileInput').addEventListener('change', async e => {
       const file = e.target.files[0];
       const infoEl = document.getElementById('pdfInfo');
       const statusEl = document.getElementById('status');
       if (!file) return;
-
       if (!window.pdfjsLib) {
         infoEl.textContent = 'pdf.js konnte nicht geladen werden (Internetverbindung prüfen).';
         return;
       }
-
       try {
         statusEl.textContent = `Lese PDF "${file.name}"...`;
         const buf = await file.arrayBuffer();
@@ -981,7 +983,6 @@ Wie geht es dir heute?</textarea>
 
         pdfPlacements = placements;
         previewPageIndex = 0;
-
         if (placements.length === 0) {
           infoEl.textContent = `PDF "${file.name}" (${pdfPageCount} Seiten) hat keinen Text-Layer (vermutlich ein reines Foto/Scan).`;
           statusEl.textContent = 'Kein Text-Layer im PDF gefunden. Bitte Text manuell einfügen.';
@@ -1022,7 +1023,7 @@ Wie geht es dir heute?</textarea>
         0
       );
       document.getElementById('homeSummary').textContent =
-        `TtW v. 0.4 | Profil: ${handwritingProfile} | Vorlagen-Blöcke: ${totalBlocks} | Blätter: ${savedPages.length} | Verlauf: ${historyItems.length}`;
+        `Qlymph v. 0.4 | Profil: ${handwritingProfile} | Vorlagen-Blöcke: ${totalBlocks} | Blätter: ${savedPages.length} | Verlauf: ${historyItems.length}`;
     }
 
     function navigateTo(view) {
@@ -1044,7 +1045,6 @@ Wie geht es dir heute?</textarea>
     document.getElementById('backFromPageBtn').addEventListener('click', () => navigateTo('home'));
     document.getElementById('backFromTrainerBtn').addEventListener('click', () => navigateTo('home'));
 
-    // --- BLÄTTER SPEICHERN, AUSWÄHLEN & VERLAUF ---
     function updateSelectedCountLabel() {
       document.getElementById('selectedPagesCount').textContent = `${selectedPageIds.size} ausgewählt`;
     }
@@ -1099,18 +1099,13 @@ Wie geht es dir heute?</textarea>
     function renderSavedPages() {
       const list = document.getElementById('savedPagesList');
       updateSelectedCountLabel();
-      if (!savedPages.length) {
-        list.textContent = 'Noch keine Blätter gespeichert.';
-        return;
-      }
+      if (!savedPages.length) { list.textContent = 'Noch keine Blätter gespeichert.'; return; }
       list.innerHTML = '';
       for (const page of savedPages) {
         const card = document.createElement('div');
         card.className = 'saved-page-card';
-
         const top = document.createElement('div');
         top.className = 'saved-page-top';
-
         const cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.checked = selectedPageIds.has(page.id);
@@ -1119,11 +1114,9 @@ Wie geht es dir heute?</textarea>
           else selectedPageIds.delete(page.id);
           updateSelectedCountLabel();
         });
-
         const titleEl = document.createElement('div');
         titleEl.className = 'saved-page-title';
         titleEl.textContent = page.title;
-
         top.appendChild(cb);
         top.appendChild(titleEl);
 
@@ -1140,13 +1133,11 @@ Wie geht es dir heute?</textarea>
         const actions = document.createElement('div');
         actions.style.display = 'flex';
         actions.style.gap = '6px';
-
         const loadBtn = document.createElement('button');
         loadBtn.type = 'button';
         loadBtn.className = 'mini-btn';
         loadBtn.textContent = 'Laden';
         loadBtn.addEventListener('click', () => applyPageToEditor(page, `Blatt "${page.title}" geladen.`));
-
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'mini-btn danger';
@@ -1157,51 +1148,36 @@ Wie geht es dir heute?</textarea>
           persistSavedPages();
           document.getElementById('status').textContent = `Blatt "${page.title}" gelöscht.`;
         });
-
         actions.appendChild(loadBtn);
         actions.appendChild(delBtn);
-        card.appendChild(top);
-        card.appendChild(metaEl);
-        card.appendChild(prevEl);
-        card.appendChild(actions);
+        card.appendChild(top); card.appendChild(metaEl); card.appendChild(prevEl); card.appendChild(actions);
         list.appendChild(card);
       }
     }
 
     function renderHistory() {
       const list = document.getElementById('historyList');
-      if (!historyItems.length) {
-        list.textContent = 'Noch kein Verlauf vorhanden.';
-        return;
-      }
+      if (!historyItems.length) { list.textContent = 'Noch kein Verlauf vorhanden.'; return; }
       list.innerHTML = '';
       for (const item of historyItems.slice(0, 18)) {
         const card = document.createElement('div');
         card.className = 'history-card';
-
         const title = document.createElement('div');
         title.className = 'saved-page-title';
         title.textContent = `${item.action}: ${item.title}`;
-
         const presetLabel = PRESET_LABELS[item.preset] || 'Deutsch Druckschrift';
         const meta = document.createElement('div');
         meta.className = 'saved-page-meta';
         meta.textContent = `${presetLabel} · ${item.timestamp}`;
-
         const prev = document.createElement('div');
         prev.className = 'saved-page-preview';
         prev.textContent = item.text || '(Leer)';
-
         const restoreBtn = document.createElement('button');
         restoreBtn.type = 'button';
         restoreBtn.className = 'mini-btn';
         restoreBtn.textContent = 'Aus Verlauf öffnen';
         restoreBtn.addEventListener('click', () => applyPageToEditor(item, `Verlauf-Eintrag "${item.title}" geöffnet.`));
-
-        card.appendChild(title);
-        card.appendChild(meta);
-        card.appendChild(prev);
-        card.appendChild(restoreBtn);
+        card.appendChild(title); card.appendChild(meta); card.appendChild(prev); card.appendChild(restoreBtn);
         list.appendChild(card);
       }
     }
@@ -1217,7 +1193,7 @@ Wie geht es dir heute?</textarea>
     }
 
     document.getElementById('exportPagesBackupBtn').addEventListener('click', () => {
-      downloadJsonFile({ type: 'ttw_pages_backup', pages: savedPages }, 'ttw_blaetter_sicherung.json');
+      downloadJsonFile({ type: 'qlymph_pages_backup', pages: savedPages }, 'qlymph_blaetter_sicherung.json');
       document.getElementById('status').textContent = 'Gespeicherte Blätter gesichert.';
     });
 
@@ -1236,7 +1212,7 @@ Wie geht es dir heute?</textarea>
     });
 
     document.getElementById('exportHistoryBtn').addEventListener('click', () => {
-      downloadJsonFile({ type: 'ttw_history_backup', history: historyItems }, 'ttw_verlauf_sicherung.json');
+      downloadJsonFile({ type: 'qlymph_history_backup', history: historyItems }, 'qlymph_verlauf_sicherung.json');
       document.getElementById('status').textContent = 'Blätter-Verlauf gesichert.';
     });
 
@@ -1257,7 +1233,6 @@ Wie geht es dir heute?</textarea>
       document.getElementById('status').textContent = 'Verlauf geleert.';
     });
 
-    // --- 4x4 TRAINER ---
     const canvasRefs = {};
 
     function drawSmoothPolyline(ctx, pts) {
@@ -1280,7 +1255,7 @@ Wie geht es dir heute?</textarea>
       ctx.globalAlpha = penPreset.alpha;
       ctx.lineCap = penPreset.cap;
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#0b1220';
+      ctx.strokeStyle = '#0d1b2a';
 
       if (!penPreset.taper) {
         ctx.lineWidth = Math.max(0.8, baseWidth * penPreset.widthMult);
@@ -1310,7 +1285,7 @@ Wie geht es dir heute?</textarea>
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = 'rgba(37,99,235,0.16)';
+      ctx.strokeStyle = 'rgba(13, 29, 52, 0.16)';
       ctx.lineWidth = 1;
       for (let i = 1; i < 4; i++) {
         const p = (w / 4) * i;
@@ -1320,17 +1295,15 @@ Wie geht es dir heute?</textarea>
 
       const entry = (presetStore[presetKey] || {})[key];
       if (entry && Array.isArray(entry.raw)) {
-        ctx.strokeStyle = '#0b1220';
+        ctx.strokeStyle = '#0d1b2a';
         ctx.lineWidth = 2.8;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         for (const st of entry.raw) {
           if (!Array.isArray(st) || st.length === 0) continue;
           if (st.length === 1) {
-            ctx.beginPath();
-            ctx.arc(st[0].x, st[0].y, 1.4, 0, Math.PI * 2);
-            ctx.fillStyle = '#0b1220';
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(st[0].x, st[0].y, 1.4, 0, Math.PI * 2);
+            ctx.fillStyle = '#0d1b2a'; ctx.fill();
           } else {
             drawSmoothPolyline(ctx, st.map(p => [p.x, p.y]));
           }
@@ -1355,7 +1328,7 @@ Wie geht es dir heute?</textarea>
 
         const badge = document.createElement('div');
         badge.className = 'char-label';
-        if (isCursivePreset(presetKey)) badge.style.background = 'linear-gradient(135deg,#ff5a1f,#ff8247)';
+        if (isCursivePreset(presetKey)) badge.style.background = '#1b4b82';
         badge.textContent = ch;
         row.appendChild(badge);
 
@@ -1372,9 +1345,7 @@ Wie geht es dir heute?</textarea>
           meta.innerHTML = `<span>${b}/${count}</span>`;
 
           const undoBtn = document.createElement('button');
-          undoBtn.type = 'button';
-          undoBtn.className = 'mini-btn';
-          undoBtn.textContent = 'Zurück';
+          undoBtn.type = 'button'; undoBtn.className = 'mini-btn'; undoBtn.textContent = 'Zurück';
           undoBtn.addEventListener('click', () => {
             const entry = presetStore[presetKey][key];
             if (entry && Array.isArray(entry.raw) && entry.raw.length > 0) {
@@ -1388,37 +1359,31 @@ Wie geht es dir heute?</textarea>
           });
 
           const clrBtn = document.createElement('button');
-          clrBtn.type = 'button';
-          clrBtn.className = 'mini-btn';
-          clrBtn.textContent = 'Leeren';
+          clrBtn.type = 'button'; clrBtn.className = 'mini-btn'; clrBtn.textContent = 'Leeren';
           clrBtn.addEventListener('click', () => {
             delete presetStore[presetKey][key];
             draw4x4Block(presetKey, key);
             savePresetsToStorage(`Block ${ch} #${b} geleert`);
           });
 
-          meta.appendChild(undoBtn);
-          meta.appendChild(clrBtn);
+          meta.appendChild(undoBtn); meta.appendChild(clrBtn);
 
           const c = document.createElement('canvas');
-          c.className = 'block-pad';
-          c.width = 128;
-          c.height = 128;
+          c.className = 'block-pad'; c.width = 128; c.height = 128;
 
           let activePointerId = null;
           let drawingStroke = null;
-
           const getPt = e => {
             const r = c.getBoundingClientRect();
-            const x = Math.max(0, Math.min(c.width, (e.clientX - r.left) * (c.width / r.width)));
-            const y = Math.max(0, Math.min(c.height, (e.clientY - r.top) * (c.height / r.height)));
-            return { x, y };
+            return {
+              x: Math.max(0, Math.min(c.width, (e.clientX - r.left) * (c.width / r.width))),
+              y: Math.max(0, Math.min(c.height, (e.clientY - r.top) * (c.height / r.height)))
+            };
           };
 
           c.addEventListener('pointerdown', e => {
             if (activePointerId !== null) return;
-            e.preventDefault();
-            activePointerId = e.pointerId;
+            e.preventDefault(); activePointerId = e.pointerId;
             if (!presetStore[presetKey][key] || !Array.isArray(presetStore[presetKey][key].raw)) {
               presetStore[presetKey][key] = { w: 7, s: [], raw: [] };
             }
@@ -1433,22 +1398,17 @@ Wie geht es dir heute?</textarea>
             const pt = getPt(e);
             const last = drawingStroke[drawingStroke.length - 1];
             if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.2) {
-              drawingStroke.push(pt);
-              draw4x4Block(presetKey, key);
+              drawingStroke.push(pt); draw4x4Block(presetKey, key);
             }
           });
 
           const finishStroke = e => {
             if (e.pointerId !== activePointerId) return;
-            activePointerId = null;
-            drawingStroke = null;
+            activePointerId = null; drawingStroke = null;
             const entry = presetStore[presetKey][key];
             if (entry && Array.isArray(entry.raw)) {
               const norm = normalizeBlock(entry.raw, c.width, c.height);
-              if (norm) {
-                presetStore[presetKey][key] = norm;
-                savePresetsToStorage(`Gespeichert: ${ch} (Block ${b})`);
-              }
+              if (norm) { presetStore[presetKey][key] = norm; savePresetsToStorage(`Gespeichert: ${ch} (Block ${b})`); }
             }
           };
 
@@ -1456,9 +1416,7 @@ Wie geht es dir heute?</textarea>
           c.addEventListener('pointercancel', finishStroke);
 
           canvasRefs[key] = { canvas: c, ctx: c.getContext('2d') };
-          box.appendChild(meta);
-          box.appendChild(c);
-          wrap.appendChild(box);
+          box.appendChild(meta); box.appendChild(c); wrap.appendChild(box);
           draw4x4Block(presetKey, key);
         }
 
@@ -1468,8 +1426,7 @@ Wie geht es dir heute?</textarea>
     }
 
     document.getElementById('applyProfileNameBtn').addEventListener('click', () => {
-      const val = document.getElementById('profileNameInput').value.trim();
-      handwritingProfile = val || 'Eigene Handschrift';
+      handwritingProfile = document.getElementById('profileNameInput').value.trim() || 'Eigene Handschrift';
       savePresetsToStorage('Profil aktualisiert');
     });
 
@@ -1480,41 +1437,29 @@ Wie geht es dir heute?</textarea>
     document.getElementById('exportHandwritingBtn').addEventListener('click', () => {
       const presetKey = getActiveTrainerPreset();
       const safeName = (handwritingProfile || 'handschrift').toLowerCase().replace(/[^a-z0-9_-]+/gi, '_');
-      downloadJsonFile({
-        profile: handwritingProfile,
-        preset: presetKey,
-        blocks: presetStore[presetKey]
-      }, `ttw_${safeName}_${presetKey}.json`);
+      downloadJsonFile({ profile: handwritingProfile, preset: presetKey, blocks: presetStore[presetKey] }, `qlymph_${safeName}_${presetKey}.json`);
     });
 
     document.getElementById('importHandwritingFile').addEventListener('change', async e => {
-      const f = e.target.files[0];
-      if (!f) return;
+      const f = e.target.files[0]; if (!f) return;
       const parsed = JSON.parse(await f.text());
       const presetKey = getActiveTrainerPreset();
       if (parsed && typeof parsed.profile === 'string' && parsed.profile.trim()) {
         handwritingProfile = parsed.profile.trim();
         document.getElementById('profileNameInput').value = handwritingProfile;
       }
-      if (parsed && parsed.blocks && typeof parsed.blocks === 'object') {
-        presetStore[presetKey] = mergeMaps(parsed.blocks, presetStore[presetKey]);
-      } else if (parsed && typeof parsed === 'object') {
-        for (const k of PRESET_KEYS) {
-          if (parsed[k]) presetStore[k] = mergeMaps(parsed[k], presetStore[k]);
-        }
+      if (parsed && parsed.blocks && typeof parsed.blocks === 'object') presetStore[presetKey] = mergeMaps(parsed.blocks, presetStore[presetKey]);
+      else if (parsed && typeof parsed === 'object') {
+        for (const k of PRESET_KEYS) if (parsed[k]) presetStore[k] = mergeMaps(parsed[k], presetStore[k]);
       }
-      savePresetsToStorage('Handschrift wiederhergestellt');
-      renderRows();
+      savePresetsToStorage('Handschrift wiederhergestellt'); renderRows();
     });
 
     document.getElementById('clearAllBtn').addEventListener('click', () => {
-      const presetKey = getActiveTrainerPreset();
-      presetStore[presetKey] = {};
-      savePresetsToStorage('Vorlage geleert');
-      renderRows();
+      presetStore[getActiveTrainerPreset()] = {};
+      savePresetsToStorage('Vorlage geleert'); renderRows();
     });
 
-    // --- VOKABEL-PARSER ---
     function arrangeVocabularyText(rawText) {
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (!lines.length) return '';
@@ -1522,15 +1467,9 @@ Wie geht es dir heute?</textarea>
         let sentence = '';
         let pairPart = line;
         const dashSplit = line.split(/\s+-\s+/);
-        if (dashSplit.length >= 2) {
-          pairPart = dashSplit[0].trim();
-          sentence = dashSplit.slice(1).join(' - ').trim();
-        }
+        if (dashSplit.length >= 2) { pairPart = dashSplit[0].trim(); sentence = dashSplit.slice(1).join(' - ').trim(); }
         let targetPart = pairPart;
-        if (pairPart.includes('/')) {
-          const sides = pairPart.split('/').map(s => s.trim()).filter(Boolean);
-          targetPart = sides[0] || pairPart;
-        }
+        if (pairPart.includes('/')) { const sides = pairPart.split('/').map(s => s.trim()).filter(Boolean); targetPart = sides[0] || pairPart; }
         return sentence ? `${targetPart}\n---\n${sentence}` : targetPart;
       }).join('\n\n');
     }
@@ -1538,8 +1477,7 @@ Wie geht es dir heute?</textarea>
     document.getElementById('formatVocabBtn').addEventListener('click', () => {
       const ta = document.getElementById('textInput');
       ta.value = arrangeVocabularyText(ta.value);
-      previewPageIndex = 0;
-      renderPreview(true);
+      previewPageIndex = 0; renderPreview(true);
       document.getElementById('status').textContent = 'Vokabeln angeordnet (Wort + --- + Satz).';
     });
 
@@ -1549,15 +1487,12 @@ Wie geht es dir heute?</textarea>
       return activeMode === 'vocab' ? arrangeVocabularyText(raw) : raw;
     }
 
-    // --- EIGENE HANDSCHRIFT ---
     function pickRandomGlyph(ch, presetKey = null) {
       const activePreset = presetKey || getActivePagePreset();
       const charsToTry = [ch];
       const alt = ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
       if (alt !== ch) charsToTry.push(alt);
-
-      const lookupOrder = [activePreset, 'de_print', 'en_print'];
-      for (const pKey of lookupOrder) {
+      for (const pKey of [activePreset, 'de_print', 'en_print']) {
         const map = presetStore[pKey] || {};
         const maxB = isCursivePreset(pKey) ? 3 : 2;
         for (const candidateCh of charsToTry) {
@@ -1566,12 +1501,9 @@ Wie geht es dir heute?</textarea>
             const normalized = normalizeEntry(map[`${candidateCh}_${b}`]);
             if (normalized) candidates.push(normalized);
           }
-          if (candidates.length > 0) {
-            return candidates[Math.floor(Math.random() * candidates.length)];
-          }
+          if (candidates.length > 0) return candidates[Math.floor(Math.random() * candidates.length)];
         }
       }
-
       return FALLBACK_GLYPHS[ch] || FALLBACK_GLYPHS[ch.toUpperCase()] || { w: 4.5, s: [] };
     }
 
@@ -1587,9 +1519,7 @@ Wie geht es dir heute?</textarea>
         if (alt !== ch) charsToTry.push(alt);
         let found = false;
         for (const candidateCh of charsToTry) {
-          for (let b = 1; b <= maxB; b++) {
-            if (isValidGlyphEntry(map[`${candidateCh}_${b}`])) { found = true; break; }
-          }
+          for (let b = 1; b <= maxB; b++) if (isValidGlyphEntry(map[`${candidateCh}_${b}`])) { found = true; break; }
           if (found) break;
         }
         if (found) custom++;
@@ -1600,12 +1530,8 @@ Wie geht es dir heute?</textarea>
     function sampleQuadraticCurve(p0, p1, p2, steps = 6) {
       const out = [];
       for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const inv = 1 - t;
-        out.push([
-          inv * inv * p0[0] + 2 * inv * t * p1[0] + t * t * p2[0],
-          inv * inv * p0[1] + 2 * inv * t * p1[1] + t * t * p2[1]
-        ]);
+        const t = i / steps, inv = 1 - t;
+        out.push([inv * inv * p0[0] + 2 * inv * t * p1[0] + t * t * p2[0], inv * inv * p0[1] + 2 * inv * t * p1[1] + t * t * p2[1]]);
       }
       return out;
     }
@@ -1615,10 +1541,8 @@ Wie geht es dir heute?</textarea>
       if (pts.length < 3) return pts;
       const smooth = [pts[0]];
       for (let i = 1; i < pts.length - 1; i++) {
-        const mx = (pts[i][0] + pts[i + 1][0]) / 2;
-        const my = (pts[i][1] + pts[i + 1][1]) / 2;
-        const segPts = sampleQuadraticCurve(smooth[smooth.length - 1], pts[i], [mx, my], 5);
-        smooth.push(...segPts.slice(1));
+        const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+        smooth.push(...sampleQuadraticCurve(smooth[smooth.length - 1], pts[i], [mx, my], 5).slice(1));
       }
       smooth.push(pts[pts.length - 1]);
       return smooth;
@@ -1628,62 +1552,38 @@ Wie geht es dir heute?</textarea>
       const fontSize = Math.max(10, Number(override?.penSize ?? document.getElementById('penSize').value) || 29.4);
       const strokeWidth = Math.max(0.8, Number(override?.strokeWidth ?? document.getElementById('strokeWidth').value) || 2.8);
       const penPreset = PEN_PRESETS[override?.penStyle ?? document.getElementById('penStyle').value] || PEN_PRESETS.fountain;
-      return {
-        fontSize,
-        strokeWidth,
-        penPreset,
-        lineGap: Number((fontSize * 2.05).toFixed(2)),
-        startX: FIXED_START_X,
-        startY: FIXED_START_Y,
-        maxWidth: FIXED_MAX_WIDTH,
-        pageHeight: FIXED_PAGE_HEIGHT
-      };
+      return { fontSize, strokeWidth, penPreset, lineGap: Number((fontSize * 2.05).toFixed(2)), startX: FIXED_START_X, startY: FIXED_START_Y, maxWidth: FIXED_MAX_WIDTH, pageHeight: FIXED_PAGE_HEIGHT };
     }
 
     function measureWordWidth(word, scale, isCursive, presetKey, spacingMult = 1) {
       let total = 0;
-      for (const ch of word) {
-        const g = pickRandomGlyph(ch, presetKey);
-        total += (g.w + (isCursive ? 0.4 : 1.5 * spacingMult)) * scale;
-      }
+      for (const ch of word) total += (pickRandomGlyph(ch, presetKey).w + (isCursive ? 0.4 : 1.5 * spacingMult)) * scale;
       return total;
     }
 
     function tokenizeTextWithHyphens(text, scale, maxWidth, isCursive, presetKey, spacingMult = 1) {
       const tokens = [];
       const lines = text.split(/\r?\n/);
-
       lines.forEach((line, lineIdx) => {
-        const words = line.split(/(\s+)/);
-        for (const part of words) {
+        for (const part of line.split(/(\s+)/)) {
           if (!part) continue;
-          if (/^\s+$/.test(part)) {
-            tokens.push({ type: 'space' });
-            continue;
-          }
+          if (/^\s+$/.test(part)) { tokens.push({ type: 'space' }); continue; }
           const wordW = measureWordWidth(part, scale, isCursive, presetKey, spacingMult);
-          if (wordW <= maxWidth || part.length <= 4) {
-            tokens.push({ type: 'word', text: part, width: wordW });
-          } else {
+          if (wordW <= maxWidth || part.length <= 4) tokens.push({ type: 'word', text: part, width: wordW });
+          else {
             let chunk = '';
             for (const ch of part) {
-              const candidate = chunk + ch;
-              const candW = measureWordWidth(candidate + '-', scale, isCursive, presetKey, spacingMult);
-              if (candW > maxWidth && chunk.length >= 2) {
+              const cand = chunk + ch;
+              if (measureWordWidth(cand + '-', scale, isCursive, presetKey, spacingMult) > maxWidth && chunk.length >= 2) {
                 tokens.push({ type: 'word', text: chunk + '-', width: measureWordWidth(chunk + '-', scale, isCursive, presetKey, spacingMult) });
                 chunk = ch;
-              } else {
-                chunk = candidate;
-              }
+              } else chunk = cand;
             }
-            if (chunk) {
-              tokens.push({ type: 'word', text: chunk, width: measureWordWidth(chunk, scale, isCursive, presetKey, spacingMult) });
-            }
+            if (chunk) tokens.push({ type: 'word', text: chunk, width: measureWordWidth(chunk, scale, isCursive, presetKey, spacingMult) });
           }
         }
         if (lineIdx < lines.length - 1) tokens.push({ type: 'newline' });
       });
-
       return tokens;
     }
 
@@ -1692,33 +1592,22 @@ Wie geht es dir heute?</textarea>
       const spacingMult = opts.penPreset?.spacingMult || 1;
       const strokes = [];
       let maxPage = 0;
-
       for (const item of placements) {
         const page = startPageOffset + (item.page || 0);
         if (item.page > maxPage) maxPage = item.page;
         const scale = Math.max(0.85, (item.fontSize || opts.fontSize * 0.55) / 10);
         let curX = item.x;
-        const curY = item.y;
-        const yPageOffset = page * opts.pageHeight;
-
+        const curY = item.y, yPageOffset = page * opts.pageHeight;
         for (const ch of item.text) {
-          if (ch === ' ') {
-            curX += 4.2 * scale;
-            continue;
-          }
+          if (ch === ' ') { curX += 4.2 * scale; continue; }
           const g = pickRandomGlyph(ch, presetKey);
-          const adv = (g.w + (cursive ? 0.4 : 1.4 * spacingMult)) * scale;
           for (const poly of g.s) {
             if (!poly.length) continue;
-            const pts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({
-              page, x, y, absY: yPageOffset + y
-            }));
-            strokes.push(pts);
+            strokes.push(polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y })));
           }
-          curX += adv;
+          curX += (g.w + (cursive ? 0.4 : 1.4 * spacingMult)) * scale;
         }
       }
-
       const totalPages = Math.max(1, pdfPageCount || (maxPage + 1));
       return { strokes, totalPages, nextPageOffset: startPageOffset + totalPages };
     }
@@ -1726,71 +1615,41 @@ Wie geht es dir heute?</textarea>
     function textToPagedStrokes(text, opts, presetKey = null, startPageOffset = 0, modeOverride = null) {
       const activePreset = presetKey || getActivePagePreset();
       const activeMode = modeOverride || contentMode;
-
-      if (activeMode === 'pdf' && pdfPlacements.length > 0) {
-        return pdfPlacementsToPagedStrokes(pdfPlacements, opts, activePreset, startPageOffset);
-      }
+      if (activeMode === 'pdf' && pdfPlacements.length > 0) return pdfPlacementsToPagedStrokes(pdfPlacements, opts, activePreset, startPageOffset);
 
       const cursive = isCursivePreset(activePreset);
       const scale = opts.fontSize / 10;
       const spacingMult = opts.penPreset?.spacingMult || 1;
       const bottomLimit = Math.max(220, opts.pageHeight - 36);
       const strokes = [];
-      let page = startPageOffset;
-      let curX = opts.startX;
-      let curY = opts.startY;
-      let prevExit = null;
+      let page = startPageOffset, curX = opts.startX, curY = opts.startY, prevExit = null;
 
       function advanceLine() {
-        curX = opts.startX;
-        curY += opts.lineGap;
-        prevExit = null;
-        if (curY + opts.fontSize > bottomLimit) {
-          page++;
-          curY = opts.startY;
-        }
+        curX = opts.startX; curY += opts.lineGap; prevExit = null;
+        if (curY + opts.fontSize > bottomLimit) { page++; curY = opts.startY; }
       }
 
       const tokens = tokenizeTextWithHyphens(text, scale, opts.maxWidth, cursive, activePreset, spacingMult);
-
       for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
         const tok = tokens[tIdx];
         if (tok.type === 'newline') { advanceLine(); continue; }
-        if (tok.type === 'space') {
-          curX += 5.2 * scale;
-          prevExit = null;
-          if (curX > opts.startX + opts.maxWidth) advanceLine();
-          continue;
-        }
+        if (tok.type === 'space') { curX += 5.2 * scale; prevExit = null; if (curX > opts.startX + opts.maxWidth) advanceLine(); continue; }
 
         if (curX > opts.startX && curX + tok.width > opts.startX + opts.maxWidth) {
           const remaining = opts.startX + opts.maxWidth - curX;
           const minChunkW = measureWordWidth('ab-', scale, cursive, activePreset, spacingMult);
           if (tok.text.length >= 5 && remaining >= minChunkW) {
-            let cut = 0;
-            let acc = '';
+            let cut = 0, acc = '';
             for (let i = 0; i < tok.text.length - 1; i++) {
               const next = acc + tok.text[i];
-              if (measureWordWidth(next + '-', scale, cursive, activePreset, spacingMult) <= remaining) {
-                acc = next;
-                cut = i + 1;
-              } else break;
+              if (measureWordWidth(next + '-', scale, cursive, activePreset, spacingMult) <= remaining) { acc = next; cut = i + 1; } else break;
             }
             if (cut >= 2) {
-              const leftPart = acc + '-';
               const rightPart = tok.text.slice(cut);
-              tokens.splice(tIdx + 1, 0, {
-                type: 'word',
-                text: rightPart,
-                width: measureWordWidth(rightPart, scale, cursive, activePreset, spacingMult)
-              });
-              tok.text = leftPart;
-            } else {
-              advanceLine();
-            }
-          } else {
-            advanceLine();
-          }
+              tokens.splice(tIdx + 1, 0, { type: 'word', text: rightPart, width: measureWordWidth(rightPart, scale, cursive, activePreset, spacingMult) });
+              tok.text = acc + '-';
+            } else advanceLine();
+          } else advanceLine();
         }
 
         for (const ch of tok.text) {
@@ -1800,46 +1659,27 @@ Wie geht es dir heute?</textarea>
           const baseLineY = curY + 10 * scale;
 
           if (cursive && prevExit && prevExit.page === page && ALL_LOWER_SET.has(ch)) {
-            const entryX = curX + 0.5 * scale;
-            const entryY = curY + 7.2 * scale;
-            const ligature = sampleQuadraticCurve(
-              [prevExit.x, prevExit.y],
-              [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale],
-              [entryX, entryY],
-              6
-            ).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
-            strokes.push(ligature);
+            const entryX = curX + 0.5 * scale, entryY = curY + 7.2 * scale;
+            strokes.push(sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 6).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y })));
           }
 
           let lastPt = null;
           for (const poly of g.s) {
             if (!poly.length) continue;
-            const pts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({
-              page, x, y, absY: yPageOffset + y
-            }));
-            strokes.push(pts);
-            lastPt = pts[pts.length - 1];
+            const pts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
+            strokes.push(pts); lastPt = pts[pts.length - 1];
           }
-
-          if (cursive && ALL_LOWER_SET.has(ch) && lastPt) {
-            prevExit = { page, x: lastPt.x, y: lastPt.y };
-          } else {
-            prevExit = null;
-          }
-
+          prevExit = (cursive && ALL_LOWER_SET.has(ch) && lastPt) ? { page, x: lastPt.x, y: lastPt.y } : null;
           curX += adv;
         }
       }
-
       return { strokes, totalPages: page - startPageOffset + 1, nextPageOffset: page + 1 };
     }
 
     function renderPreview(recompute = true) {
       const pCanvas = document.getElementById('previewCanvas');
       const pCtx = pCanvas.getContext('2d');
-      const text = contentMode === 'pdf'
-        ? pdfPlacements.map(p => p.text).join(' ')
-        : getEffectiveInputText();
+      const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
       const opts = getCurrentLayoutOpts();
 
       if (recompute || !cachedPreviewData) cachedPreviewData = textToPagedStrokes(text, opts);
@@ -1847,20 +1687,13 @@ Wie geht es dir heute?</textarea>
       if (previewPageIndex >= totalPages) previewPageIndex = Math.max(0, totalPages - 1);
 
       const gridStep = 29.4;
-      pCanvas.width = 850;
-      pCanvas.height = Math.round(opts.pageHeight);
+      pCanvas.width = 850; pCanvas.height = Math.round(opts.pageHeight);
+      pCtx.fillStyle = '#ffffff'; pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
 
-      pCtx.fillStyle = '#ffffff';
-      pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
-
-      pCtx.strokeStyle = 'rgba(37, 99, 235, 0.14)';
+      pCtx.strokeStyle = 'rgba(13, 29, 52, 0.11)';
       pCtx.lineWidth = 1;
-      for (let x = 0; x <= pCanvas.width; x += gridStep) {
-        pCtx.beginPath(); pCtx.moveTo(x, 0); pCtx.lineTo(x, pCanvas.height); pCtx.stroke();
-      }
-      for (let y = 0; y <= pCanvas.height; y += gridStep) {
-        pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(pCanvas.width, y); pCtx.stroke();
-      }
+      for (let x = 0; x <= pCanvas.width; x += gridStep) { pCtx.beginPath(); pCtx.moveTo(x, 0); pCtx.lineTo(x, pCanvas.height); pCtx.stroke(); }
+      for (let y = 0; y <= pCanvas.height; y += gridStep) { pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(pCanvas.width, y); pCtx.stroke(); }
 
       for (const st of strokes) {
         if (!st.length || st[0].page !== previewPageIndex) continue;
@@ -1871,7 +1704,7 @@ Wie geht es dir heute?</textarea>
       const match = countCustomMatches(text, presetKey);
       const modeTag = contentMode === 'pdf' ? 'PDF-Modus' : (contentMode === 'vocab' ? 'Vokabeln' : 'Text');
       document.getElementById('previewMeta').textContent =
-        `TtW Vorschau (${modeTag}, ${PRESET_LABELS[presetKey]}, ${opts.penPreset.label}, Eigene: ${match.custom}/${match.total}) | Seite ${previewPageIndex + 1} von ${totalPages}`;
+        `Qlymph Vorschau (${modeTag}, ${PRESET_LABELS[presetKey]}, ${opts.penPreset.label}, Eigene: ${match.custom}/${match.total}) | Seite ${previewPageIndex + 1} von ${totalPages}`;
     }
 
     ['textInput', 'penSize', 'strokeWidth', 'templatePresetSelect', 'penStyle'].forEach(id => {
@@ -1879,21 +1712,12 @@ Wie geht es dir heute?</textarea>
       document.getElementById(id).addEventListener('change', () => renderPreview(true));
     });
 
-    document.getElementById('prevPreviewPageBtn').addEventListener('click', () => {
-      previewPageIndex = Math.max(0, previewPageIndex - 1);
-      renderPreview(false);
-    });
-    document.getElementById('nextPreviewPageBtn').addEventListener('click', () => {
-      const maxP = (cachedPreviewData?.totalPages || 1) - 1;
-      previewPageIndex = Math.min(maxP, previewPageIndex + 1);
-      renderPreview(false);
-    });
+    document.getElementById('prevPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.max(0, previewPageIndex - 1); renderPreview(false); });
+    document.getElementById('nextPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.min((cachedPreviewData?.totalPages || 1) - 1, previewPageIndex + 1); renderPreview(false); });
     document.getElementById('rerollPreviewBtn').addEventListener('click', () => renderPreview(true));
 
-    // --- .GOODNOTES EXPORT (EINZELN & MEHRFACH) ---
     function concatBytes(arrays) {
-      const total = arrays.reduce((s, a) => s + a.length, 0);
-      const out = new Uint8Array(total);
+      const out = new Uint8Array(arrays.reduce((s, a) => s + a.length, 0));
       let off = 0;
       for (const a of arrays) { out.set(a, off); off += a.length; }
       return out;
@@ -1910,19 +1734,11 @@ Wie geht es dir heute?</textarea>
       const rec = new Uint8Array(templateRec);
       const dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
       const newUuid = new TextEncoder().encode(genUUID());
-      for (let i = 0; i < rec.length - 38; i++) {
-        if (rec[i] === 0x0a && rec[i+1] === 0x24) rec.set(newUuid, i + 2);
-      }
+      for (let i = 0; i < rec.length - 38; i++) if (rec[i] === 0x0a && rec[i+1] === 0x24) rec.set(newUuid, i + 2);
       for (let i = 0; i < rec.length - 28; i++) {
-        if (
-          rec[i] === 0x4a && rec[i+1] === 0x23 &&
-          rec[i+2] === 0x0a && rec[i+3] === 0x18 &&
-          rec[i+4] === 0x0a && rec[i+5] === 0x0a && rec[i+6] === 0x0d
-        ) {
-          dv.setFloat32(i + 7, seg.x1, true);
-          dv.setFloat32(i + 12, seg.absY1, true);
-          dv.setFloat32(i + 19, seg.x2, true);
-          dv.setFloat32(i + 24, seg.absY2, true);
+        if (rec[i] === 0x4a && rec[i+1] === 0x23 && rec[i+2] === 0x0a && rec[i+3] === 0x18 && rec[i+4] === 0x0a && rec[i+5] === 0x0a && rec[i+6] === 0x0d) {
+          dv.setFloat32(i + 7, seg.x1, true); dv.setFloat32(i + 12, seg.absY1, true);
+          dv.setFloat32(i + 19, seg.x2, true); dv.setFloat32(i + 24, seg.absY2, true);
           break;
         }
       }
@@ -1951,31 +1767,20 @@ Wie geht es dir heute?</textarea>
     }
 
     function parseZip(arrayBuffer) {
-      const view = new DataView(arrayBuffer);
-      const bytes = new Uint8Array(arrayBuffer);
-      const dec = new TextDecoder('utf-8');
+      const view = new DataView(arrayBuffer), bytes = new Uint8Array(arrayBuffer), dec = new TextDecoder('utf-8');
       let eocd = -1;
-      for (let i = bytes.length - 22; i >= 0; i--) {
-        if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-      }
+      for (let i = bytes.length - 22; i >= 0; i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
       if (eocd === -1) throw new Error('Kein ZIP-Archiv.');
       const total = view.getUint16(eocd + 10, true);
       let cdOff = view.getUint32(eocd + 16, true);
       const entries = [];
       for (let i = 0; i < total; i++) {
-        const compMethod = view.getUint16(cdOff + 10, true);
-        const modTime = view.getUint16(cdOff + 12, true);
-        const modDate = view.getUint16(cdOff + 14, true);
-        const crc = view.getUint32(cdOff + 16, true);
-        const compSize = view.getUint32(cdOff + 20, true);
-        const uncompSize = view.getUint32(cdOff + 24, true);
-        const nameLen = view.getUint16(cdOff + 28, true);
-        const extraLen = view.getUint16(cdOff + 30, true);
-        const commentLen = view.getUint16(cdOff + 32, true);
+        const compMethod = view.getUint16(cdOff + 10, true), modTime = view.getUint16(cdOff + 12, true), modDate = view.getUint16(cdOff + 14, true);
+        const crc = view.getUint32(cdOff + 16, true), compSize = view.getUint32(cdOff + 20, true), uncompSize = view.getUint32(cdOff + 24, true);
+        const nameLen = view.getUint16(cdOff + 28, true), extraLen = view.getUint16(cdOff + 30, true), commentLen = view.getUint16(cdOff + 32, true);
         const localOff = view.getUint32(cdOff + 42, true);
         const name = dec.decode(bytes.slice(cdOff + 46, cdOff + 46 + nameLen));
-        const lNameLen = view.getUint16(localOff + 26, true);
-        const lExtraLen = view.getUint16(localOff + 28, true);
+        const lNameLen = view.getUint16(localOff + 26, true), lExtraLen = view.getUint16(localOff + 28, true);
         const dataStart = localOff + 30 + lNameLen + lExtraLen;
         entries.push({ name, compMethod, modTime, modDate, crc, compSize, uncompSize, compressedData: bytes.slice(dataStart, dataStart + compSize) });
         cdOff += 46 + nameLen + extraLen + commentLen;
@@ -1984,169 +1789,101 @@ Wie geht es dir heute?</textarea>
     }
 
     function buildZip(entries) {
-      const enc = new TextEncoder();
-      const localParts = [], cdParts = [];
+      const enc = new TextEncoder(), localParts = [], cdParts = [];
       let off = 0;
       for (const e of entries) {
-        const nb = enc.encode(e.name);
-        const lh = new ArrayBuffer(30 + nb.length);
-        const lv = new DataView(lh);
+        const nb = enc.encode(e.name), lh = new ArrayBuffer(30 + nb.length), lv = new DataView(lh);
         lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(8, e.compMethod, true);
-        lv.setUint16(10, e.modTime || 0, true); lv.setUint16(12, e.modDate || 0, true);
-        lv.setUint32(14, e.crc, true); lv.setUint32(18, e.compressedData.length, true);
-        lv.setUint32(22, e.uncompSize, true); lv.setUint16(26, nb.length, true);
-        new Uint8Array(lh).set(nb, 30);
-        localParts.push(new Uint8Array(lh), e.compressedData);
+        lv.setUint16(10, e.modTime || 0, true); lv.setUint16(12, e.modDate || 0, true); lv.setUint32(14, e.crc, true);
+        lv.setUint32(18, e.compressedData.length, true); lv.setUint32(22, e.uncompSize, true); lv.setUint16(26, nb.length, true);
+        new Uint8Array(lh).set(nb, 30); localParts.push(new Uint8Array(lh), e.compressedData);
 
-        const ch = new ArrayBuffer(46 + nb.length);
-        const cv = new DataView(ch);
+        const ch = new ArrayBuffer(46 + nb.length), cv = new DataView(ch);
         cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
         cv.setUint16(10, e.compMethod, true); cv.setUint16(12, e.modTime || 0, true); cv.setUint16(14, e.modDate || 0, true);
         cv.setUint32(16, e.crc, true); cv.setUint32(20, e.compressedData.length, true); cv.setUint32(24, e.uncompSize, true);
         cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true);
-        new Uint8Array(ch).set(nb, 46);
-        cdParts.push(new Uint8Array(ch));
+        new Uint8Array(ch).set(nb, 46); cdParts.push(new Uint8Array(ch));
         off += lh.byteLength + e.compressedData.length;
       }
-      const cd = concatBytes(cdParts);
-      const eocd = new ArrayBuffer(22);
-      const ev = new DataView(eocd);
+      const cd = concatBytes(cdParts), eocd = new ArrayBuffer(22), ev = new DataView(eocd);
       ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
       ev.setUint32(12, cd.length, true); ev.setUint32(16, off, true);
       return concatBytes([...localParts, cd, new Uint8Array(eocd)]);
     }
 
     async function exportStrokesToGoodnotes(file, allStrokes, filename) {
-      const buf = await file.arrayBuffer();
-      const entries = parseZip(buf);
+      const entries = parseZip(await file.arrayBuffer());
       const noteEntry = entries.find(e => e.name.startsWith('notes/'));
       if (!noteEntry) throw new Error('Kein notes/-Eintrag gefunden.');
-
       const raw = noteEntry.compMethod === 8 ? await inflateRaw(noteEntry.compressedData) : noteEntry.compressedData;
       const recStarts = [];
-      for (let i = 0; i < raw.length - 3; i++) {
-        if (raw[i] === 0x45 && raw[i+1] === 0x0a && raw[i+2] === 0x24) recStarts.push(i);
-      }
+      for (let i = 0; i < raw.length - 3; i++) if (raw[i] === 0x45 && raw[i+1] === 0x0a && raw[i+2] === 0x24) recStarts.push(i);
       if (!recStarts.length) throw new Error('Kein 45-Record in Vorlage gefunden.');
       const templateRec = raw.slice(recStarts[0], recStarts.length > 1 ? recStarts[1] : raw.length);
 
       const segs = [];
-      for (const st of allStrokes) {
-        for (let i = 0; i + 1 < st.length; i++) {
-          segs.push({ x1: st[i].x, absY1: st[i].absY, x2: st[i+1].x, absY2: st[i+1].absY });
-        }
-      }
+      for (const st of allStrokes) for (let i = 0; i + 1 < st.length; i++) segs.push({ x1: st[i].x, absY1: st[i].absY, x2: st[i+1].x, absY2: st[i+1].absY });
 
-      const newRecords = segs.map(seg => buildSegmentRecord(templateRec, seg));
-      const finalNote = concatBytes(newRecords);
+      const finalNote = concatBytes(segs.map(seg => buildSegmentRecord(templateRec, seg)));
       const comp = await deflateRaw(finalNote);
+      noteEntry.compMethod = 8; noteEntry.uncompSize = finalNote.length; noteEntry.compSize = comp.length;
+      noteEntry.crc = crc32(finalNote); noteEntry.compressedData = comp;
 
-      noteEntry.compMethod = 8;
-      noteEntry.uncompSize = finalNote.length;
-      noteEntry.compSize = comp.length;
-      noteEntry.crc = crc32(finalNote);
-      noteEntry.compressedData = comp;
-
-      const outZip = buildZip(entries);
-      const blob = new Blob([outZip], { type: 'application/octet-stream' });
+      const blob = new Blob([buildZip(entries)], { type: 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
-      return newRecords.length;
+      return segs.length;
     }
 
     document.getElementById('buildBtn').addEventListener('click', async () => {
       const status = document.getElementById('status');
       const file = document.getElementById('tplFile').files[0];
       if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage auswählen.'; return; }
-
-      if (contentMode === 'pdf' && pdfPlacements.length === 0) {
-        status.textContent = 'Bitte zuerst ein PDF mit Text-Layer auswählen.';
-        return;
-      }
+      if (contentMode === 'pdf' && pdfPlacements.length === 0) { status.textContent = 'Bitte zuerst ein PDF mit Text-Layer auswählen.'; return; }
 
       try {
-        const text = contentMode === 'pdf'
-          ? pdfPlacements.map(p => p.text).join(' ')
-          : getEffectiveInputText();
-        const opts = getCurrentLayoutOpts();
-        const presetKey = getActivePagePreset();
+        const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
+        const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
         const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
-        const segCount = await exportStrokesToGoodnotes(file, strokes, `TtW_${presetKey}_v04.goodnotes`);
+        const segCount = await exportStrokesToGoodnotes(file, strokes, `qlymph_${presetKey}_v04.goodnotes`);
         const match = countCustomMatches(text, presetKey);
 
         recordHistory('Exportiert', {
           title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey],
-          preset: presetKey,
-          penStyle: document.getElementById('penStyle').value,
-          contentMode,
-          penSize: opts.fontSize,
-          strokeWidth: opts.strokeWidth,
+          preset: presetKey, penStyle: document.getElementById('penStyle').value, contentMode,
+          penSize: opts.fontSize, strokeWidth: opts.strokeWidth,
           text: contentMode === 'pdf' ? `[PDF: ${pdfFileName}]` : document.getElementById('textInput').value
         });
-
-        status.textContent =
-          `TtW Export fertig!\n` +
-          `Vorlage: ${PRESET_LABELS[presetKey]} | Modus: ${contentMode} | Feder: ${opts.penPreset.label} | Eigene: ${match.custom}/${match.total}\n` +
-          `Seiten: ${totalPages} | Segmente: ${segCount}`;
-      } catch (err) {
-        status.textContent = 'Fehler: ' + err.message;
-      }
+        status.textContent = `Qlymph Export fertig!\nVorlage: ${PRESET_LABELS[presetKey]} | Modus: ${contentMode} | Feder: ${opts.penPreset.label} | Eigene: ${match.custom}/${match.total}\nSeiten: ${totalPages} | Segmente: ${segCount}`;
+      } catch (err) { status.textContent = 'Fehler: ' + err.message; }
     });
 
     document.getElementById('exportSelectedPagesBtn').addEventListener('click', async () => {
       const status = document.getElementById('status');
       const file = document.getElementById('tplFile').files[0];
       if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage auswählen.'; return; }
-
       const pagesToExport = savedPages.filter(p => selectedPageIds.has(p.id));
-      if (!pagesToExport.length) {
-        status.textContent = 'Bitte unten mindestens ein gespeichertes Blatt auswählen.';
-        return;
-      }
+      if (!pagesToExport.length) { status.textContent = 'Bitte unten mindestens ein gespeichertes Blatt auswählen.'; return; }
 
       try {
-        let pageOffset = 0;
+        let pageOffset = 0, totalCustom = 0, totalChars = 0;
         const combinedStrokes = [];
-        let totalCustom = 0, totalChars = 0;
-
         for (const page of pagesToExport) {
-          const presetKey = PRESET_KEYS.includes(page.preset)
-            ? page.preset
-            : (page.scriptMode === 'cursive' ? 'de_cursive' : 'de_print');
+          const presetKey = PRESET_KEYS.includes(page.preset) ? page.preset : (page.scriptMode === 'cursive' ? 'de_cursive' : 'de_print');
           const mode = page.contentMode || 'text';
-          const text = mode === 'pdf'
-            ? pdfPlacements.map(p => p.text).join(' ')
-            : getEffectiveInputText(page.text || '', mode);
-          const opts = getCurrentLayoutOpts({
-            penSize: page.penSize,
-            strokeWidth: page.strokeWidth,
-            penStyle: page.penStyle
-          });
+          const text = mode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText(page.text || '', mode);
+          const opts = getCurrentLayoutOpts({ penSize: page.penSize, strokeWidth: page.strokeWidth, penStyle: page.penStyle });
           const res = textToPagedStrokes(text, opts, presetKey, pageOffset, mode);
           combinedStrokes.push(...res.strokes);
           pageOffset = res.nextPageOffset;
           const match = countCustomMatches(text, presetKey);
-          totalCustom += match.custom;
-          totalChars += match.total;
+          totalCustom += match.custom; totalChars += match.total;
         }
-
-        const segCount = await exportStrokesToGoodnotes(
-          file,
-          combinedStrokes,
-          `TtW_Multi_${pagesToExport.length}_Blaetter_v04.goodnotes`
-        );
-
-        status.textContent =
-          `Mehrfach-Export fertig!\n` +
-          `Gespeicherte Blätter: ${pagesToExport.length} | Gesamte Seiten: ${pageOffset} | Segmente: ${segCount}\n` +
-          `Eigene Zeichen gesamt: ${totalCustom}/${totalChars}`;
-      } catch (err) {
-        status.textContent = 'Fehler beim Mehrfach-Export: ' + err.message;
-      }
+        const segCount = await exportStrokesToGoodnotes(file, combinedStrokes, `qlymph_multi_${pagesToExport.length}_blaetter_v04.goodnotes`);
+        status.textContent = `Mehrfach-Export fertig!\nGespeicherte Blätter: ${pagesToExport.length} | Gesamte Seiten: ${pageOffset} | Segmente: ${segCount}\nEigene Zeichen gesamt: ${totalCustom}/${totalChars}`;
+      } catch (err) { status.textContent = 'Fehler beim Mehrfach-Export: ' + err.message; }
     });
 
     navigateTo('home');
