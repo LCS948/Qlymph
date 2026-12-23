@@ -84,11 +84,7 @@
       border-radius: 6px;
     }
 
-    .site-nav {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
+    .site-nav { display: flex; align-items: center; gap: 4px; }
 
     .nav-tab {
       background: transparent;
@@ -101,11 +97,7 @@
       white-space: nowrap;
     }
 
-    .nav-tab:hover {
-      background: var(--bg);
-      color: var(--ink);
-      border-color: transparent;
-    }
+    .nav-tab:hover { background: var(--bg); color: var(--ink); border-color: transparent; }
 
     .nav-tab.active {
       background: var(--surface);
@@ -114,10 +106,7 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     }
 
-    .site-main {
-      max-width: 1060px;
-      margin: 0 auto;
-    }
+    .site-main { max-width: 1060px; margin: 0 auto; }
 
     .card {
       background: var(--surface);
@@ -128,7 +117,6 @@
 
     .panel { padding: 24px 28px; margin-bottom: 18px; }
     .home-box { max-width: 920px; margin: 12px auto 24px; padding: 36px; }
-
     .home-header { text-align: left; margin-bottom: 18px; }
 
     h1 {
@@ -173,19 +161,9 @@
 
     .home-card-title { font-weight: 600; font-size: 1.05rem; letter-spacing: -0.015em; margin-bottom: 6px; }
     .home-card-desc { font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.5; }
+    .home-tutorial { padding-top: 20px; border-top: 1px solid var(--border-soft); }
 
-    .home-tutorial {
-      padding-top: 20px;
-      border-top: 1px solid var(--border-soft);
-    }
-
-    h2 {
-      font-size: 1.05rem;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      margin: 0 0 14px;
-      color: var(--ink);
-    }
+    h2 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 14px; color: var(--ink); }
 
     button {
       border: 1px solid var(--accent);
@@ -200,28 +178,11 @@
     }
 
     button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-
-    button.secondary {
-      background: var(--surface);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
+    button.secondary { background: var(--surface); color: var(--accent); border-color: var(--accent); }
     button.secondary:hover { background: rgba(0, 113, 227, 0.06); }
-
-    button.ghost {
-      background: var(--bg);
-      color: var(--ink);
-      border-color: var(--border-soft);
-    }
-
+    button.ghost { background: var(--bg); color: var(--ink); border-color: var(--border-soft); }
     button.ghost:hover { background: #e8e8ed; }
-
-    button.danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-color: var(--danger-border);
-    }
+    button.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
 
     .mini-btn {
       padding: 6px 11px;
@@ -234,19 +195,8 @@
 
     .mini-btn:hover { background: var(--bg); border-color: var(--border); }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin: 12px 0;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin: 12px 0;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 12px 0; }
 
     label {
       display: flex;
@@ -261,11 +211,8 @@
       border: 1px solid var(--border-soft);
     }
 
-    input[type="color"] {
-      height: 38px;
-      padding: 2px 4px;
-      cursor: pointer;
-    }
+    .required-box { border-color: var(--accent); background: rgba(0, 113, 227, 0.03); }
+    input[type="color"] { height: 38px; padding: 2px 4px; cursor: pointer; }
 
     textarea, input, select {
       border: 1px solid var(--border);
@@ -287,26 +234,9 @@
     textarea { min-height: 116px; resize: vertical; line-height: 1.5; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
 
-    .color-swatches {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin: 8px 0 12px;
-    }
-
-    .swatch-btn {
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border-radius: 6px;
-      border: 2px solid var(--surface);
-      box-shadow: 0 0 0 1px var(--border);
-    }
-
-    .swatch-btn.active {
-      box-shadow: 0 0 0 2px var(--accent);
-    }
+    .color-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
+    .swatch-btn { width: 28px; height: 28px; padding: 0; border-radius: 6px; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); }
+    .swatch-btn.active { box-shadow: 0 0 0 2px var(--accent); }
 
     .mode-switch-row {
       display: flex;
@@ -523,7 +453,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.5</span>
+        <span class="brand-tag">v. 0.7</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -546,7 +476,7 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Direkt als PDF (liniert, kariert oder blanko) ohne Vorlagen-Datei exportieren – oder optional als Container.</div>
+            <div class="home-card-desc">Mit Pflicht-Vorlage (<code>.goodnotes</code> / ZIP) exportieren – mittig auf liniertem, kariertem oder blanko Papier, mit reduzierter Segmentzahl.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
@@ -569,10 +499,10 @@
       <div class="home-tutorial">
         <h2>So funktioniert Qlymph (Tutorial)</h2>
         <ol class="tutorial-list">
+          <li><b>Vorlage einfügen (Pflicht):</b> Wähle beim Erstellen immer eine <code>.goodnotes</code>- oder ZIP-Vorlagendatei aus.</li>
           <li><b>Handschrift trainieren:</b> Unter <em>Eigene Handschrift</em> deine Zeichen im 4×4-Raster zeichnen und lokal speichern.</li>
-          <li><b>Papier &amp; Farbe wählen:</b> Liniertes Papier, Kästchen oder Blanko wählen sowie Stift- und Linienfarbe festlegen.</li>
-          <li><b>Direkt als PDF exportieren:</b> Du brauchst <strong>keine</strong> Vorlagen-Datei mehr. Ein optionaler Container-Export bleibt trotzdem verfügbar.</li>
-          <li><b>Sichern:</b> Blätter und Verlauf regelmäßig als JSON-Backup exportieren.</li>
+          <li><b>Papier &amp; Farbe wählen:</b> Liniertes Papier (Schrift sitzt mittig auf den Linien), Kästchen oder Blanko sowie Stift- und Linienfarbe wählen.</li>
+          <li><b>Exportieren &amp; sichern:</b> Container-Export starten und Blätter/Verlauf regelmäßig sichern.</li>
         </ol>
       </div>
     </section>
@@ -580,20 +510,25 @@
     <!-- 2. NEUE SEITE ERSTELLEN -->
     <section id="pageView" class="hidden">
       <div class="panel card">
-        <h2>Papier, Farbe, Schreibfeder &amp; Modus</h2>
+        <h2>Vorlage (Pflicht), Papier, Farbe &amp; Modus</h2>
+
+        <label class="required-box">
+          0. Vorlage-Datei (.goodnotes / ZIP) — Pflicht für Container-Export
+          <input id="tplFile" type="file" accept=".goodnotes,.zip" required />
+        </label>
 
         <div class="grid-3">
           <label>
             1. Papierart
             <select id="paperStyle">
-              <option value="lined" selected>Liniert (Schulheft)</option>
+              <option value="lined" selected>Liniert (mittig auf Linie)</option>
               <option value="grid">Kariert (4×4 / Raster)</option>
               <option value="blank">Blanko</option>
             </select>
           </label>
           <label>
             2. Linienabstand (pt)
-            <input id="lineSpacing" type="number" value="32" min="18" max="64" step="1" />
+            <input id="lineSpacing" type="number" value="44" min="24" max="80" step="1" />
           </label>
           <label>
             3. Vorlage (Zeichen)
@@ -639,7 +574,7 @@
           <button type="button" class="swatch-btn" data-color="#4b5563" style="background:#4b5563;" title="Grau"></button>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-3">
           <label>
             7. Schriftgröße (pt)
             <input id="penSize" type="number" value="26" min="10" max="90" step="0.5" />
@@ -648,10 +583,14 @@
             8. Stiftdicke (pt)
             <input id="strokeWidth" type="number" value="2.6" min="0.8" max="10" step="0.2" />
           </label>
+          <label>
+            9. Glättungs-Toleranz (px)
+            <input id="simplifyTol" type="number" value="1.6" min="0.4" max="5" step="0.2" />
+          </label>
         </div>
 
         <div class="mode-switch-row">
-          <span class="mode-switch-label">9. Eingabe-Modus</span>
+          <span class="mode-switch-label">10. Eingabe-Modus</span>
           <div class="segmented-switch" role="group" aria-label="Text, Vokabeln oder PDF">
             <button type="button" id="modeTextBtn" class="active">Text</button>
             <button type="button" id="modeVocabBtn">Vokabeln</button>
@@ -670,12 +609,12 @@
         </div>
 
         <label style="margin-top:6px;">
-          10. Titel des Blattes (optional für Speichern)
+          11. Titel des Blattes (optional für Speichern)
           <input id="pageTitleInput" type="text" placeholder="z. B. Englisch Unit 2 oder Aufsatz" />
         </label>
 
         <label id="textInputLabel" style="margin-top:10px;">
-          11. Inhalt eingeben (immer auf Linie, Trennstrich bei Wortumbruch)
+          12. Inhalt eingeben (sitzt mittig auf der Linie, Trennstrich bei Wortumbruch)
           <textarea id="textInput">Der Hund läuft schnell über den Hof.
 Wie geht es dir heute?</textarea>
         </label>
@@ -698,27 +637,12 @@ Wie geht es dir heute?</textarea>
         </div>
 
         <div class="toolbar" style="margin-top:16px;">
-          <button id="exportPdfBtn" type="button">Als PDF exportieren (ohne Vorlage)</button>
-          <button id="exportSelectedPdfBtn" type="button" class="secondary">Ausgewählte Blätter als PDF</button>
+          <button id="buildBtn" type="button">Als Container exportieren (Pflicht-Vorlage)</button>
+          <button id="exportSelectedPagesBtn" type="button" class="secondary">Ausgewählte als Container</button>
+          <button id="exportPdfBtn" type="button" class="ghost">Zusatz: Direkt als PDF</button>
         </div>
 
-        <details style="margin-top:12px;">
-          <summary style="cursor:pointer; font-size:0.84rem; color:var(--ink-secondary); font-weight:500;">
-            Optional: Container-Export mit Vorlagen-Datei (.goodnotes / ZIP)
-          </summary>
-          <div style="margin-top:10px;">
-            <label>
-              Vorlage-Datei auswählen (nur für Container-Export nötig)
-              <input id="tplFile" type="file" accept=".goodnotes,.zip" />
-            </label>
-            <div class="toolbar" style="margin-top:10px;">
-              <button id="buildBtn" type="button" class="ghost">Aktuelles Blatt als Container</button>
-              <button id="exportSelectedPagesBtn" type="button" class="ghost">Ausgewählte als Container</button>
-            </div>
-          </div>
-        </details>
-
-        <div class="status" id="status">Bereit.</div>
+        <div class="status" id="status">Bereit. Bitte .goodnotes-Vorlage für Container-Export wählen.</div>
       </div>
 
       <div class="panel card">
@@ -830,7 +754,7 @@ Wie geht es dir heute?</textarea>
       <button type="button" id="saveSettingsBtn">Standards übernehmen</button>
       <div class="drawer-note">
         <b>Lokaler Speicher:</b> Handschriften, Blätter und Verlauf bleiben im Browser (<code>localStorage</code>). Für den PDF-Import wird <code>pdf.js</code> von Cloudflare CDN geladen.<br /><br />
-        <b>Hinweis:</b> Unabhängiges Hobby-Projekt ohne offizielle Verbindung zu Drittanbietern oder Markeninhabern. Der PDF-Export funktioniert komplett ohne Vorlagen-Datei.
+        <b>Hinweis:</b> Unabhängiges Hobby-Projekt ohne offizielle Verbindung zu Drittanbietern oder Markeninhabern. Für den Container-Export ist eine Vorlagendatei erforderlich.
       </div>
     </div>
   </aside>
@@ -877,6 +801,7 @@ Wie geht es dir heute?</textarea>
     let contentMode = 'text';
     let previewPageIndex = 0;
     let cachedPreviewData = null;
+    let previewTimer = null;
     let pdfPlacements = [];
     let pdfPageCount = 0;
     let pdfFileName = '';
@@ -1065,10 +990,7 @@ Wie geht es dir heute?</textarea>
         if (!raw) return;
         const s = JSON.parse(raw);
         if (s.paperStyle) document.getElementById('paperStyle').value = s.paperStyle;
-        if (s.penColor) {
-          document.getElementById('penColor').value = s.penColor;
-          syncSwatchActive(s.penColor);
-        }
+        if (s.penColor) { document.getElementById('penColor').value = s.penColor; syncSwatchActive(s.penColor); }
         if (Number.isFinite(Number(s.penSize))) document.getElementById('penSize').value = Number(s.penSize);
         if (Number.isFinite(Number(s.strokeWidth))) document.getElementById('strokeWidth').value = Number(s.strokeWidth);
         if (s.penStyle && PEN_PRESETS[s.penStyle]) document.getElementById('penStyle').value = s.penStyle;
@@ -1136,7 +1058,7 @@ Wie geht es dir heute?</textarea>
         title: pageObj.title || 'Unbenanntes Blatt',
         preset: pageObj.preset || 'de_print',
         paperStyle: pageObj.paperStyle || 'lined',
-        lineSpacing: pageObj.lineSpacing || 32,
+        lineSpacing: pageObj.lineSpacing || 44,
         penColor: pageObj.penColor || '#1d1d1f',
         lineColor: pageObj.lineColor || '#9cb3d9',
         penStyle: pageObj.penStyle || 'fountain',
@@ -1160,9 +1082,7 @@ Wie geht es dir heute?</textarea>
       });
     });
 
-    document.getElementById('penColor').addEventListener('input', e => {
-      syncSwatchActive(e.target.value);
-    });
+    document.getElementById('penColor').addEventListener('input', e => syncSwatchActive(e.target.value));
 
     function getActivePagePreset() { return document.getElementById('templatePresetSelect').value || 'de_print'; }
     function getActiveTrainerPreset() { return document.getElementById('trainerPresetSelect').value || 'de_print'; }
@@ -1327,7 +1247,7 @@ Wie geht es dir heute?</textarea>
       document.getElementById('pageTitleInput').value = page.title || '';
       document.getElementById('templatePresetSelect').value = preset;
       document.getElementById('paperStyle').value = page.paperStyle || 'lined';
-      document.getElementById('lineSpacing').value = page.lineSpacing || 32;
+      document.getElementById('lineSpacing').value = page.lineSpacing || 44;
       document.getElementById('penColor').value = page.penColor || '#1d1d1f';
       syncSwatchActive(page.penColor || '#1d1d1f');
       document.getElementById('lineColor').value = page.lineColor || '#9cb3d9';
@@ -1347,7 +1267,7 @@ Wie geht es dir heute?</textarea>
       const pageObj = {
         id: newId, title, preset: getActivePagePreset(),
         paperStyle: document.getElementById('paperStyle').value || 'lined',
-        lineSpacing: Number(document.getElementById('lineSpacing').value) || 32,
+        lineSpacing: Number(document.getElementById('lineSpacing').value) || 44,
         penColor: document.getElementById('penColor').value || '#1d1d1f',
         lineColor: document.getElementById('lineColor').value || '#9cb3d9',
         penStyle: document.getElementById('penStyle').value || 'fountain',
@@ -1460,28 +1380,23 @@ Wie geht es dir heute?</textarea>
     function drawPaperBackground(ctx, width, height, opts) {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, width, height);
-
       if (opts.paperStyle === 'blank') return;
 
       ctx.save();
       ctx.strokeStyle = opts.lineColor || '#9cb3d9';
 
       if (opts.paperStyle === 'grid') {
-        const step = Math.max(18, opts.lineSpacing || 29.4);
+        const step = Math.max(20, opts.lineSpacing || 32);
         ctx.globalAlpha = 0.35;
         ctx.lineWidth = 1;
-        for (let x = 0; x <= width; x += step) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
-        }
-        for (let y = 0; y <= height; y += step) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
-        }
+        for (let x = 0; x <= width; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+        for (let y = 0; y <= height; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
       } else {
-        // Liniertes Schulheft-Papier + linker Rand
-        const gap = Math.max(20, opts.lineSpacing || 32);
-        ctx.globalAlpha = 0.55;
-        ctx.lineWidth = 1;
-        for (let y = opts.startY + opts.fontSize * 0.85; y < height - 20; y += gap) {
+        const gap = opts.lineGap;
+        const firstBaselineY = opts.startY + opts.fontSize;
+        ctx.globalAlpha = 0.58;
+        ctx.lineWidth = 1.1;
+        for (let y = firstBaselineY; y < height - 16; y += gap) {
           ctx.beginPath(); ctx.moveTo(28, y); ctx.lineTo(width - 28, y); ctx.stroke();
         }
         ctx.globalAlpha = 0.45;
@@ -1642,10 +1557,38 @@ Wie geht es dir heute?</textarea>
       return { custom, total };
     }
 
-    function sampleQuadraticCurve(p0, p1, p2, steps = 6) {
+    function sampleQuadraticCurve(p0, p1, p2, steps = 3) {
       const out = [];
       for (let i = 0; i <= steps; i++) { const t = i / steps, inv = 1 - t; out.push([inv * inv * p0[0] + 2 * inv * t * p1[0] + t * t * p2[0], inv * inv * p0[1] + 2 * inv * t * p1[1] + t * t * p2[1]]); }
       return out;
+    }
+
+    function perpDistSq(pt, a, b) {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return (pt.x - a.x) ** 2 + (pt.y - a.y) ** 2;
+      const t = Math.max(0, Math.min(1, ((pt.x - a.x) * dx + (pt.y - a.y) * dy) / lenSq));
+      return (pt.x - (a.x + t * dx)) ** 2 + (pt.y - (a.y + t * dy)) ** 2;
+    }
+
+    // Ramer-Douglas-Peucker Ausdünnung: behält Rundungen, entfernt überflüssige Zwischenpunkte
+    function simplifyStrokePoints(pts, tolerance = 1.6) {
+      if (!Array.isArray(pts) || pts.length <= 2) return pts || [];
+      const tolSq = tolerance * tolerance;
+      function rdp(start, end) {
+        let maxDistSq = 0, idx = -1;
+        for (let i = start + 1; i < end; i++) {
+          const dSq = perpDistSq(pts[i], pts[start], pts[end]);
+          if (dSq > maxDistSq) { maxDistSq = dSq; idx = i; }
+        }
+        if (idx !== -1 && maxDistSq > tolSq) {
+          const left = rdp(start, idx);
+          const right = rdp(idx, end);
+          return left.slice(0, -1).concat(right);
+        }
+        return [pts[start], pts[end]];
+      }
+      return rdp(0, pts.length - 1);
     }
 
     function polylineToSmoothPoints(poly, scale, curX, curY) {
@@ -1654,20 +1597,23 @@ Wie geht es dir heute?</textarea>
       const smooth = [pts[0]];
       for (let i = 1; i < pts.length - 1; i++) {
         const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-        smooth.push(...sampleQuadraticCurve(smooth[smooth.length - 1], pts[i], [mx, my], 5).slice(1));
+        smooth.push(...sampleQuadraticCurve(smooth[smooth.length - 1], pts[i], [mx, my], 3).slice(1));
       }
-      smooth.push(pts[pts.length - 1]); return smooth;
+      smooth.push(pts[pts.length - 1]);
+      return smooth;
     }
 
     function getCurrentLayoutOpts(override = null) {
       const fontSize = Math.max(10, Number(override?.penSize ?? document.getElementById('penSize').value) || 26);
       const strokeWidth = Math.max(0.8, Number(override?.strokeWidth ?? document.getElementById('strokeWidth').value) || 2.6);
+      const simplifyTol = Math.max(0.2, Number(override?.simplifyTol ?? document.getElementById('simplifyTol').value) || 1.6);
       const penPreset = PEN_PRESETS[override?.penStyle ?? document.getElementById('penStyle').value] || PEN_PRESETS.fountain;
       const paperStyle = override?.paperStyle ?? document.getElementById('paperStyle').value ?? 'lined';
-      const lineSpacing = Math.max(18, Number(override?.lineSpacing ?? document.getElementById('lineSpacing').value) || Number((fontSize * 1.45).toFixed(2)));
+      const rawSpacing = Math.max(24, Number(override?.lineSpacing ?? document.getElementById('lineSpacing').value) || 44);
+      const lineGap = Math.max(rawSpacing, fontSize * 1.45);
       const penColor = override?.penColor ?? document.getElementById('penColor').value ?? '#1d1d1f';
       const lineColor = override?.lineColor ?? document.getElementById('lineColor').value ?? '#9cb3d9';
-      return { fontSize, strokeWidth, penPreset, paperStyle, lineSpacing, penColor, lineColor, lineGap: lineSpacing, startX: FIXED_START_X, startY: FIXED_START_Y, maxWidth: FIXED_MAX_WIDTH, pageHeight: FIXED_PAGE_HEIGHT };
+      return { fontSize, strokeWidth, simplifyTol, penPreset, paperStyle, lineSpacing: rawSpacing, penColor, lineColor, lineGap, startX: FIXED_START_X, startY: FIXED_START_Y, maxWidth: FIXED_MAX_WIDTH, pageHeight: FIXED_PAGE_HEIGHT };
     }
 
     function measureWordWidth(word, scale, isCursive, presetKey, spacingMult = 1) {
@@ -1712,7 +1658,11 @@ Wie geht es dir heute?</textarea>
         for (const ch of item.text) {
           if (ch === ' ') { curX += 4.2 * scale; continue; }
           const g = pickRandomGlyph(ch, presetKey);
-          for (const poly of g.s) if (poly.length) strokes.push(polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y })));
+          for (const poly of g.s) {
+            if (!poly.length) continue;
+            const rawPts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
+            strokes.push(simplifyStrokePoints(rawPts, opts.simplifyTol));
+          }
           curX += (g.w + (cursive ? 0.4 : 1.4 * spacingMult)) * scale;
         }
       }
@@ -1754,13 +1704,16 @@ Wie geht es dir heute?</textarea>
           const yPageOffset = page * opts.pageHeight, baseLineY = curY + 10 * scale;
           if (cursive && prevExit && prevExit.page === page && ALL_LOWER_SET.has(ch)) {
             const entryX = curX + 0.5 * scale, entryY = curY + 7.2 * scale;
-            strokes.push(sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 6).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y })));
+            const connPts = sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 3).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
+            strokes.push(simplifyStrokePoints(connPts, opts.simplifyTol));
           }
           let lastPt = null;
           for (const poly of g.s) {
             if (!poly.length) continue;
-            const pts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
-            strokes.push(pts); lastPt = pts[pts.length - 1];
+            const rawPts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
+            const simpPts = simplifyStrokePoints(rawPts, opts.simplifyTol);
+            strokes.push(simpPts);
+            lastPt = simpPts[simpPts.length - 1];
           }
           prevExit = (cursive && ALL_LOWER_SET.has(ch) && lastPt) ? { page, x: lastPt.x, y: lastPt.y } : null;
           curX += adv;
@@ -1780,28 +1733,30 @@ Wie geht es dir heute?</textarea>
       pCanvas.width = 850; pCanvas.height = Math.round(opts.pageHeight);
       drawPaperBackground(pCtx, pCanvas.width, pCanvas.height, opts);
 
-      for (const st of strokes) if (st.length && st[0].page === previewPageIndex) drawStyledStroke(pCtx, st.map(p => [p.x, p.y]), opts.strokeWidth, opts.penPreset, opts.penColor);
+      let segTotal = 0;
+      for (const st of strokes) {
+        if (st.length > 1) segTotal += st.length - 1;
+        if (st.length && st[0].page === previewPageIndex) drawStyledStroke(pCtx, st.map(p => [p.x, p.y]), opts.strokeWidth, opts.penPreset, opts.penColor);
+      }
 
       const presetKey = getActivePagePreset(), match = countCustomMatches(text, presetKey);
       const paperLabel = opts.paperStyle === 'grid' ? 'Kariert' : (opts.paperStyle === 'blank' ? 'Blanko' : 'Liniert');
       document.getElementById('previewMeta').textContent =
-        `Qlymph Vorschau (${paperLabel}, ${PRESET_LABELS[presetKey]}, ${opts.penPreset.label}, Eigene: ${match.custom}/${match.total}) · Seite ${previewPageIndex + 1} von ${totalPages}`;
+        `Qlymph Vorschau (${paperLabel}, ${PRESET_LABELS[presetKey]}, ${segTotal} Segmente, Eigene: ${match.custom}/${match.total}) · Seite ${previewPageIndex + 1} von ${totalPages}`;
     }
 
-    ['textInput', 'penSize', 'strokeWidth', 'templatePresetSelect', 'penStyle', 'paperStyle', 'lineSpacing', 'penColor', 'lineColor'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => renderPreview(true));
+    function schedulePreviewUpdate() {
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(() => renderPreview(true), 120);
+    }
+
+    ['textInput', 'penSize', 'strokeWidth', 'simplifyTol', 'templatePresetSelect', 'penStyle', 'paperStyle', 'lineSpacing', 'penColor', 'lineColor'].forEach(id => {
+      document.getElementById(id).addEventListener('input', schedulePreviewUpdate);
       document.getElementById(id).addEventListener('change', () => renderPreview(true));
     });
     document.getElementById('prevPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.max(0, previewPageIndex - 1); renderPreview(false); });
     document.getElementById('nextPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.min((cachedPreviewData?.totalPages || 1) - 1, previewPageIndex + 1); renderPreview(false); });
     document.getElementById('rerollPreviewBtn').addEventListener('click', () => renderPreview(true));
-
-    // Direkter PDF-Export ohne Vorlagen-Datei (JPEG-Seiten in sauberem PDF 1.4)
-    function hexToRgb01(hex) {
-      const clean = (hex || '#1d1d1f').replace('#', '');
-      const n = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16) || 0;
-      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-    }
 
     function canvasToJpegBytes(canvas, quality = 0.92) {
       const dataUrl = canvas.toDataURL('image/jpeg', quality);
@@ -1812,84 +1767,46 @@ Wie geht es dir heute?</textarea>
     }
 
     function buildPdfFromPageCanvases(canvases, ptWidth = 595.28, ptHeight = 841.89) {
-      const enc = new TextEncoder();
-      const parts = [];
-      const offsets = [0];
+      const enc = new TextEncoder(), parts = [], offsets = [0];
       let lengthSoFar = 0;
-
-      function pushStr(s) {
-        const b = enc.encode(s);
-        parts.push(b);
-        lengthSoFar += b.length;
-      }
-      function pushBytes(b) {
-        parts.push(b);
-        lengthSoFar += b.length;
-      }
+      const pushStr = s => { const b = enc.encode(s); parts.push(b); lengthSoFar += b.length; };
+      const pushBytes = b => { parts.push(b); lengthSoFar += b.length; };
 
       pushStr('%PDF-1.4\n');
-      const catalogId = 1, pagesId = 2;
-      const pageObjs = [];
+      const catalogId = 1, pagesId = 2, pageObjs = [];
       let nextId = 3;
-
       const prepared = canvases.map(c => ({ w: c.width, h: c.height, jpg: canvasToJpegBytes(c, 0.92) }));
-      for (const p of prepared) {
-        const imgId = nextId++;
-        const contentId = nextId++;
-        const pageId = nextId++;
-        pageObjs.push({ imgId, contentId, pageId, ...p });
-      }
+      for (const p of prepared) { pageObjs.push({ imgId: nextId++, contentId: nextId++, pageId: nextId++, ...p }); }
 
-      function beginObj(id) { offsets[id] = lengthSoFar; pushStr(`${id} 0 obj\n`); }
-      function endObj() { pushStr('endobj\n'); }
+      const beginObj = id => { offsets[id] = lengthSoFar; pushStr(`${id} 0 obj\n`); };
+      const endObj = () => pushStr('endobj\n');
 
-      beginObj(catalogId);
-      pushStr(`<< /Type /Catalog /Pages ${pagesId} 0 R >>\n`);
-      endObj();
+      beginObj(catalogId); pushStr(`<< /Type /Catalog /Pages ${pagesId} 0 R >>\n`); endObj();
+      beginObj(pagesId); pushStr(`<< /Type /Pages /Kids [${pageObjs.map(p => `${p.pageId} 0 R`).join(' ')}] /Count ${pageObjs.length} >>\n`); endObj();
 
-      beginObj(pagesId);
-      pushStr(`<< /Type /Pages /Kids [${pageObjs.map(p => `${p.pageId} 0 R`).join(' ')}] /Count ${pageObjs.length} >>\n`);
-      endObj();
-
-      for (const p of prepared.map((x, idx) => ({ ...x, ...pageObjs[idx] }))) {
+      for (const p of pageObjs) {
         beginObj(p.imgId);
         pushStr(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);
-        pushBytes(p.jpg);
-        pushStr('\nendstream\n');
-        endObj();
-
-        const contentStream = `q ${ptWidth.toFixed(2)} 0 0 ${ptHeight.toFixed(2)} 0 0 cm /Im${p.imgId} Do Q\n`;
-        beginObj(p.contentId);
-        pushStr(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\n`);
-        endObj();
-
-        beginObj(p.pageId);
-        pushStr(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${ptWidth.toFixed(2)} ${ptHeight.toFixed(2)}] /Resources << /XObject << /Im${p.imgId} ${p.imgId} 0 R >> >> /Contents ${p.contentId} 0 R >>\n`);
-        endObj();
+        pushBytes(p.jpg); pushStr('\nendstream\n'); endObj();
+        const cs = `q ${ptWidth.toFixed(2)} 0 0 ${ptHeight.toFixed(2)} 0 0 cm /Im${p.imgId} Do Q\n`;
+        beginObj(p.contentId); pushStr(`<< /Length ${cs.length} >>\nstream\n${cs}endstream\n`); endObj();
+        beginObj(p.pageId); pushStr(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${ptWidth.toFixed(2)} ${ptHeight.toFixed(2)}] /Resources << /XObject << /Im${p.imgId} ${p.imgId} 0 R >> >> /Contents ${p.contentId} 0 R >>\n`); endObj();
       }
 
-      const xrefStart = lengthSoFar;
-      const totalObjs = nextId - 1;
+      const xrefStart = lengthSoFar, totalObjs = nextId - 1;
       pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
-      for (let i = 1; i <= totalObjs; i++) {
-        pushStr(`${String(offsets[i] || 0).padStart(10, '0')} 00000 n \n`);
-      }
+      for (let i = 1; i <= totalObjs; i++) pushStr(`${String(offsets[i] || 0).padStart(10, '0')} 00000 n \n`);
       pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
-
       return new Blob(parts, { type: 'application/pdf' });
     }
 
     function renderPagesToCanvases(strokes, totalPages, opts) {
       const canvases = [];
       for (let p = 0; p < totalPages; p++) {
-        const c = document.createElement('canvas');
-        c.width = 850;
-        c.height = Math.round(opts.pageHeight);
+        const c = document.createElement('canvas'); c.width = 850; c.height = Math.round(opts.pageHeight);
         const ctx = c.getContext('2d');
         drawPaperBackground(ctx, c.width, c.height, opts);
-        for (const st of strokes) {
-          if (st.length && st[0].page === p) drawStyledStroke(ctx, st.map(pt => [pt.x, pt.y]), opts.strokeWidth, opts.penPreset, opts.penColor);
-        }
+        for (const st of strokes) if (st.length && st[0].page === p) drawStyledStroke(ctx, st.map(pt => [pt.x, pt.y]), opts.strokeWidth, opts.penPreset, opts.penColor);
         canvases.push(c);
       }
       return canvases;
@@ -1906,34 +1823,10 @@ Wie geht es dir heute?</textarea>
       const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
       const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
       const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
-      const canvases = renderPagesToCanvases(strokes, totalPages, opts);
-      const blob = buildPdfFromPageCanvases(canvases);
-      const title = document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey];
-      downloadBlob(blob, `qlymph_${presetKey}_${opts.paperStyle}.pdf`);
-      recordHistory('PDF Export', { title, preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: contentMode === 'pdf' ? `[PDF: ${pdfFileName}]` : document.getElementById('textInput').value });
-      const match = countCustomMatches(text, presetKey);
-      const [r, g, b] = hexToRgb01(opts.penColor);
-      status.textContent = `PDF exportiert (ohne Vorlage)!\nPapier: ${opts.paperStyle} | Farbe: rgb(${r},${g},${b}) | Seiten: ${totalPages} | Eigene: ${match.custom}/${match.total}`;
+      downloadBlob(buildPdfFromPageCanvases(renderPagesToCanvases(strokes, totalPages, opts)), `qlymph_${presetKey}_${opts.paperStyle}.pdf`);
+      status.textContent = `Zusatz-PDF exportiert (${totalPages} Seiten).`;
     });
 
-    document.getElementById('exportSelectedPdfBtn').addEventListener('click', () => {
-      const status = document.getElementById('status');
-      const pagesToExport = savedPages.filter(p => selectedPageIds.has(p.id));
-      if (!pagesToExport.length) { status.textContent = 'Bitte unten mindestens ein gespeichertes Blatt auswählen.'; return; }
-      const allCanvases = [];
-      for (const page of pagesToExport) {
-        const presetKey = PRESET_KEYS.includes(page.preset) ? page.preset : 'de_print';
-        const mode = page.contentMode || 'text';
-        const text = mode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText(page.text || '', mode);
-        const opts = getCurrentLayoutOpts(page);
-        const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0, mode);
-        allCanvases.push(...renderPagesToCanvases(strokes, totalPages, opts));
-      }
-      downloadBlob(buildPdfFromPageCanvases(allCanvases), `qlymph_multi_${pagesToExport.length}_seiten.pdf`);
-      status.textContent = `Mehrfach-PDF exportiert (${allCanvases.length} Seiten aus ${pagesToExport.length} Blättern).`;
-    });
-
-    // Optionaler Container-Export (nur wenn Vorlagen-Datei gewählt)
     function concatBytes(arrays) { const out = new Uint8Array(arrays.reduce((s, a) => s + a.length, 0)); let off = 0; for (const a of arrays) { out.set(a, off); off += a.length; } return out; }
     function genUUID() { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16).toUpperCase(); }); }
 
@@ -2009,19 +1902,21 @@ Wie geht es dir heute?</textarea>
 
     document.getElementById('buildBtn').addEventListener('click', async () => {
       const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
-      if (!file) { status.textContent = 'Für den Container-Export bitte eine Vorlage wählen – oder oben „Als PDF exportieren“ nutzen.'; return; }
+      if (!file) { status.textContent = 'Pflichtfeld fehlt: Bitte zuerst eine .goodnotes- oder ZIP-Vorlage einfügen.'; return; }
       try {
         const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
         const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
         const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
-        const segCount = await exportStrokesToContainer(file, strokes, `qlymph_${presetKey}_v05.goodnotes`);
-        status.textContent = `Container-Export fertig! Seiten: ${totalPages} | Segmente: ${segCount}`;
+        const segCount = await exportStrokesToContainer(file, strokes, `qlymph_${presetKey}_v07.goodnotes`);
+        recordHistory('Container Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: contentMode === 'pdf' ? `[PDF: ${pdfFileName}]` : document.getElementById('textInput').value });
+        const warn = segCount > 25000 ? '\nHinweis: Sehr viele Segmente – bei langen Texten Toleranz auf 2.2–3.0 erhöhen.' : '';
+        status.textContent = `Container-Export fertig! Seiten: ${totalPages} | Segmente: ${segCount}${warn}`;
       } catch (err) { status.textContent = 'Fehler: ' + err.message; }
     });
 
     document.getElementById('exportSelectedPagesBtn').addEventListener('click', async () => {
       const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
-      if (!file) { status.textContent = 'Für den Container-Export bitte eine Vorlage wählen – oder „Ausgewählte Blätter als PDF“ nutzen.'; return; }
+      if (!file) { status.textContent = 'Pflichtfeld fehlt: Bitte zuerst eine .goodnotes- oder ZIP-Vorlage einfügen.'; return; }
       const pagesToExport = savedPages.filter(p => selectedPageIds.has(p.id));
       if (!pagesToExport.length) { status.textContent = 'Bitte unten mindestens ein gespeichertes Blatt auswählen.'; return; }
       try {
@@ -2033,15 +1928,12 @@ Wie geht es dir heute?</textarea>
           const res = textToPagedStrokes(text, opts, presetKey, pageOffset, mode);
           combinedStrokes.push(...res.strokes); pageOffset = res.nextPageOffset;
         }
-        const segCount = await exportStrokesToContainer(file, combinedStrokes, `qlymph_multi_${pagesToExport.length}_v05.goodnotes`);
+        const segCount = await exportStrokesToContainer(file, combinedStrokes, `qlymph_multi_${pagesToExport.length}_v07.goodnotes`);
         status.textContent = `Mehrfach-Container fertig! Seiten: ${pageOffset} | Segmente: ${segCount}`;
       } catch (err) { status.textContent = 'Fehler beim Mehrfach-Export: ' + err.message; }
     });
 
-    window.addEventListener('hashchange', () => {
-      navigateTo(window.location.hash.replace(/^#/, '') || 'home', false);
-    });
-
+    window.addEventListener('hashchange', () => navigateTo(window.location.hash.replace(/^#/, '') || 'home', false));
     navigateTo(window.location.hash.replace(/^#/, '') || 'home', false);
   </script>
 </body>
