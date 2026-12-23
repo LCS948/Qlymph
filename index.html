@@ -7,7 +7,7 @@
 <meta name="robots"  content="noindex,nofollow">
 <meta name="theme-color" content="#f7f6f0">
 <meta name="description" content="Schreibe einen Text, gestalte deine Handschrift und exportiere dein Blatt lokal als Goodnotes-Datei oder PDF.">
-<title>Qlymph · Schreibstudio – Testversion 0.065</title>
+<title>Qlymph · Schreibstudio – Testversion 0.066</title>
 <style>
 :root{--ink:#172f2c;--green:#006552;--deep:#06483e;--soft:#e0f1e9;--line:#d8e0db;--muted:#50645f;--cream:#f7f6f0;--gold:#ffda8b}
 *{box-sizing:border-box}
@@ -108,16 +108,66 @@ footer{padding-block:24px 44px;border-top:1px solid var(--line);margin-top:30px;
 #home article h2,#trainer h2,#settings h2{margin-bottom:12px}
 @media(max-width:980px){nav,main,footer{padding-inline:18px}.stage{gap:14px;grid-template-columns:1fr 1fr}.stage article{padding:16px}nav button{padding:8px 9px}.brand{font-size:26px}}
 @media(max-width:760px){.brand{width:100%;margin-bottom:6px}nav{gap:1px}nav button{font-size:13px;padding:7px 8px;min-height:39px}nav,main,footer{padding-inline:13px}.stage{display:flex;flex-direction:column}.stage article{width:100%}#previewBox{position:static}#viewport{max-height:40vh}.intro{margin:22px 4px 18px}.intro p{font-size:15px}article{padding:16px}#quick{grid-template-columns:1fr}.grid{gap:9px}.pad b{width:100%}#trainer{margin:16px auto}textarea{min-height:132px}}
+nav .brand,nav .brand:hover{background:none;color:var(--ink);border:none;padding:0 10px 0 0}
+#home{max-width:1156px}
+.welcome{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;padding:clamp(24px,4vw,60px);border-radius:26px;overflow:hidden;background:radial-gradient(circle at 85% 22%,#206858,transparent 58%),#073f35;color:#fffdf5}
+.welcome h1{font-size:clamp(35px,4.7vw,64px);margin:18px 0;letter-spacing:-.037em}
+.welcome h1 em{color:#ffdc95}
+.welcome p{font-size:17px;max-width:400px;color:#dfede6}
+.welcome .row{margin:26px 0 0}
+.welcome button{background:transparent;color:white;border:1px solid #ffffff80;min-height:50px}
+.welcome button.primary{background:#ffdf9f;color:#163d34;border:none}
+.welcome button:hover{background:white;color:var(--deep)}
+.overline{font:700 11px system-ui;letter-spacing:.2em;color:#e3efe8}
+.desk{position:relative;min-height:290px;display:grid;place-items:center}
+.slip{position:absolute;width:74%;aspect-ratio:640/490;border-radius:8px;box-shadow:0 15px 28px #001e2455;overflow:hidden}
+.slip.black{background:#22262c;transform:translate(6%,-4%) rotate(13deg)}
+.slip.yellow{background:#fff0b5;transform:translate(-5%,3%) rotate(-12deg)}
+.slip.white{background:repeating-linear-gradient(#fffefa 0 10.77%,#d1e2ee 10.77% 11.02%);transform:rotate(-3deg)}
+.slip canvas{width:100%;display:block}
+.homehead{margin:34px 0 16px}
+.routes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.routes button{padding:21px;text-align:left;border-radius:18px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;border-color:var(--line)}
+.routes b{font-size:17px}.routes span{font-size:14px;font-weight:400;line-height:1.5;color:var(--muted)}
+.routes svg{fill:none;stroke:var(--green);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;width:44px;background:var(--soft);border-radius:13px;padding:10px;margin-bottom:10px}
+#paperPanel{margin-top:12px;padding-top:14px;border-top:1px solid var(--line)}
+.choices{display:flex;gap:7px;margin-top:8px}
+.choices button{flex:1;padding:8px;display:flex;justify-content:center;align-items:center;gap:7px}
+.choices i{display:inline-block;width:19px;height:22px;border-radius:4px;box-shadow:0 0 0 1px #172f2c40}
+.choices .on{box-shadow:inset 0 0 0 1.5px var(--green)}
+#paperOptions{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#paperOptions select{padding-inline:7px;font-size:15px}
+#paperNote{font-size:14px}
+#paperTitle{font-weight:650;color:var(--deep);margin-top:7px}
+@media(max-width:950px){.routes{grid-template-columns:1fr 1fr}#paperOptions{grid-template-columns:1fr 1fr}#paperOptions label:last-child{grid-column:1/-1}}
+@media(max-width:680px){.welcome{grid-template-columns:1fr}.desk{min-height:0;aspect-ratio:1.52;width:100%;max-width:320px;justify-self:center;margin:15px 0 0}.desk .slip{width:67%}.routes{gap:9px}.routes button{padding:13px}.routes b{font-size:15px}.routes span{font-size:13px}.welcome .row{gap:6px}.welcome button{padding:10px}.welcome p{font-size:15px}.choices button{font-size:13px;padding:6px}}
 </style>
 </head>
 <body>
 <header><nav aria-label="Hauptmenü">
-<div class="brand"><svg aria-hidden="true" viewBox="0 0 42 42"><rect width="42" height="42" rx="13" fill="#006552"/><path d="M33 31C27 30 17 20 15 26S27 32 30 19C33 5 15 7 11 19Q8 26 15 29" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/><circle cx="32" cy="31" r="3" fill="#ffda8b"/></svg>Qlymph <span class="tag">TESTVERSION</span></div>
-<button data-go="page">Schreiben</button><button data-go="trainer">Meine Handschrift</button><button data-go="history">Meine Blätter</button><button data-go="settings">Einstellungen</button><button data-go="home">Hilfe</button>
+<button class="brand" data-go="home" aria-label="Qlymph – zur Startseite"><svg aria-hidden="true" viewBox="0 0 42 42"><rect width="42" height="42" rx="13" fill="#006552"/><path d="M33 31C27 30 17 20 15 26S27 32 30 19C33 5 15 7 11 19Q8 26 15 29" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/><circle cx="32" cy="31" r="3" fill="#ffda8b"/></svg>Qlymph <span class="tag">TESTVERSION</span></button>
+<button data-go="home">Startseite</button><button data-go="page">Schreiben</button><button data-go="trainer">Meine Handschrift</button><button data-go="history">Meine Blätter</button><button data-go="settings">Einstellungen</button><button data-go="help">Hilfe</button>
 </nav></header>
 <main>
 <noscript>Bitte aktiviere JavaScript in deinem Browser, um Qlymph zu verwenden.</noscript>
-<section id="page">
+<section id="home">
+<div class="welcome">
+<div><span class="overline">DEIN SCHREIBSTUDIO</span>
+<h1>Deine Worte.<br><em>Deine Handschrift.</em></h1>
+<p>Tippe deinen Text, wähle das Papier und erstelle ein Blatt für Goodnotes.</p>
+<div class="row"><button class="primary" data-go="page">Zum Schreiben &nbsp; →</button><button data-go="help">So geht’s</button></div></div>
+<div class="desk" aria-hidden="true">
+<div class="slip black"></div><div class="slip yellow"></div><div class="slip white"><canvas width="640" height="490" id="hello"></canvas></div>
+</div></div>
+<div class="between homehead"><h2>Dein Arbeitsbereich</h2><small id="totals"></small></div>
+<div class="routes">
+<button data-go="trainer"><svg viewBox="0 0 24 24"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4M5 15l4 4"/></svg><b>Meine Handschrift</b><span>Buchstaben zeichnen oder eine Sicherung laden.</span></button>
+<button data-go="history"><svg viewBox="0 0 24 24"><path d="M7 3h13v15H7zM4 7v14h12M10 8h7M10 12h5"/></svg><b>Meine Blätter</b><span>Gespeicherte Texte und letzte Exporte öffnen.</span></button>
+<button data-go="settings"><svg viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><b>Einstellungen</b><span>Dein Lieblingspapier und deine Schrift festlegen.</span></button>
+<button data-go="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.2"/></svg><b>Hilfe</b><span>Von der ersten Vorlage bis zum Radieren.</span></button>
+</div>
+</section>
+<section id="page" hidden>
 <div class="intro"><h1>Vom Text zur <em>Handschrift<svg aria-hidden="true" viewBox="0 0 250 14" preserveAspectRatio="none"><path d="M3 11Q114 -4 246 7Q115 3 28 13" fill="#e1a236"/></svg></em></h1>
 <p>Ersetze den Beispieltext und sieh direkt, wie dein Blatt aussieht.</p></div>
 <div class="stage">
@@ -133,24 +183,32 @@ und probiere sie gleich aus.</textarea>
 <div class="grid" id="quick"></div>
 <small id="customInfo"></small>
 <button class="link" data-go="trainer">Eigene Buchstaben zeichnen →</button>
-<details><summary>Schrift und Papier anpassen</summary><div id="fields" class="grid"></div><button id="roll">Andere Buchstabenvarianten zeigen</button>
+<div id="paperPanel"><b>Papierfarbe</b>
+<div class="choices" role="group" aria-label="Papierfarbe">
+<button data-tone="white"><i style="background:white"></i>Weiß</button>
+<button data-tone="black"><i style="background:#191b20"></i>Schwarz</button>
+<button data-tone="yellow"><i style="background:#fff1bc"></i>Gelb</button>
+</div><div class="grid" id="paperOptions"></div>
+<small id="inkInfo"></small>
+</div>
+<details><summary>Schrift anpassen</summary><div id="fields" class="grid"></div><button id="roll">Andere Buchstabenvarianten zeigen</button>
 <details><summary>Farben und Stift für Vorschau und PDF</summary><small>In Goodnotes bestimmen die Linien deiner Vorlage die Farbe und Dicke.</small><div id="pdfFields" class="grid"></div><div class="row" id="colors">Stiftfarbe</div></details></details>
 </article>
 <article id="previewBox">
 <div class="between"><h2><span class="step">2</span>Vorschau</h2><button id="zoom">Vergrößern</button></div>
-<small id="missing"></small>
+<small id="paperTitle"></small><small id="missing"></small>
 <div id="viewport" tabindex="0" aria-label="Vorschau des Blattes"><canvas id="sheet" width="850" height="1050" aria-label="Handschrift auf Papier"></canvas></div>
 <div class="between"><button id="prev" aria-label="Vorherige Seite">←</button><b id="meta"></b><button id="next" aria-label="Nächste Seite">→</button></div>
 <p>Die Vorschau zeigt die Form deiner Schrift. Linienposition, Stift und Radierer prüfst du nach dem Import in Goodnotes.</p>
 </article>
 <article id="exportBox">
 <h2><span class="step">3</span>In Goodnotes öffnen</h2>
-<p>Wähle ein leeres Testblatt mit vier geraden Strichen als Vorlage. Deine Originaldatei bleibt unverändert.</p>
+<p><span id="paperNote"></span> Qlymph merkt sich die Zuordnung für diese Sitzung und verändert deine Vorlage nicht.</p>
 <details id="guide"><summary>Wie erstelle ich die Vorlage?</summary>
 <svg viewBox="0 0 92 116" role="img" aria-label="Beispielblatt mit vier getrennten Strichen"><rect x="2" y="2" width="88" height="112" rx="6" fill="#eff4ee" stroke="#a9bdb3"/><path d="M22 18H69M16 35V80M76 35V80M22 98H69" stroke="#006552" stroke-linecap="round" stroke-width="3"/></svg>
-<ol><li>Erstelle in Goodnotes ein leeres Blatt im Hochformat, am besten kariert.</li><li>Zeichne vier einzelne, gerade Linien wie im Bild. Hebe nach jeder Linie den Stift ab. Wähle die gewünschte Stiftfarbe und Dicke.</li><li>Exportiere nur das Testblatt im Format <b>.goodnotes</b> und speichere es in „Dateien“.</li><li>Wähle die Datei hier aus. Qlymph prüft, ob die Linien erkannt werden.</li></ol>
-<p>Die bisherige TestDatei.goodnotes kannst du weiterverwenden. Verwende keine persönlichen Notizbücher, da weitere Inhalte in die Kopie übernommen werden können.</p>
-</details>
+<ol><li>Erstelle in Goodnotes ein leeres Blatt mit derselben Farbe, Größe, Ausrichtung und Lineatur wie oben. Für die bisherige Vorlage wähle „Klassisch“.</li><li>Zeichne vier einzelne, gerade Linien wie im Bild. Hebe nach jeder Linie den Stift ab. Wähle die gewünschte Stiftfarbe und Dicke.</li><li>Exportiere nur das Testblatt im Format <b>.goodnotes</b> und speichere es in „Dateien“.</li><li>Wähle die Datei hier aus. Qlymph prüft, ob die Linien erkannt werden.</li></ol>
+<p>Qlymph prüft die Striche. Ob das Papier zur Auswahl passt, überprüfst du selbst. Für ein exakt passendes PDF kannst du hier auch ein leeres Blatt herunterladen. Verwende keine persönlichen Notizbücher, da weitere Inhalte in die Kopie übernommen werden können.</p>
+<button id="blankPdf">Leeres Papier als PDF</button></details>
 <label class="pick"><input type="file" id="tpl" accept=".goodnotes,.zip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18V5h7l3 3h8v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span id="fileName">Vorlage auswählen</span></label>
 <output id="status" role="status">Für den ersten Test genügt eine Seite.</output>
 <button id="exportAll" class="primary">Als .goodnotes exportieren</button>
@@ -168,7 +226,7 @@ und probiere sie gleich aus.</textarea>
 <label>Beschriftung<select id="stride"><option value="auto">Automatisch</option><option value="1">Jede Linie</option><option value="2">Jede zweite Linie</option><option value="3">Jede dritte Linie</option></select></label>
 </div>
 <div class="row"><button id="up">↑ 0,25 pt</button><button id="down">↓ 0,25 pt</button><button id="calReset">Raster zurücksetzen</button></div>
-<small>Die rote Hilfslinie in der Vorschau markiert die erste Grundlinie. Bei zu großer Schrift überspringt die Automatik ganze Rasterzeilen. Die Messung gilt in diesem Browser, bis du sie änderst.</small>
+<small>Die rote Hilfslinie in der Vorschau markiert die erste Grundlinie. Bei zu großer Schrift überspringt die Automatik ganze Rasterzeilen. Die Messung wird für Format, Ausrichtung und Lineatur in diesem Browser gespeichert.</small>
 </details>
 <details><summary>Vorlage und Seitenbereich</summary>
 <label>Notizeintrag<select id="note"></select></label>
@@ -179,7 +237,7 @@ und probiere sie gleich aus.</textarea>
 </details>
 </article>
 </div></section>
-<section id="home" hidden>
+<section id="help" hidden>
 <h1>Erste Schritte</h1>
 <article><h2>Dein erstes Blatt</h2>
 <ol><li><b>Text einfügen.</b> Lösche das Beispiel mit einem Tipp. Qlymph zeigt sofort eine Vorschau mit der eingebauten Schrift.</li>
@@ -187,12 +245,12 @@ und probiere sie gleich aus.</textarea>
 <li><b>Vorlage anlegen.</b> Verwende in Goodnotes eine eigene, leere Testseite mit genau vier geraden Linien. Das Beispiel im Editor zeigt dir die Anordnung. Eine PDF-Datei eignet sich dafür nicht.</li>
 <li><b>Exportieren.</b> Bei mehreren Seiten erhältst du eine ZIP. Entpacke sie in der Dateien-App. Importiere die nummerierten Dateien in Goodnotes.</li></ol>
 <button class="primary" id="startGuide">Zur Anleitung für die Vorlage</button></article>
-<article><h2>Wenn etwas nicht passt</h2>
+<article><h2>Papier wählen</h2><p>Unter „Schreiben“ wählst du Papierfarbe, Format, Ausrichtung und Lineatur. „Klassisch“ behält die bisherige Fläche von 850 × 1050 Punkten. A4, A5 und US Letter ändern den Zeilenumbruch und die PDF-Seitengröße. Auf Schwarz wird dunkle Tinte in Vorschau und PDF automatisch aufgehellt.</p><p>Beim Export nach Goodnotes bleibt der Hintergrund der gewählten Datei erhalten. Ordne jeder Kombination ein passendes Testblatt zu. Die Zuordnung gilt bis zum Neuladen. Für schwarzes Papier verwende helle Vorlagenstriche. Die Position lässt sich unter „Schreiblinien ausrichten“ nachmessen.</p></article><article><h2>Wenn etwas nicht passt</h2>
 <details><summary>Die Vorlage wird nicht erkannt</summary><p>Teste ein neues, einseitiges Dokument. Verwende vier separate gerade Striche mit derselben Stiftart. Freihandkurven, Formen, PDF-Seiten und schon beschriebene Blätter können eine andere Struktur haben. Wenn deine Vorlage nicht funktioniert, bleibt der PDF-Export verfügbar.</p></details>
 <details><summary>Die Schrift liegt zwischen den Linien</summary><p>Öffne unter dem Export „Schreiblinien ausrichten“. Ist der Versatz überall gleich, verschiebe die Grundlinie. Nimmt der Abstand nach unten zu, verwende die Messdatei mit zwei Linien. Diese ist nur für die Messung gedacht.</p></details>
 <details><summary>Goodnotes reagiert langsam</summary><p>Stelle bei „Schrift und Papier anpassen“ die Kurven auf „Kompakt“ und wähle maximal acht Zeilen. Die Buchstaben bestehen aus vielen kleinen Teilstrecken. Beim Radieren können einzelne Abschnitte verschwinden.</p></details>
 <details><summary>Kann ich meine Daten mitnehmen?</summary><p>Gespeicherte Blätter, Verlauf und Handschriften liegen in diesem Browser. Sichere sie vor einem Wechsel über „Meine Blätter“ und „Meine Handschrift“. Eine lokal geöffnete Testdatei kann einen anderen Speicher als deine Website verwenden.</p></details></article>
-<article><h2>Über diese Testversion</h2><p>Qlymph 0.065 ist ein unabhängiges Projekt. Die Anwendung verarbeitet Dateien lokal und verwendet keine externen Schriftarten, Analysedienste oder Konten. Der Import kann je nach Goodnotes-Version unterschiedlich ausfallen. Nutze für erste Versuche nur Testdokumente.</p><output id="summary"></output><button data-go="page">Zurück zum Schreiben</button></article>
+<article><h2>Über diese Testversion</h2><p>Qlymph 0.066 ist ein unabhängiges Projekt. Die Anwendung verarbeitet Dateien lokal und verwendet keine externen Schriftarten, Analysedienste oder Konten. Der Import kann je nach Goodnotes-Version unterschiedlich ausfallen. Nutze für erste Versuche nur Testdokumente.</p><output id="summary"></output><button data-go="page">Zurück zum Schreiben</button></article>
 </section>
 <section id="trainer" hidden>
 <article>
@@ -256,7 +314,7 @@ und probiere sie gleich aus.</textarea>
 <output id="msg" role="status">
 </output>
 </main>
-<footer><span>Qlymph · 0.065 · Private Testversion</span><span>Deine Dateien werden lokal verarbeitet.</span><button class="link" data-go="home">Hilfe und Datenschutz</button></footer>
+<footer><span>Qlymph · 0.066 · Private Testversion</span><span>Deine Dateien werden lokal verarbeitet.</span><button class="link" data-go="help">Hilfe und Datenschutz</button></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),el=(tag,txt='')=>{let e=document.createElement(tag);e.textContent=txt;
@@ -279,7 +337,7 @@ function download(data,name,type){downloadName=name;$('after').hidden=true;if(ur
  $('msg').append(a);a.click()}
 const fonts={de_print:'Deutsch · Druckschrift',de_cursive:'Deutsch · Schreibschrift',en_print:'Englisch',fr_print:'Französisch',es_print:'Spanisch',ru_print:'Russisch'},
 pens={fountain:['Füller',1,.96,1],fineliner:['Fineliner',.72,1,1.05],ballpoint:['Kugelschreiber',.85,.86,1],calligraphy:['Kalligrafie',1.28,.96,1.08],marker:['Breitfeder',1.85,.62,1.12]},
-spec={baselineMode:['Eigene Zeichen',{snap:'Auf Grundlinie setzen',keep:'Originalhöhe beibehalten'},'snap'],curve:['Kurven',{silk:'Extra rund',flow:'Rund',soft:'Weich',light:'Kompakt',fine:'Sehr fein',original:'Original 0.062'},'silk'],rowsLimit:['Zeilen pro Seite',{auto:'Automatisch',r12:'Maximal 12',r8:'Maximal 8',r5:'Maximal 5'},'auto'],preset:['Schriftvorlage',fonts,'de_print'],paperStyle:['Papier',{lined:'Liniert',grid:'Kariert',blank:'Blanko'},'grid'],penStyle:['Feder',Object.fromEntries(Object.entries(pens).map(([k,v])=>[k,v[0]])),'fountain'],penSize:['Schriftgröße (pt)',[10,90,.5],26],strokeWidth:['Stiftdicke (pt)',[.8,10,.2],2.6],penColor:['Stiftfarbe','color','#1d1d1f'],lineColor:['Linienfarbe','color','#9cb3d9']};
+spec={tone:['Papierfarbe',{white:'Weiß',black:'Schwarz',yellow:'Gelb'},'white'],format:['Papiergröße',{classic:'Klassisch',a4:'A4',a5:'A5',letter:'US Letter'},'classic'],orientation:['Ausrichtung',{tall:'Hochformat',wide:'Querformat'},'tall'],baselineMode:['Eigene Zeichen',{snap:'Auf Grundlinie setzen',keep:'Originalhöhe beibehalten'},'snap'],curve:['Kurven',{silk:'Extra rund',flow:'Rund',soft:'Weich',light:'Kompakt',fine:'Sehr fein',original:'Original 0.062'},'silk'],rowsLimit:['Zeilen pro Seite',{auto:'Automatisch',r12:'Maximal 12',r8:'Maximal 8',r5:'Maximal 5'},'auto'],preset:['Schriftvorlage',fonts,'de_print'],paperStyle:['Lineatur',{lined:'Liniert',grid:'Kariert',blank:'Blanko'},'grid'],penStyle:['Feder',Object.fromEntries(Object.entries(pens).map(([k,v])=>[k,v[0]])),'fountain'],penSize:['Schriftgröße (pt)',[10,90,.5],26],strokeWidth:['Stiftdicke (pt)',[.8,10,.2],2.6],penColor:['Stiftfarbe','color','#1d1d1f'],lineColor:['Linienfarbe','color','#9cb3d9']};
 
 function options(e,o){for(let [k,v] of Object.entries(o))e.add(new Option(v,k))}
 options($('font'),fonts);
@@ -287,7 +345,8 @@ for(let prefix of ['','d'])for(let [k,[label,kind,def]] of Object.entries(spec))
  let l=el('label',label),n=el(kind==='color'||Array.isArray(kind)?'input':'select');n.id=prefix+k;
  if(kind==='color')n.type=kind;else if(Array.isArray(kind)){n.type='number';[n.min,n.max,n.step]=kind}else options(n,kind);
  l.append(n);
- $(prefix?'defaults':['preset','penSize'].includes(k)?'quick':['paperStyle','penStyle','strokeWidth','penColor','lineColor'].includes(k)?'pdfFields':'fields').append(l)
+ if(!prefix&&k==='tone')l.hidden=true;
+ $(prefix?'defaults':['tone','format','orientation','paperStyle'].includes(k)?'paperOptions':['preset','penSize'].includes(k)?'quick':['paperStyle','penStyle','strokeWidth','penColor','lineColor'].includes(k)?'pdfFields':'fields').append(l)
 }
 
 function clean(p){let o={};
@@ -489,14 +548,74 @@ function strokesOn(d,i){
  return lines
 }
 
+const paperColors={white:'#ffffff',black:'#191b20',yellow:'#fff1bc'};
+const paperSizes={classic:[850,1050],a4:[595.276,841.89],a5:[419.528,595.276],letter:[612,792]};
+function geometry(o){
+ let [w,h]=paperSizes[o.format];
+ if(o.orientation==='wide')[w,h]=[h,w];
+ return {w,h}
+}
+function displayInk(o){
+ const c=o.penColor;
+ const [r,g,b]=c.slice(1).match(/../g).map(x=>parseInt(x,16));
+ let l=.213*r+.715*g+.072*b;
+ if(o.tone==='black'&&l<114)return '#faf9f2';
+ if(o.tone!=='black'&&l>215)return '#1d2831';
+ return c
+}
+const templates=new Map();
+let activePaper='',selectedFile=null;
+function paperKey(o){return [o.format,o.orientation,o.tone,o.paperStyle].join('-')}
+function describe(o){
+ return [o.tone,o.format,o.orientation,o.paperStyle].map((v,i)=>spec[['tone','format','orientation','paperStyle'][i]][1][v]).join(' · ')
+}
+function syncPaper(o){
+ let k=paperKey(o);
+ for(let b of document.querySelectorAll('[data-tone]')){
+  let on=b.dataset.tone===o.tone;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))
+ }
+ $('paperTitle').textContent=describe(o);
+ $('paperNote').textContent='Für Goodnotes wähle die Vorlage „'+describe(o)+'“ mit vier '+(o.tone==='black'?'hellen':'dunklen')+' Strichen. Die Datei selbst legt Papier und Stift fest.';
+ $('inkInfo').textContent=displayInk(o)!==o.penColor?'Für guten Kontrast passt Qlymph die Schrift in Vorschau und PDF an.':'';
+ if(k===activePaper||reading||busy)return;
+ activePaper=k;
+ archive=null;selectedFile=templates.get(k)||null;
+ $('tpl').value='';$('note').replaceChildren();$('after').hidden=true;
+ $('fileName').textContent=selectedFile?.name||'Passende Vorlage auswählen';
+ $('status').dataset.error='no';$('report').textContent='Vorlage auswählen';
+ $('status').textContent=selectedFile?'Vorlage für dieses Papier vorgemerkt. Sie wird beim Export geprüft.':'Wähle die passende Vorlage für dieses Papier.';
+ $('from').value=$('to').value='';
+ showGrid()
+}
+function drawWelcome(){
+ let ctx=$('hello').getContext('2d');
+ ctx.fillStyle=ctx.strokeStyle='#14483f';ctx.lineCap=ctx.lineJoin='round';
+ function word(text,x,y,size){
+  const k=size/10;ctx.lineWidth=k*1.03;
+  for(let ch of text){
+   if(ch===' '){x+=5*k;continue}
+   let g=fallback(ch)||glyphs['?'];
+   for(let line of g.s)ink(ctx,silkyPreview(line,x,y,k));
+   x+=k*(g.w+1.55)
+  }
+ }
+ function silkyPreview(l,x,y,k){return roundLine(l.map(([a,b])=>[x+a*k+(10-b)*.12*k,y+(b-10)*k]),'silk',10*k)}
+ word('Hallo!',74,162,69);word('Das ist meine',74,270,43);word('Handschrift.',74,378,43);
+ ctx.strokeStyle='#dfa035';ctx.lineWidth=7;ink(ctx,[[75,413],[190,404],[345,400],[492,405]])
+}
+for(let b of document.querySelectorAll('[data-tone]'))b.onclick=()=>{
+ $('tone').value=b.dataset.tone;index=0;render()
+};
+$('blankPdf').onclick=()=>pdf([{...current(),text:'',contentMode:'text'}]);
+
 function layout(p){
  let shapes=new Map(),row=1;
 
- let o=clean(p),[label,width,alpha,spacing]=pens[o.penStyle],size=o.penSize,scale=size/10,gridCal=activeGrid(),pitch=gridCal.pitch,
+ let o=clean(p),{w:W,h:H}=geometry(o),left=Math.min(58.8,W*.07),right=W-Math.min(71.2,W*.084),[label,width,alpha,spacing]=pens[o.penStyle],size=o.penSize,scale=size/10,gridCal=activeGrid(o),pitch=gridCal.pitch,
  gap=pitch*(gridCal.stride==='auto'?Math.max(1,Math.ceil(size*1.46/pitch)):Number(gridCal.stride)),
- lw=width*o.strokeWidth,first=gridCal.base+Math.max(0,Math.ceil((size*1.3+2-gridCal.base)/pitch))*pitch,source=hand[o.preset],sheets=[[]],x=58.8,y=first,state=p.seed||42,missing=new Set(),other=new Set(),total=0,custom=0,exit=null,cursive=o.preset==='de_cursive';
- function next(){x=58.8;y=first+row*gap;exit=null;
- if(++row>(parseInt(o.rowsLimit.slice(1))||Infinity)||y+.4*size>1014){sheets.push([]);y=first;row=1}}
+ lw=width*o.strokeWidth,first=gridCal.base+Math.max(0,Math.ceil((size*1.3+2-gridCal.base)/pitch))*pitch,source=hand[o.preset],sheets=[[]],x=left,y=first,state=p.seed||42,missing=new Set(),other=new Set(),total=0,custom=0,exit=null,cursive=o.preset==='de_cursive';
+ function next(){x=left;y=first+row*gap;exit=null;
+ if(++row>(parseInt(o.rowsLimit.slice(1))||Infinity)||y+.4*size>H-36){sheets.push([]);y=first;row=1}}
  function choose(c){let a=[1,2,3].map(n=>source[c+'_'+n]).filter(g=>g?.s?.length);total++;state=(Math.imul(state,1664525)+1013904223)>>>0;
  let g;
  if(a.length){custom++;g=a[Math.floor(state/4294967296*a.length)]}else{other.add(c);g=fallback(c);
@@ -527,22 +646,22 @@ function layout(p){
  for(let token of format(p).normalize('NFC').replace(/\r/g,'').match(/\n|[^\S\n]+|\S+/gu)||[]){
  if(token==='\n'){next();continue}
  if(!token.trim()){exit=null;
- if(x>58.8)x+=scale*5.2*token.length;continue}
+ if(x>left)x+=scale*5.2*token.length;continue}
  let word=[...token].map(choose),width=word.reduce((a,b)=>a+b.w,0);
- if(x>58.8&&x+width>778.8)next();
- for(let a of word){if(x+width>778.8&&x+a.w+hy.w>778.8){draw(hy);next()}draw(a);width-=a.w}
+ if(x>left&&x+width>right)next();
+ for(let a of word){if(x+width>right&&x+a.w+hy.w>right){draw(hy);next()}draw(a);width-=a.w}
  }
  while(sheets.length>1&&!sheets.at(-1).length)sheets.pop();
  let paper=[];
  if(o.paperStyle!=='blank'){
  let grid=o.paperStyle==='grid',d=grid?0:28;
- for(let t=first%pitch;t<1050;t+=pitch)paper.push([[d,t],[850-d,t]]);
- if(grid){for(let t=58.8%pitch;t<=850;t+=pitch)paper.push([[t,0],[t,1050]])}else paper.push([[44.8,0],[44.8,1050]])
+ for(let t=first%pitch;t<H;t+=pitch)paper.push([[d,t],[W-d,t]]);
+ if(grid){for(let t=left%pitch;t<=W;t+=pitch)paper.push([[t,0],[t,H]])}else paper.push([[left-14,0],[left-14,H]])
  }
- return {o,sheets,paper,lw,alpha,custom,total,first,gap,pitch,missing:[...missing].join(' '),other:[...other].join(' ')}
+ return {o,W,H,sheets,paper,lw,alpha,custom,total,first,gap,pitch,missing:[...missing].join(' '),other:[...other].join(' ')}
 }
 
-function styles(d){return [[d.paper,d.o.lineColor,1,d.o.paperStyle==='grid'?.35:.58,'butt'],[null,d.o.penColor,d.lw,d.alpha,d.o.penStyle==='marker'?'square':'round']]}
+function styles(d){return [[d.paper,d.o.lineColor,1,d.o.paperStyle==='grid'?.35:.58,'butt'],[null,displayInk(d.o),d.lw,d.alpha,d.o.penStyle==='marker'?'square':'round']]}
 
 const exampleText=$('text').defaultValue;
 let previousText='',downloadName='',awaitingTemplate=false;
@@ -562,7 +681,7 @@ function editorState(){
  
  if(!val.trim())$('status').textContent='Schreibe zuerst etwas ins Textfeld.';
  else if(doc.missing)$('status').textContent='Bitte prüfe die fehlenden Zeichen in der Vorschau.';
- else if(!archive&&!reading&&!$('tpl').files?.length)$('status').textContent='Vorlage auswählen oder ohne Vorlage als PDF speichern.';
+ else if(!archive&&!reading&&!selectedFile&&!$('tpl').files?.length)$('status').textContent='Vorlage auswählen oder ohne Vorlage als PDF speichern.';
 }
 $('from').oninput=$('to').oninput=()=>{editorState();$('after').hidden=true};
 $('resetText').onclick=()=>{
@@ -589,12 +708,14 @@ function friendly(msg){
 
 function render(reuse=false){
  if(reuse!==true||!doc)doc=layout(current());index=clamp(index,0,doc.sheets.length-1);
+ syncPaper(doc.o);
  let screen=$('sheet'),resolution=2;
- if(screen.width!==850*resolution){screen.width=850*resolution;screen.height=1050*resolution}
- let ctx=screen.getContext('2d');ctx.setTransform(resolution,0,0,resolution,0,0);
+ let cw=Math.round(doc.W*resolution),ch=Math.round(doc.H*resolution);
+ if(screen.width!==cw||screen.height!==ch){screen.width=cw;screen.height=ch}
+ let ctx=screen.getContext('2d');ctx.setTransform(cw/doc.W,0,0,ch/doc.H,0,0);
  ctx.globalAlpha=1;
- ctx.fillStyle='white';
- ctx.fillRect(0,0,850,1050);
+ ctx.fillStyle=paperColors[doc.o.tone];
+ ctx.fillRect(0,0,doc.W,doc.H);
  for(let [lines,color,w,a,cap] of styles(doc)){ctx.lineWidth=w;
  ctx.lineCap=cap;
  ctx.lineJoin='round';
@@ -603,7 +724,7 @@ function render(reuse=false){
  for(let l of lines||strokesOn(doc,index))ink(ctx,l)}
  if($('alignment').open){
   ctx.strokeStyle='#c73543';ctx.globalAlpha=.72;ctx.lineWidth=1;
-  ink(ctx,[[20,doc.first],[830,doc.first]])
+  ink(ctx,[[20,doc.first],[doc.W-20,doc.first]])
  }
  $('to').placeholder=String(doc.sheets.length);
  $('from').max=$('to').max=doc.sheets.length;
@@ -623,27 +744,28 @@ $('prev').onclick=()=>{index--;render(true)};
  $('next').onclick=()=>{index++;render(true)};
  $('roll').onclick=()=>{seed=Date.now()>>>0;render()};
 let timer;
- $('editor').oninput=ev=>{$('after').hidden=true;if(ev.target===$('text')){index=0;$('viewport').scrollTop=0;$('from').value=$('to').value=''}clearTimeout(timer);timer=setTimeout(render,120)};
+ $('editor').oninput=ev=>{$('after').hidden=true;if(['text','orientation','format','paperStyle'].includes(ev.target.id)){index=0;$('viewport').scrollTop=0;$('from').value=$('to').value=''}clearTimeout(timer);timer=setTimeout(render,120)};
 $('preset').onchange=()=>{$('font').value=$('preset').value;render()};
 // PDF mit denselben Pfaden wie in der Vorschau
 
 function pdf(list){
  let objects=['<< /Type /Catalog /Pages 2 0 R >>',''],kids=[],num=x=>x.toFixed(3);
  for(let page of list){let d=layout(page);
- for(let i=0;i<d.sheets.length;i++){let lines=strokesOn(d,i),cmds=[],gs='';
+ for(let i=0;i<d.sheets.length;i++){let lines=strokesOn(d,i),bgColor=paperColors[d.o.tone].slice(1).match(/../g).map(x=>num(parseInt(x,16)/255)).join(' ');
+ let cmds=['q '+bgColor+' rg 0 0 '+d.W+' '+d.H+' re f Q'],gs='';
  for(let [bg,color,w,a,cap] of styles(d)){let name=bg?'Paper':'Pen';gs+='/'+name+' << /Type /ExtGState /CA '+a+' >> ';
  cmds.push('q /'+name+' gs '+color.slice(1).match(/../g).map(n=>num(parseInt(n,16)/255)).join(' ')+' RG '+num(w)+' w '+({round:1,square:2,butt:0}[cap])+' J 1 j');
  for(let line of bg||lines){
- if(line.length===1){let [[x,y]]=line;cmds.push('q 1 J '+num(w*1.14)+' w '+num(x)+' '+num(1050-y)+' m '+num(x+.001)+' '+num(1050-y)+' l S Q');continue}
- for(let [op,...a] of path(line))cmds.push(a.map((x,i)=>num(i%2?1050-x:x)).join(' ')+' '+op.toLowerCase());cmds.push('S')
+ if(line.length===1){let [[x,y]]=line;cmds.push('q 1 J '+num(w*1.14)+' w '+num(x)+' '+num(d.H-y)+' m '+num(x+.001)+' '+num(d.H-y)+' l S Q');continue}
+ for(let [op,...a] of path(line))cmds.push(a.map((x,i)=>num(i%2?d.H-x:x)).join(' ')+' '+op.toLowerCase());cmds.push('S')
  }cmds.push('Q')}
  let stream=cmds.join('\n'),id=objects.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
- kids.push(objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 850 1050] /Resources << /ExtGState << '+gs+' >> >> /Contents '+id+' 0 R >>')+' 0 R')
+ kids.push(objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+d.W+' '+d.H+'] /Resources << /ExtGState << '+gs+' >> >> /Contents '+id+' 0 R >>')+' 0 R')
  }}
  objects[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
  let data='%PDF-1.4\n',xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
  objects.forEach((s,i)=>{xref+=String(data.length).padStart(10,'0')+' 00000 n \n';data+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});
- download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0065.pdf','application/pdf')
+ download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0066.pdf','application/pdf')
 }
 
 function record(action,p){hist=[{...p,id:uid(),timestamp:new Date().toLocaleString('de-DE'),action},...hist].slice(0,60);put('hist',hist)}
@@ -767,7 +889,7 @@ let archive=null,busy=false;
 
 function chosen(){return archive?.notes[$('note').selectedIndex]}
 async function inspect(){
- let file=$('tpl').files[0];
+ let file=selectedFile||$('tpl').files[0];
  check(file,'Bitte eine .goodnotes-Vorlage auswählen.');
  if(archive?.file===file)return;
  archive=null;
@@ -927,16 +1049,23 @@ const key64='qlymph_grid_064';
 let cal=null,reading=false;
 try{cal=JSON.parse(localStorage.getItem(key64))}catch{}
 const defaultCal={base:88.272,pitch:29.424,stride:'auto',source:'Schätzung für die bisherige karierte Vorlage'};
-function activeGrid(){return cal||defaultCal}
+function calibKey(o){return o.format==='classic'&&o.orientation==='tall'&&o.paperStyle==='grid'?key64:key64+'_'+o.format+'_'+o.orientation+'_'+o.paperStyle}
+const gridMap=new Map();
+if(cal)gridMap.set(key64,cal);
+function activeGrid(o=values()){
+ let k=calibKey(o);
+ if(!gridMap.has(k)){try{gridMap.set(k,JSON.parse(localStorage.getItem(k)))}catch{}}
+ return gridMap.get(k)||{...defaultCal,source:'Geschätztes Raster · bei Bedarf Messdatei verwenden'}
+}
 function showGrid(){
  let c=activeGrid();
  $('baseline').value=c.base;$('pitch').value=c.pitch;$('stride').value=c.stride;
  $('calInfo').textContent=c.source+' · '+c.base+' pt · Abstand '+c.pitch+' pt'
 }
 function setGrid(base,pitch,stride,source){
- check(Number.isFinite(base)&&base>=10&&base<=950&&Number.isFinite(pitch)&&pitch>=5&&pitch<=95,'Bitte Grundlinie und Abstand prüfen.');
+ check(Number.isFinite(base)&&base>=10&&base<=Math.min(950,geometry(values()).h-80)&&Number.isFinite(pitch)&&pitch>=5&&pitch<=95,'Bitte Grundlinie und Abstand prüfen.');
  cal={base:+base.toFixed(3),pitch:+pitch.toFixed(3),stride,source};
- try{localStorage.setItem(key64,JSON.stringify(cal))}catch{say('Messung nur für diese Sitzung aktiv.')}
+ gridMap.set(calibKey(values()),cal);try{localStorage.setItem(calibKey(values()),JSON.stringify(cal))}catch{say('Messung nur für diese Sitzung aktiv.')}
  showGrid();render()
 }
 function adjust(delta){
@@ -945,7 +1074,7 @@ function adjust(delta){
 }
 $('up').onclick=()=>adjust(-.25);$('down').onclick=()=>adjust(.25);
 for(let id of ['baseline','pitch','stride'])$(id).onchange=()=>adjust(0);
-$('calReset').onclick=()=>{cal=null;try{localStorage.removeItem(key64)}catch{}showGrid();render()};
+$('calReset').onclick=()=>{cal=null;gridMap.delete(calibKey(values()));try{localStorage.removeItem(calibKey(values()))}catch{}showGrid();render()};
 function twoLines(slots){
  let heights=slots.map(({coords:[x,y,u,v]})=>{
   check(Math.abs(v-y)<=2&&Math.abs(u-x)>15,'Bitte genau zwei waagerechte Geraden einzeichnen.');
@@ -975,25 +1104,30 @@ function report(){
  let t=profile(a);
  $('report').textContent=t.reason||'Vorlage erkannt · '+a.slots.length+' Linien · '+t.info;
  if(t.reason){friendly(t.reason);return}
- $('status').dataset.error='no';$('status').textContent='✓ Vorlage erkannt. Du kannst jetzt exportieren.'
+ $('status').dataset.error='no';$('status').textContent='✓ Linien erkannt. Prüfe, ob Farbe und Größe deiner Vorlage passen.'
 }
 $('note').onchange=()=>{render();report()};
 $('tpl').oncancel=()=>{awaitingTemplate=false;$('status').textContent='Du kannst später eine Vorlage auswählen.'};
 $('tpl').onchange=async()=>{
  if(busy||reading)return;
+ clearTimeout(timer);let picked=$('tpl').files[0]||null;
+ if(activePaper!==paperKey(values()))render();
+ selectedFile=picked;
  archive=null;$('after').hidden=true;$('note').replaceChildren();say('');
- $('fileName').textContent=$('tpl').files[0]?.name||'Vorlage auswählen';$('status').dataset.error='no';$('status').textContent='Vorlage wird geprüft …';
- if(!$('tpl').files[0]){awaitingTemplate=false;$('status').textContent='Vorlage wählen.';return}
- reading=true;$('tpl').disabled=$('exportAll').disabled=$('measure').disabled=true;
- try{render();await inspect();report()}
+ templates.delete(activePaper);
+ $('fileName').textContent=selectedFile?.name||'Vorlage auswählen';$('status').dataset.error='no';$('status').textContent='Vorlage wird geprüft …';
+ if(!selectedFile){awaitingTemplate=false;$('status').textContent='Vorlage wählen.';return}
+ reading=true;$('editor').inert=true;$('tpl').disabled=$('exportAll').disabled=$('measure').disabled=true;
+ try{render();await inspect();report();if(chosen()&&!profile(chosen()).reason)templates.set(activePaper,selectedFile)}
  catch(err){$('report').textContent=err.message;friendly('ZIP-Struktur der Vorlage konnte nicht gelesen werden. '+err.message)}
- finally{reading=false;$('tpl').disabled=$('measure').disabled=false;editorState()}
+ finally{reading=false;$('editor').inert=false;$('tpl').disabled=$('measure').disabled=false;editorState()}
  const auto=awaitingTemplate;awaitingTemplate=false;
  if(auto&&chosen()&&!profile(chosen()).reason&&!$('exportAll').disabled)await run()
 };
 async function run(){
  if(busy||reading)return;
- if(!$('tpl').files[0]){awaitingTemplate=true;$('status').textContent='Wähle deine Vorlage. Wenn sie passt, startet der Download.';$('tpl').click();return}
+ clearTimeout(timer);render();
+ if(!selectedFile&&!$('tpl').files[0]){awaitingTemplate=true;$('status').textContent='Wähle deine Vorlage. Wenn sie passt, startet der Download.';$('tpl').click();return}
  busy=true;$('after').hidden=true;$('status').dataset.error='no';say('');clearTimeout(timer);
  let locked=document.querySelectorAll('header,footer,#editor,#exportBox details,#tpl,#exportAll,#previewBox');
  locked.forEach(e=>e.inert=true);
@@ -1009,11 +1143,15 @@ $('exportAll').onclick=run;
 
 $('alignment').ontoggle=()=>{if(doc&&!busy){let old=$('status').textContent;render(true);$('status').textContent=old}};
 function go(id){
- if(!['home','page','trainer','history','settings'].includes(id))id='page';
+ if(!['home','help','page','trainer','history','settings'].includes(id))id='home';
  document.querySelectorAll('section').forEach(e=>e.hidden=e.id!==id);
- document.querySelectorAll('nav button').forEach(e=>{e.classList.toggle('on',e.dataset.go===id);e.setAttribute('aria-current',e.dataset.go===id?'page':'false')});
+ document.querySelectorAll('nav button:not(.brand)').forEach(e=>{e.classList.toggle('on',e.dataset.go===id);e.setAttribute('aria-current',e.dataset.go===id?'page':'false')});
  say('');
  $('summary').textContent=$('name').value+' · '+Object.values(hand).reduce((a,b)=>a+Object.keys(b).length,0)+' Varianten · '+pages.length+' Blätter · '+hist.length+' Verlaufseinträge';
+ if(id==='home'){
+  $('totals').textContent=pages.length+' gespeicherte '+(pages.length===1?'Seite':'Seiten')+' · '+Object.values(hand).reduce((n,m)=>n+Object.keys(m).length,0)+' eigene Zeichenvarianten';
+  drawWelcome()
+ }
  if(id==='trainer'){$('font').value=$('preset').value;pads()}
  if(id==='page')render();
  if(id==='history')lists();
