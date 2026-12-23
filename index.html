@@ -2,7 +2,7 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qlymph 0.060 · Schreibstudio</title>
+<title>Qlymph 0.061 · Schreibstudio</title>
 <style>
 *{box-sizing:border-box}
 
@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid orange}
 </style>
 <header>
 <nav>
-<strong>Qlymph <small>0.060</small>
+<strong>Qlymph <small>0.061</small>
 </strong>
 <button data-go="home">Start</button>
 <button data-go="page">Blatt erstellen</button>
@@ -414,7 +414,7 @@ function pdf(list){
  objects[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
  let data='%PDF-1.4\n',xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
  objects.forEach((s,i)=>{xref+=String(data.length).padStart(10,'0')+' 00000 n \n';data+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});
- download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0060.pdf','application/pdf')
+ download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0061.pdf','application/pdf')
 }
 
 function record(action,p){hist=[{...p,id:uid(),timestamp:new Date().toLocaleString('de-DE'),action},...hist].slice(0,60);put('hist',hist)}
@@ -515,15 +515,20 @@ async function rebuild(z,e,raw){
 }
 
 function scan(raw){
- let starts=[],slots=[],v=view(raw),sig=[74,35,10,24,10,10,13];
+ let starts=[],slots=[],matches=0,v=view(raw),sig=[74,35,10,24,10,10,13];
  for(let i=0;i+3<=raw.length;i++)if(raw[i]===69&&raw[i+1]===10&&raw[i+2]===36)starts.push(i);
  starts.forEach((start,j)=>{let end=starts[j+1]??raw.length;
  for(let i=start;i+28<=end;i++){
  if(raw[i]!==74||!sig.every((a,k)=>a===raw[i+k]))continue;
+ matches++;
  let coords=[7,12,19,24].map(n=>v.getFloat32(i+n,true));
- if(coords.every(x=>Number.isFinite(x)&&Math.abs(x)<20000)&&raw[i+11]===21&&raw[i+16]===18&&raw[i+17]===10&&raw[i+18]===13&&raw[i+23]===21){slots.push({start,end,i,coords});break}
+ // Wie 0.059: Markierungsbytes neben den Koordinaten nur protokollieren.
+ let tags=[11,16,17,18,23].map(n=>raw[i+n].toString(16).padStart(2,'0')).join(' ');
+ if(coords.every(x=>Number.isFinite(x)&&Math.abs(x)<=20000)){
+   slots.push({start,end,i,coords,tags});break
+ }
  }});
- return {starts,slots}
+ return {starts,slots,matches}
 }
 let archive=null,busy=false;
 
@@ -561,18 +566,24 @@ function report(){
  let a=chosen();
  if(!a)return;
  let {e,raw,starts,slots}=a,n=segments().length;
- let rows=['Qlymph 0.060 · ZIP-Einträge '+archive.z.entries.length+' · Notizen '+archive.notes.length,e.name,
+ let rows=['Qlymph 0.061 · ZIP-Einträge '+archive.z.entries.length+' · Notizen '+archive.notes.length,e.name,
  'Methode '+e.method+' · '+raw.length+' Bytes · CRC32 '+e.sum.toString(16).padStart(8,'0')+' geprüft',
  '45-Records: '+starts.length+' · Slots: '+slots.length+' · Vorschauseite '+(index+1)+' benötigt '+n,
+ 'H-Test: '+(slots.length>=4?'bereit (4 Linien)':'zu wenige Linien')+' · Signaturtreffer: '+a.matches,
  'Nr. | Start | Fenster in Bytes | Offset | (x₁, y₁) → (x₂, y₂)'];
  slots.slice(0,10).forEach(({start,end,i,coords},j)=>{let [x,y,u,v]=coords.map(c=>c.toFixed(2));rows.push((j+1)+' | '+start+' | '+(end-start)+' | +'+(i-start)+' | ('+x+', '+y+') → ('+u+', '+v+')')});
  if(slots.length>10)rows.push('… weitere '+(slots.length-10)+' Slots');
+ for(let tags of new Set(slots.slice(0,10).map(s=>s.tags)))rows.push('Marker (hex): '+tags+(tags==='15 12 0a 0d 15'?' · 0.060 erkannt':' · 0.060 abgelehnt'));
+ if(!slots.length)rows.push('Kein nutzbares Koordinatenpaar. Prüfe den Notizeintrag und die Vorlage.');
  rows.push('Fenstergrenzen aus Signaturen geschätzt. Keine bestätigten Objektlängen.');
  $('report').textContent=rows.join('\n');
- $('status').textContent=!n?'Kein Text auf dieser Seite.':n>slots.length?'Export gestoppt. Es fehlen '+(n-slots.length)+' Linien. Tests bleiben möglich.':'Die aktuelle Seite passt rechnerisch in die Vorlage. Übrige Linien bleiben erhalten.'
+ $('four').disabled=slots.length<4;
+ $('one').disabled=slots.length<1;
+ $('patch').disabled=!n||n>slots.length;
+ $('status').textContent=(slots.length>=4?'Jetzt „Vier-Strich-Test H“ wählen. Dieser Test ist unabhängig vom Text.\n':'')+(!n?'Kein Text auf dieser Seite.':n>slots.length?'Export gestoppt. Es fehlen '+(n-slots.length)+' Linien für die Vorschauseite.':'Die aktuelle Seite passt rechnerisch in die Vorlage. Übrige Linien bleiben erhalten.')
 }
 $('note').onchange=report;
-$('tpl').onchange=()=>{archive=null;
+$('tpl').onchange=()=>{archive=null;for(let id of ['one','four','patch'])$(id).disabled=false;
  $('note').replaceChildren();
  $('report').textContent='Neue Vorlage ausgewählt.';
  $('status').textContent='Bitte Vorlage prüfen.';say('')};
@@ -589,7 +600,9 @@ async function run(kind){
  let copy=raw.slice(),v=view(copy);
  s.forEach((line,j)=>line.forEach((x,k)=>{check(Number.isFinite(x)&&x>=0&&x<=20000,'Ungültige Koordinate');v.setFloat32(slots[j].i+[7,12,19,24][k],x,true)}));
  let out=await rebuild(archive.z,e,copy);
- download(out,'Qlymph-0060-'+({one:'Linie',four:'H',patch:'Seite-'+(index+1)}[kind])+'.goodnotes','application/octet-stream');
+ let z=zip(out),written=await unpack(z,z.entries[archive.z.entries.indexOf(e)]);
+ check(written.length===copy.length&&written.every((x,i)=>x===copy[i]),'Kontrolle der geschriebenen Notiz fehlgeschlagen.');
+ download(out,'Qlymph-0061-'+({one:'Linie',four:'H',patch:'Seite-'+(index+1)}[kind])+'.goodnotes','application/octet-stream');
  $('status').textContent=s.length+' von '+slots.length+' Linien ersetzt. Archiv geprüft. '+(kind==='four'?'Erwartet wird ein großes H im oberen Seitenbereich.':'')+' Bitte in Goodnotes kontrollieren.';
  if(kind==='patch')record('Goodnotes · Seite '+(index+1),current())
  }catch(err){$('status').textContent=err.message;
