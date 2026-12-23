@@ -1,119 +1,163 @@
 <!doctype html>
 <html lang="de">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qlymph 0.064 · Schreibstudio</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots"  content="noindex,nofollow">
+<meta name="theme-color" content="#f7f6f0">
+<meta name="description" content="Schreibe einen Text, gestalte deine Handschrift und exportiere dein Blatt lokal als Goodnotes-Datei oder PDF.">
+<title>Qlymph · Schreibstudio – Testversion 0.065</title>
 <style>
+:root{--ink:#172f2c;--green:#006552;--deep:#06483e;--soft:#e0f1e9;--line:#d8e0db;--muted:#50645f;--cream:#f7f6f0;--gold:#ffda8b}
 *{box-sizing:border-box}
-
-body{margin:0;background:#f3f5fa;color:#192945;font:16px/1.5 system-ui,sans-serif}
-header{background:#152949;color:white}
-nav,main{max-width:1080px;margin:auto;padding:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-main{display:block}
-strong{font-size:23px;margin-right:auto;letter-spacing:-1px}
-small,p,label{color:#51617b}
-header small{color:#bbd1ff;letter-spacing:0;font:14px system-ui}
-button,input,textarea,select,.file{font:inherit;border:1px solid #ccd5e4;border-radius:10px;padding:9px 12px;background:white;color:inherit;max-width:100%;min-width:0}
-button,.file{cursor:pointer;font-size:14px;font-weight:600}
-button:hover,.file:hover{border-color:#2370ed}
-nav button{background:transparent;color:white;border:0}
-nav button:hover,nav .on{background:#314b76}
-button:disabled{opacity:.45;cursor:default}
-.primary,.on{background:#175dd6;color:white;border-color:transparent}
-.danger{color:#ae2936}
-input,select,textarea{display:block;width:100%;margin-top:5px;color:#192945}
-input[type=color]{height:44px;padding:4px}
-input[type=checkbox]{display:inline;width:auto}
-textarea{resize:vertical}
-label{font-size:14px}
-article,details{padding:clamp(14px,3vw,26px);border:1px solid #dfe5ef;border-radius:17px;margin:14px 0;background:white;min-width:0}
-summary{cursor:pointer;font-weight:bold}
-h1,h2,p{margin:0 0 12px}
-h1{font-size:clamp(26px,4vw,39px);letter-spacing:-1px}
-h2{font-size:19px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:13px;margin:12px 0}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}
+body{margin:0;background:var(--cream);font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+[hidden],#msg:empty{display:none!important}
+nav,main,footer{max-width:1220px;margin:auto;padding:0 32px}
+header{background:#fffefa;border-bottom:1px solid var(--line)}
+nav,.row,.between,footer,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav{min-height:77px;padding-block:12px;gap:4px}
+.brand{font: bold 29px Georgia,serif;letter-spacing:-1.6px;margin-right:auto}
+.brand svg{height:39px;width:39px}
+.tag{font:700 11px/1.4 system-ui;letter-spacing:.04em;background:#fae8c1;color:#744808;padding:4px 9px;border-radius:20px}
+button,input,textarea,select,.file,summary{font:inherit;max-width:100%;min-width:0;color:inherit}
+button,input,textarea,select,.file{border:1px solid #cbd6d0;background:white;border-radius:11px;padding:10px 14px;min-height:44px}
+button,.file,summary{cursor:pointer;font-size:14px;font-weight:600;line-height:1.35}
+button:hover,.file:hover{border-color:var(--green);background:#f2f9f5}
+button:disabled{opacity:.42;cursor:default}
+.primary{color:white;background:var(--green);border-color:var(--green);font-size:16px;padding:13px 18px}
+.primary:hover{background:var(--deep);color:white}
+nav button,.link{background:transparent;border-color:transparent;color:var(--muted)}
+nav .on,.on{background:var(--soft);color:var(--deep);border-color:transparent}
+.link{color:var(--green);padding:5px;text-decoration:underline;text-underline-offset:3px}
+.danger{color:#a13425}
+input,textarea,select{display:block;width:100%;font-size:16px;margin-top:6px;line-height:1.42}
+input[type=checkbox]{display:inline;width:20px;height:20px;min-height:0;accent-color:var(--green);vertical-align:middle}
+input[type=color]{height:46px;padding:4px}
+input[type=file]{font-size:14px;overflow:hidden}
+textarea{resize:vertical;min-height:164px;line-height:1.65;padding:14px}
+label,small,p,li,footer{font-size:14px;color:var(--muted)}
+label{display:block;font-weight:550}
+small{display:block;line-height:1.5}
+p{margin:6px 0 12px}
+h1,h2,h3{margin:0;line-height:1.18}
+h1{font:normal clamp(32px,3.8vw,48px)/1.13 Georgia,serif;letter-spacing:-1.7px}
+h1 em{color:var(--green);position:relative;display:inline-block}
+h1 em svg{position:absolute;bottom:-9px;left:0;width:100%;height:13px}
+h2{font-size:20px;letter-spacing:-.55px}
+h3{font-size:16px;margin:12px 0 6px}
+.intro{margin:32px 0 24px}
+.intro p{font-size:16px;margin:13px 0 0}
+.between,footer{justify-content:space-between}
+article{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 3px 6px #153d2a04;padding:24px;min-width:0;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr));gap:13px;margin:14px 0}
+.row{margin:12px 0}
 .row>*{max-width:100%}
-#sheet{width:100%;display:block;max-width:730px;margin:auto;border:1px solid #ccd5e4}
-output,pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3ff;padding:12px;border-radius:10px;margin:10px 0;font-size:14px}
-pre{background:#152949;color:#eff6ff}
-a{color:#1555c2}
-#pads{max-height:62vh;overflow:auto}
-.pad{border-bottom:1px solid #dfe5ef;padding:9px 0}
-.pad canvas{width:138px;height:138px;touch-action:none;display:block;border:1px solid #aebdd6;border-radius:8px;cursor:crosshair}
-.pad button{padding:6px;margin:3px;font-size:12px}
-.pad b{width:40px;font-size:26px}
-#msg{position:sticky;bottom:5px;background:#193865;color:white;z-index:4}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+details details{margin-left:8px}
+summary{padding:13px 0;color:var(--green)}
+ol{padding-left:22px;margin:8px 0 16px}
+li{margin:7px 0}
+li::marker{font-weight:bold;color:var(--green)}
+output,pre,.note{display:block;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;background:#eff6f2;color:#23483f;font-size:14px;padding:12px 14px;margin:10px 0}
+pre{font:13px/1.65 ui-monospace,monospace}
+a{color:var(--green)}
+.stage{display:grid;grid-template-columns:minmax(0, .92fr) minmax(0,1.08fr);grid-template-areas:"input view" "export view";gap:18px 24px;align-items:start}
+.stage article{margin:0}
+#editor{grid-area:input}
+#exportBox{grid-area:export}
+#previewBox{grid-area:view;position:sticky;top:15px;padding:20px;background:#ecf0e9;border-color:#d4dfd6}
+#viewport{border-radius:8px;overflow:auto;max-height:min(65vh,690px);box-shadow:0 4px 14px #163f2e12;background:white;border:1px solid #d5dbd4;margin:13px 0}
+#sheet{display:block;width:100%;height:auto}
+#viewport.zoom #sheet{width:180%;min-width:810px}
+.step{font:700 14px/28px system-ui;display:inline-block;vertical-align:2px;width:28px;height:28px;text-align:center;background:var(--soft);color:var(--green);border-radius:50%;margin-right:9px}
+.segment{display:flex;gap:2px;padding:3px;border-radius:11px;background:#f1f3ef}
+.segment button{padding:7px 12px;background:transparent;border:0;min-height:36px;font-size:13px}
+.segment .on{background:white;box-shadow:0 1px 3px #29443d1c}
+#quick{grid-template-columns:minmax(0,1.55fr) minmax(104px,1fr)}
+#editor .row{margin:8px 0}
+#editor details:last-child:not([open]){margin-bottom:-10px}
+#meta{font-size:14px;font-variant-numeric:tabular-nums}
+#stats{font-size:13px}
+#prev,#next{font-size:18px;padding:6px 13px}
+#missing:empty{display:none}
+#missing{padding:6px 0;overflow-wrap:anywhere}
+#exportAll{width:100%;margin-top:10px}
+#status[data-error=yes],.warn{background:#ffefdf;color:#833e17}
+#tpl{position:absolute;width:1px;height:1px;opacity:0;min-height:0;padding:0}
+.pick{cursor:pointer;border:1.5px dashed #85ac9f;display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 10px;background:#f7fcf9;color:var(--green);border-radius:12px;overflow-wrap:anywhere}
+.pick:focus-within,:focus-visible{outline:3px solid #d18919;outline-offset:3px}
+#exportBox h2{margin-bottom:14px}
+#exportBox details{margin-top:8px}
+#guide{border-top:0;margin:0;padding:0}
+#guide summary{padding:8px 0 12px}
+#guide svg{float:right;width:82px;margin:10px 2px 6px 16px}
+#msg{position:sticky;bottom:12px;background:var(--deep);color:white;z-index:5;box-shadow:0 6px 20px #0001}
 #msg a{color:white}
-#msg:empty,[hidden]{display:none!important}
-.tile{overflow-wrap:anywhere;background:#f5f8fc;padding:14px;border-radius:12px}
-.hero{background:repeating-linear-gradient(white 0 33px,#e6effc 33px 34px);padding:36px 22px}
-.hero p{max-width:600px}
-.dot{width:34px;height:34px;border-radius:50%}
-button:focus-visible{outline:3px solid orange}
-
+#pads{max-height:58vh;overflow:auto}
+.pad{padding:12px 0;border-bottom:1px solid var(--line)}
+.pad b{font:36px Georgia;width:44px}
+.pad canvas{display:block;width:144px;height:144px;border-radius:12px;border:1px solid #aebfb7;touch-action:none;cursor:crosshair}
+.pad button{font-size:13px;padding:7px;margin:3px}
+.dot{width:35px;height:35px;min-height:35px;border-radius:100%}
+.tile{border:1px solid var(--line);border-radius:13px;overflow-wrap:anywhere;padding:16px;background:#f9fbf8}
+.tile button{margin:2px}
+footer{padding-block:24px 44px;border-top:1px solid var(--line);margin-top:30px;font-size:13px}
+#trainer,#settings,#history,#home{max-width:960px;margin:32px auto}
+#home li{font-size:16px}
+#home article h2,#trainer h2,#settings h2{margin-bottom:12px}
+@media(max-width:980px){nav,main,footer{padding-inline:18px}.stage{gap:14px;grid-template-columns:1fr 1fr}.stage article{padding:16px}nav button{padding:8px 9px}.brand{font-size:26px}}
+@media(max-width:760px){.brand{width:100%;margin-bottom:6px}nav{gap:1px}nav button{font-size:13px;padding:7px 8px;min-height:39px}nav,main,footer{padding-inline:13px}.stage{display:flex;flex-direction:column}.stage article{width:100%}#previewBox{position:static}#viewport{max-height:40vh}.intro{margin:22px 4px 18px}.intro p{font-size:15px}article{padding:16px}#quick{grid-template-columns:1fr}.grid{gap:9px}.pad b{width:100%}#trainer{margin:16px auto}textarea{min-height:132px}}
 </style>
-<header>
-<nav>
-<strong>Qlymph <small>0.064</small>
-</strong>
-<button data-go="home">Start</button>
-<button data-go="page">Blatt erstellen</button>
-<button data-go="trainer">Handschrift</button>
-<button data-go="history">Verlauf</button>
-<button data-go="settings">Einstellungen</button>
-</nav>
-</header>
+</head>
+<body>
+<header><nav aria-label="Hauptmenü">
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 42 42"><rect width="42" height="42" rx="13" fill="#006552"/><path d="M33 31C27 30 17 20 15 26S27 32 30 19C33 5 15 7 11 19Q8 26 15 29" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/><circle cx="32" cy="31" r="3" fill="#ffda8b"/></svg>Qlymph <span class="tag">TESTVERSION</span></div>
+<button data-go="page">Schreiben</button><button data-go="trainer">Meine Handschrift</button><button data-go="history">Meine Blätter</button><button data-go="settings">Einstellungen</button><button data-go="home">Hilfe</button>
+</nav></header>
 <main>
-<section id="home">
-<article class="hero">
-<h1>Dein Text in deiner Handschrift</h1>
-<p>Zeichne deine Buchstaben oder probiere die mitgelieferte Schrift aus. Die Bearbeitung läuft lokal in diesem Browser.</p>
-<div class="row">
-<button class="primary" data-go="page">Neues Blatt</button>
-<button data-go="trainer">Handschrift anlegen</button>
-</div>
-</article>
-<article>
-<h2>Dein Schreibstudio</h2>
-<output id="summary">
-</output>
-<ol>
-<li>Zeichne im Raster auf der blauen Grundlinie. Eine Variante pro Zeichen genügt.</li>
-<li>Wähle im Editor dieselbe Schriftvorlage. Fehlende Zeichen werden ergänzt.</li>
-<li>Wähle deine Goodnotes-Vorlage und tippe auf „Als .goodnotes exportieren“.</li>
-</ol>
-<button data-go="history">Verlauf öffnen</button>
-</article>
-</section>
-<section id="page" hidden>
+<noscript>Bitte aktiviere JavaScript in deinem Browser, um Qlymph zu verwenden.</noscript>
+<section id="page">
+<div class="intro"><h1>Vom Text zur <em>Handschrift<svg aria-hidden="true" viewBox="0 0 250 14" preserveAspectRatio="none"><path d="M3 11Q114 -4 246 7Q115 3 28 13" fill="#e1a236"/></svg></em></h1>
+<p>Ersetze den Beispieltext und sieh direkt, wie dein Blatt aussieht.</p></div>
+<div class="stage">
 <article id="editor">
-<h2>Blatt gestalten</h2>
-<details><summary>Schrift, Kurven und Papier</summary><div class="grid" id="fields">
-</div>
-<div class="row" id="colors">Stiftfarbe</div><small>Papier, Stiftfarbe und Dicke ändern die PDF-Vorschau. Beim Goodnotes-Export werden diese Eigenschaften aus der Vorlage übernommen.</small></details>
-<label>Titel<input id="title" placeholder="Mein Blatt">
-</label>
-<div class="row">
-<button id="normal">Text</button>
-<button id="vocab">Vokabeln</button>
-</div>
-<label>Inhalt<textarea id="text" rows="5">Der Hund läuft schnell über den Hof.
-Wie geht es dir heute?</textarea>
-</label>
-<p id="hint" hidden>Pro Zeile „Wort / Übersetzung - Beispielsatz“. Auf dem Blatt stehen Wort, Trennlinie und Satz. Die Eingabe bleibt erhalten.</p>
-<div class="row">
-<button id="save">Blatt speichern</button>
-<button id="roll">Varianten neu würfeln</button>
-<button id="pdf">Vektor-PDF speichern</button>
-</div>
+<div class="between"><h2><span class="step">1</span>Dein Text</h2><div class="segment"><button id="normal">Text</button><button id="vocab">Vokabeln</button></div></div>
+<p id="hint" hidden>Pro Zeile „Wort / Übersetzung - Beispielsatz“. Auf dem Blatt stehen Wort, Trennlinie und Satz.</p>
+<textarea id="text" aria-label="Text für dein Blatt" rows="5" spellcheck="true" placeholder="Schreibe hier oder füge deinen Text ein …">Lernen mit kleinen Schritten
+
+Heute nehme ich mir Zeit für eine
+neue Idee. Ich schreibe sie auf
+und probiere sie gleich aus.</textarea>
+<div class="between"><small id="counter"></small><button class="link" id="resetText">Beispiel entfernen</button></div>
+<div class="grid" id="quick"></div>
+<small id="customInfo"></small>
+<button class="link" data-go="trainer">Eigene Buchstaben zeichnen →</button>
+<details><summary>Schrift und Papier anpassen</summary><div id="fields" class="grid"></div><button id="roll">Andere Buchstabenvarianten zeigen</button>
+<details><summary>Farben und Stift für Vorschau und PDF</summary><small>In Goodnotes bestimmen die Linien deiner Vorlage die Farbe und Dicke.</small><div id="pdfFields" class="grid"></div><div class="row" id="colors">Stiftfarbe</div></details></details>
+</article>
+<article id="previewBox">
+<div class="between"><h2><span class="step">2</span>Vorschau</h2><button id="zoom">Vergrößern</button></div>
+<small id="missing"></small>
+<div id="viewport" tabindex="0" aria-label="Vorschau des Blattes"><canvas id="sheet" width="850" height="1050" aria-label="Handschrift auf Papier"></canvas></div>
+<div class="between"><button id="prev" aria-label="Vorherige Seite">←</button><b id="meta"></b><button id="next" aria-label="Nächste Seite">→</button></div>
+<p>Die Vorschau zeigt die Form deiner Schrift. Linienposition, Stift und Radierer prüfst du nach dem Import in Goodnotes.</p>
 </article>
 <article id="exportBox">
-<label>Goodnotes-Vorlage · deine bisherige Datei mit vier Linien
-<input type="file" id="tpl" accept=".goodnotes,.zip"></label>
-<div class="row"><button id="exportAll" class="primary">Als .goodnotes exportieren</button>
-<button id="cancelBatch" hidden>Abbrechen</button><small id="stats"></small></div>
-<output id="status" role="status">Die Vorlage bleibt unverändert. Farbe und Dicke stammen aus der Vorlage.</output>
+<h2><span class="step">3</span>In Goodnotes öffnen</h2>
+<p>Wähle ein leeres Testblatt mit vier geraden Strichen als Vorlage. Deine Originaldatei bleibt unverändert.</p>
+<details id="guide"><summary>Wie erstelle ich die Vorlage?</summary>
+<svg viewBox="0 0 92 116" role="img" aria-label="Beispielblatt mit vier getrennten Strichen"><rect x="2" y="2" width="88" height="112" rx="6" fill="#eff4ee" stroke="#a9bdb3"/><path d="M22 18H69M16 35V80M76 35V80M22 98H69" stroke="#006552" stroke-linecap="round" stroke-width="3"/></svg>
+<ol><li>Erstelle in Goodnotes ein leeres Blatt im Hochformat, am besten kariert.</li><li>Zeichne vier einzelne, gerade Linien wie im Bild. Hebe nach jeder Linie den Stift ab. Wähle die gewünschte Stiftfarbe und Dicke.</li><li>Exportiere nur das Testblatt im Format <b>.goodnotes</b> und speichere es in „Dateien“.</li><li>Wähle die Datei hier aus. Qlymph prüft, ob die Linien erkannt werden.</li></ol>
+<p>Die bisherige TestDatei.goodnotes kannst du weiterverwenden. Verwende keine persönlichen Notizbücher, da weitere Inhalte in die Kopie übernommen werden können.</p>
+</details>
+<label class="pick"><input type="file" id="tpl" accept=".goodnotes,.zip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18V5h7l3 3h8v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span id="fileName">Vorlage auswählen</span></label>
+<output id="status" role="status">Für den ersten Test genügt eine Seite.</output>
+<button id="exportAll" class="primary">Als .goodnotes exportieren</button>
+<button id="cancelBatch" hidden>Abbrechen</button>
+<p id="stats"></p>
+<div id="after" hidden class="note"><b>Jetzt in Goodnotes testen</b><ol><li>Öffne den Download in „Dateien“. Tippe bei einer ZIP zuerst darauf, um sie zu entpacken.</li><li>Teile eine .goodnotes-Datei mit Goodnotes und importiere sie als neues Dokument.</li><li>Vergrößere das Blatt. Prüfe einen runden Buchstaben, die Schreiblinie und radiere den Punkt über einem i.</li></ol><button id="retry">Datei erneut speichern</button></div>
+<details><summary>Blatt speichern oder PDF herunterladen</summary><label>Blattname<input id="title" placeholder="Mein Blatt"></label><div class="row"><button id="save">Im Browser speichern</button><button id="pdf">PDF herunterladen</button></div><small>Für ein PDF brauchst du keine Vorlage. Die Schrift im PDF lässt sich in Goodnotes nicht einzeln radieren.</small></details>
 <details id="alignment"><summary>Schreiblinien ausrichten</summary>
 <p id="calInfo"></p>
 <p>Für eine genaue Messung verwende eine leere Kopie desselben Papiers. Zeichne mit dem Linienwerkzeug einen waagerechten Strich auf die erste gewünschte Schreiblinie und einen zweiten genau zehn Linienabstände darunter. Exportiere nur dieses Blatt als .goodnotes und wähle es hier aus. Die vier Linien der Exportvorlage bleiben unverändert.</p>
@@ -134,32 +178,26 @@ Wie geht es dir heute?</textarea>
 <pre id="report">Vorlage auswählen</pre>
 </details>
 </article>
-<article id="previewBox">
-<div class="row">
-<button id="prev">←</button>
-<b id="meta">
-</b>
-<button id="next">→</button>
-</div>
-<small id="missing">
-</small>
-<canvas id="sheet" width="850" height="1050">
-</canvas>
-</article>
-<article>
-<h2>Gespeicherte Blätter</h2>
-<div class="row" id="pageTools">
-<button id="all">Alle auswählen</button>
-<button id="none">Auswahl aufheben</button>
-<button id="multi">Auswahl als PDF</button>
-</div>
-<div class="grid" id="pages">
-</div>
-</article>
+</div></section>
+<section id="home" hidden>
+<h1>Erste Schritte</h1>
+<article><h2>Dein erstes Blatt</h2>
+<ol><li><b>Text einfügen.</b> Lösche das Beispiel mit einem Tipp. Qlymph zeigt sofort eine Vorschau mit der eingebauten Schrift.</li>
+<li><b>Optional deine Handschrift anlegen.</b> Zeichne eine Variante pro Buchstabe. Die blaue Linie markiert die Grundlinie. Bei einem g oder p darf der untere Teil darunter liegen. Leere Felder ergänzt Qlymph.</li>
+<li><b>Vorlage anlegen.</b> Verwende in Goodnotes eine eigene, leere Testseite mit genau vier geraden Linien. Das Beispiel im Editor zeigt dir die Anordnung. Eine PDF-Datei eignet sich dafür nicht.</li>
+<li><b>Exportieren.</b> Bei mehreren Seiten erhältst du eine ZIP. Entpacke sie in der Dateien-App. Importiere die nummerierten Dateien in Goodnotes.</li></ol>
+<button class="primary" id="startGuide">Zur Anleitung für die Vorlage</button></article>
+<article><h2>Wenn etwas nicht passt</h2>
+<details><summary>Die Vorlage wird nicht erkannt</summary><p>Teste ein neues, einseitiges Dokument. Verwende vier separate gerade Striche mit derselben Stiftart. Freihandkurven, Formen, PDF-Seiten und schon beschriebene Blätter können eine andere Struktur haben. Wenn deine Vorlage nicht funktioniert, bleibt der PDF-Export verfügbar.</p></details>
+<details><summary>Die Schrift liegt zwischen den Linien</summary><p>Öffne unter dem Export „Schreiblinien ausrichten“. Ist der Versatz überall gleich, verschiebe die Grundlinie. Nimmt der Abstand nach unten zu, verwende die Messdatei mit zwei Linien. Diese ist nur für die Messung gedacht.</p></details>
+<details><summary>Goodnotes reagiert langsam</summary><p>Stelle bei „Schrift und Papier anpassen“ die Kurven auf „Kompakt“ und wähle maximal acht Zeilen. Die Buchstaben bestehen aus vielen kleinen Teilstrecken. Beim Radieren können einzelne Abschnitte verschwinden.</p></details>
+<details><summary>Kann ich meine Daten mitnehmen?</summary><p>Gespeicherte Blätter, Verlauf und Handschriften liegen in diesem Browser. Sichere sie vor einem Wechsel über „Meine Blätter“ und „Meine Handschrift“. Eine lokal geöffnete Testdatei kann einen anderen Speicher als deine Website verwenden.</p></details></article>
+<article><h2>Über diese Testversion</h2><p>Qlymph 0.065 ist ein unabhängiges Projekt. Die Anwendung verarbeitet Dateien lokal und verwendet keine externen Schriftarten, Analysedienste oder Konten. Der Import kann je nach Goodnotes-Version unterschiedlich ausfallen. Nutze für erste Versuche nur Testdokumente.</p><output id="summary"></output><button data-go="page">Zurück zum Schreiben</button></article>
 </section>
 <section id="trainer" hidden>
 <article>
-<h2>Eigene Handschrift</h2>
+<div class="between"><h2>Meine Handschrift</h2><button class="primary" data-go="page">Zurück zum Text →</button></div>
+<p>Eine Variante pro Zeichen genügt. Beginne mit den Buchstaben deines Textes. Wiederhole einen Buchstaben im zweiten Feld, wenn du mehr Abwechslung möchtest.</p><button id="onlyText">Nur Zeichen meines Textes</button>
 <div class="grid">
 <label>Profilname<input id="name">
 </label>
@@ -187,6 +225,17 @@ Wie geht es dir heute?</textarea>
 </section>
 <section id="history" hidden>
 <article>
+<h2>Gespeicherte Blätter</h2>
+<div class="row" id="pageTools">
+<button id="all">Alle auswählen</button>
+<button id="none">Auswahl aufheben</button>
+<button id="multi">Auswahl als PDF</button>
+</div>
+<div class="grid" id="pages">
+</div>
+</article>
+
+<article>
 <h2>Verlauf</h2>
 <div class="row" id="histTools">
 <button id="wipe" class="danger">Verlauf leeren</button>
@@ -207,6 +256,7 @@ Wie geht es dir heute?</textarea>
 <output id="msg" role="status">
 </output>
 </main>
+<footer><span>Qlymph · 0.065 · Private Testversion</span><span>Deine Dateien werden lokal verarbeitet.</span><button class="link" data-go="home">Hilfe und Datenschutz</button></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),el=(tag,txt='')=>{let e=document.createElement(tag);e.textContent=txt;
@@ -224,7 +274,7 @@ function put(k,v){try{localStorage.setItem('qlymph_'+keys[k]+'_v1',k==='profile'
  return false}}
 let url;
 
-function download(data,name,type){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([data],{type}));
+function download(data,name,type){downloadName=name;$('after').hidden=true;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([data],{type}));
  let a=el('a',name+' erneut speichern');a.href=url;a.download=name;say('Download bereit · ');
  $('msg').append(a);a.click()}
 const fonts={de_print:'Deutsch · Druckschrift',de_cursive:'Deutsch · Schreibschrift',en_print:'Englisch',fr_print:'Französisch',es_print:'Spanisch',ru_print:'Russisch'},
@@ -237,7 +287,7 @@ for(let prefix of ['','d'])for(let [k,[label,kind,def]] of Object.entries(spec))
  let l=el('label',label),n=el(kind==='color'||Array.isArray(kind)?'input':'select');n.id=prefix+k;
  if(kind==='color')n.type=kind;else if(Array.isArray(kind)){n.type='number';[n.min,n.max,n.step]=kind}else options(n,kind);
  l.append(n);
- $(prefix?'defaults':'fields').append(l)
+ $(prefix?'defaults':['preset','penSize'].includes(k)?'quick':['paperStyle','penStyle','strokeWidth','penColor','lineColor'].includes(k)?'pdfFields':'fields').append(l)
 }
 
 function clean(p){let o={};
@@ -252,7 +302,7 @@ fill(initial);fill(values(),'d');
  $('font').value=$('preset').value;
 $('apply').onclick=()=>{let p=values('d');fill(p);
  if(put('defaults',p))say('Standards übernommen.')};
-for(let c of ['#1d1d1f','#0f3d91','#1e6091','#b42318','#1b5e20','#4b5563']){let b=btn('',()=>{$('penColor').value=c;render()});b.className='dot';b.title=c;b.style.background=c;
+for(let c of ['#1d1d1f','#0f3d91','#1e6091','#b42318','#1b5e20','#4b5563']){let b=btn('',()=>{$('penColor').value=c;render()});b.className='dot';b.title=c;b.setAttribute('aria-label','Stiftfarbe '+c);b.style.background=c;
  $('colors').append(b)}
 let hand=read('hand',null),pages=read('pages',[]),hist=read('hist',[]),selected=new Set();
 if(!hand){hand={};try{let old=JSON.parse(localStorage.qlymph_blocks_styles_v1||localStorage.ttw_blocks_styles_v1||'{}');hand.de_print=old.print||JSON.parse(localStorage.gn_4x4_blocks_v13||'{}');hand.de_cursive=old.cursive}catch{}}
@@ -280,16 +330,20 @@ function ink(ctx,line){ctx.beginPath();
  ctx.fill();return}for(let [op,...a] of path(line))ctx[op==='M'?'moveTo':op==='L'?'lineTo':'bezierCurveTo'](...a);
  ctx.stroke()}
 
+let onlyText=false;
+$('onlyText').onclick=()=>{onlyText=!onlyText;$('onlyText').textContent=onlyText?'Alle Zeichen zeigen':'Nur Zeichen meines Textes';$('group').disabled=onlyText;pads()};
 function pads(){
  let k=$('font').value,store=hand[k],up=k==='ru_print'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ'+({de:'ÄÖÜ',es:'ÑÁÉÍÓÚÜ',fr:'ÉÈÊËÀÂÇÎÏÔÙÛÜŒÆ'}[k.slice(0,2)]||''),sets=['',up,up.toLowerCase()+(k.startsWith('de')?'ß':''),'0123456789.,!?-:;()/+="¿¡’%&'];
  $('pads').replaceChildren();
  $('info').textContent=Object.keys(store).length+' Varianten · '+fonts[k];
- for(let ch of sets[$('group').selectedIndex]||sets.join('')){
+ let chars=onlyText?[...new Set(format(current()).normalize('NFC').replace(/\s/g,''))]:sets[$('group').selectedIndex]||sets.join('');
+ if(!chars.length)$('pads').textContent='Dein Text ist noch leer. Zeige alle Zeichen oder schreibe zuerst einen Text.';
+ for(let ch of chars){
  let r=el('div');r.className='row pad';r.append(el('b',ch));
  $('pads').append(r);
  for(let i=1;i<=(k==='de_cursive'&&sets[2].includes(ch)?3:2);i++){
  let id=ch+'_'+i,e=store[id],raw=e?.raw?.length?structuredClone(e.raw):e?.s?.map(l=>l.map(([x,y])=>({x:x*12.8,y:y*9.6})))||[],box=el('div'),c=el('canvas'),ctx=c.getContext('2d'),active=null;
- c.width=c.height=256;
+ c.setAttribute('aria-label','Zeichen '+ch+' Variante '+i);c.width=c.height=256;
  ctx.scale(2,2);
  function draw(){ctx.fillStyle='white';
  ctx.fillRect(0,0,128,128);
@@ -490,9 +544,54 @@ function layout(p){
 
 function styles(d){return [[d.paper,d.o.lineColor,1,d.o.paperStyle==='grid'?.35:.58,'butt'],[null,d.o.penColor,d.lw,d.alpha,d.o.penStyle==='marker'?'square':'round']]}
 
+const exampleText=$('text').defaultValue;
+let previousText='',downloadName='',awaitingTemplate=false;
+function editorState(){
+ const val=$('text').value;
+ $('counter').textContent=val.length.toLocaleString('de-DE')+' Zeichen';
+ $('resetText').textContent=val===exampleText?'Beispiel entfernen':val?'Text leeren':previousText?'Text zurückholen':'Beispiel einfügen';
+ $('normal').setAttribute('aria-pressed',mode==='text');
+ $('vocab').setAttribute('aria-pressed',mode==='vocab');
+ $('customInfo').textContent=doc.custom?doc.custom+' von '+doc.total+' Zeichen stammen aus deiner Handschrift.':'Du verwendest die eingebaute Schrift.';
+ $('missing').textContent=doc.missing?'Diese Zeichen fehlen noch: '+doc.missing+'. Zeichne sie im Trainer oder ändere den Text.':'';
+ $('missing').className=doc.missing?'warn':'';
+ $('meta').textContent='Seite '+(index+1)+' von '+doc.sheets.length;
+ $('stats').textContent=doc.sheets.length>1?doc.sheets.length+' Seiten · ZIP mit einer .goodnotes-Datei je beschriebener Seite.':'Eine Seite · eine .goodnotes-Datei';
+ $('exportAll').disabled=!val.trim()||!!doc.missing||reading||busy;
+ if($('from').value||$('to').value)$('stats').textContent='Auswahl · Seite '+($('from').value||1)+' bis '+($('to').value||doc.sheets.length)+' von '+doc.sheets.length;
+ 
+ if(!val.trim())$('status').textContent='Schreibe zuerst etwas ins Textfeld.';
+ else if(doc.missing)$('status').textContent='Bitte prüfe die fehlenden Zeichen in der Vorschau.';
+ else if(!archive&&!reading&&!$('tpl').files?.length)$('status').textContent='Vorlage auswählen oder ohne Vorlage als PDF speichern.';
+}
+$('from').oninput=$('to').oninput=()=>{editorState();$('after').hidden=true};
+$('resetText').onclick=()=>{
+ $('from').value=$('to').value='';
+ let t=$('text');
+ if(t.value){previousText=t.value;t.value=''}else{t.value=previousText||exampleText;previousText=''}
+ $('after').hidden=true;index=0;render();t.focus()
+};
+$('zoom').onclick=()=>{
+ let z=$('viewport').classList.toggle('zoom');
+ $('zoom').textContent=z?'Einpassen':'Vergrößern';$('zoom').setAttribute('aria-pressed',z)
+};
+$('startGuide').onclick=()=>{go('page');$('guide').open=true;$('guide').scrollIntoView({block:'center'})};
+$('retry').onclick=()=>{if(url){let a=el('a');a.href=url;a.download=downloadName;a.click()}};
+function friendly(msg){
+ $('status').dataset.error='yes';
+ $('after').hidden=true;
+ if(/ZIP-Struktur|Kopf-ID|Kalibrierlinien|Datensatz|Aufbau der Linien|Markierung|Linien-ID|notes\/|Offset|Prüfsumme|Notizeintrag|überschneiden|Ungültige Koordinate|DecompressionStream|compressed|archive/i.test(msg)){
+  $('guide').open=true;
+  $('report').textContent=msg;
+  $('status').textContent='Diese Vorlage passt nicht. Verwende ein eigenes Testblatt mit vier geraden Linien. Die Anleitung steht über der Dateiauswahl.';
+ }else $('status').textContent=msg
+}
+
 function render(reuse=false){
  if(reuse!==true||!doc)doc=layout(current());index=clamp(index,0,doc.sheets.length-1);
- let ctx=$('sheet').getContext('2d');
+ let screen=$('sheet'),resolution=2;
+ if(screen.width!==850*resolution){screen.width=850*resolution;screen.height=1050*resolution}
+ let ctx=screen.getContext('2d');ctx.setTransform(resolution,0,0,resolution,0,0);
  ctx.globalAlpha=1;
  ctx.fillStyle='white';
  ctx.fillRect(0,0,850,1050);
@@ -516,7 +615,7 @@ function render(reuse=false){
  $('normal').className=mode==='text'?'on':'';
  $('vocab').className=mode==='vocab'?'on':'';
  $('hint').hidden=mode!=='vocab';
- if(archive&&!busy)report()
+ if(archive&&!busy&&!reading)report();editorState()
 }
 $('normal').onclick=()=>{mode='text';index=0;render()};
  $('vocab').onclick=()=>{mode='vocab';index=0;render()};
@@ -524,7 +623,7 @@ $('prev').onclick=()=>{index--;render(true)};
  $('next').onclick=()=>{index++;render(true)};
  $('roll').onclick=()=>{seed=Date.now()>>>0;render()};
 let timer;
- $('editor').oninput=()=>{clearTimeout(timer);timer=setTimeout(render,120)};
+ $('editor').oninput=ev=>{$('after').hidden=true;if(ev.target===$('text')){index=0;$('viewport').scrollTop=0;$('from').value=$('to').value=''}clearTimeout(timer);timer=setTimeout(render,120)};
 $('preset').onchange=()=>{$('font').value=$('preset').value;render()};
 // PDF mit denselben Pfaden wie in der Vorschau
 
@@ -544,7 +643,7 @@ function pdf(list){
  objects[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
  let data='%PDF-1.4\n',xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
  objects.forEach((s,i)=>{xref+=String(data.length).padStart(10,'0')+' 00000 n \n';data+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});
- download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0064.pdf','application/pdf')
+ download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0065.pdf','application/pdf')
 }
 
 function record(action,p){hist=[{...p,id:uid(),timestamp:new Date().toLocaleString('de-DE'),action},...hist].slice(0,60);put('hist',hist)}
@@ -554,10 +653,10 @@ function lists(){
  let box=$(key);box.textContent=items.length?'':'Noch keine Einträge.';
  for(let p of items){
  let card=el('div');card.className='tile';box.append(card);
- if(key==='pages'){let cb=el('input');cb.type='checkbox';cb.checked=selected.has(p.id);cb.onchange=()=>{if(cb.checked)selected.add(p.id);else selected.delete(p.id);count()};card.append(cb)}
+ if(key==='pages'){let cb=el('input');cb.type='checkbox';cb.setAttribute('aria-label','Blatt auswählen: '+p.title);cb.checked=selected.has(p.id);cb.onchange=()=>{if(cb.checked)selected.add(p.id);else selected.delete(p.id);count()};card.append(cb)}
  card.append(el('b',' '+(p.action?p.action+' · ':'')+p.title),el('p',p.timestamp||p.savedAt),el('p',p.text.slice(0,80)),btn('Öffnen',()=>{fill(p);
  $('title').value=p.title;
- $('text').value=p.text;seed=p.seed||42;mode=p.contentMode||'text';index=0;go('page')}));
+ $('from').value=$('to').value='';$('after').hidden=true;$('text').value=p.text;seed=p.seed||42;mode=p.contentMode||'text';index=0;go('page')}));
  if(key==='pages')card.append(btn('Löschen',()=>{if(confirm('Blatt löschen?')){pages=pages.filter(a=>a!==p);selected.delete(p.id);put('pages',pages);lists()}}))
  }}count()
 }
@@ -572,7 +671,7 @@ $('save').onclick=()=>{let p={...current(),id:uid(),savedAt:new Date().toLocaleS
  if(put('pages',pages)){say('Blatt gespeichert.');record('Gespeichert',p)}lists()};
 $('pdf').onclick=()=>{render();pdf([current()]);record('PDF',current())};
 for(let [id,k,label] of [['handTools','hand','Handschrift'],['pageTools','pages','Blätter'],['histTools','history','Verlauf']]){
- let l=el('label',label+' wiederherstellen'),f=el('input');l.className='file';f.type='file';f.hidden=true;l.append(f);
+ let l=el('label',label+' wiederherstellen'),f=el('input');l.className='file';f.type='file';f.hidden=true;l.append(f);l.tabIndex=0;l.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();f.click()}};
  $(id).append(btn(label+' sichern',()=>download(JSON.stringify(k==='hand'?{profile:$('name').value,...hand}:{[k]:k==='pages'?pages:hist}),'Qlymph-'+k+'.json','application/json')),l);
  f.onchange=async()=>{try{let v=JSON.parse(await f.files[0].text());
  if(k==='hand'){
@@ -682,7 +781,7 @@ async function inspect(){
  }
  check(notes.length,'Kein notes/-Eintrag gefunden.');archive={z,notes,file};
  notes.forEach((a,i)=>$('note').add(new Option((i+1)+' · '+a.slots.length+' Slots · '+a.e.name,i)));
- $('note').selectedIndex=Math.max(0,notes.findIndex(a=>a.slots.length));report()
+ $('note').selectedIndex=Math.max(0,notes.findIndex(a=>!profile(a).reason));report()
 }
 
 function segments(d=doc,pageIndex=index){
@@ -803,7 +902,7 @@ async function exportRange(){
  cancelBatch=false;$('cancelBatch').hidden=false;
  try{
   for(let i=from;i<=to;i++){
-   $('status').textContent='Seite '+i+' von '+to+' · '+total.toLocaleString('de-DE')+' Linien geprüft';
+   $('status').textContent='Exportiere Seite '+i+' von '+to+' …';
    await new Promise(resolve=>setTimeout(resolve,12));
    check(!cancelBatch,'Abgebrochen. Keine Sammeldatei erzeugt.');
    let lines=segments(d,i-1);
@@ -875,44 +974,50 @@ function report(){
  let a=chosen();if(!a)return;
  let t=profile(a);
  $('report').textContent=t.reason||'Vorlage erkannt · '+a.slots.length+' Linien · '+t.info;
- $('status').textContent=t.reason||'Bereit · '+(doc.sheets.length===1?'Eine .goodnotes-Datei':'ZIP mit einer .goodnotes-Datei pro beschriebener Seite')+' · '+activeGrid().source
+ if(t.reason){friendly(t.reason);return}
+ $('status').dataset.error='no';$('status').textContent='✓ Vorlage erkannt. Du kannst jetzt exportieren.'
 }
 $('note').onchange=()=>{render();report()};
+$('tpl').oncancel=()=>{awaitingTemplate=false;$('status').textContent='Du kannst später eine Vorlage auswählen.'};
 $('tpl').onchange=async()=>{
  if(busy||reading)return;
- archive=null;$('note').replaceChildren();say('');
- if(!$('tpl').files[0]){$('status').textContent='Vorlage wählen.';return}
+ archive=null;$('after').hidden=true;$('note').replaceChildren();say('');
+ $('fileName').textContent=$('tpl').files[0]?.name||'Vorlage auswählen';$('status').dataset.error='no';$('status').textContent='Vorlage wird geprüft …';
+ if(!$('tpl').files[0]){awaitingTemplate=false;$('status').textContent='Vorlage wählen.';return}
  reading=true;$('tpl').disabled=$('exportAll').disabled=$('measure').disabled=true;
  try{render();await inspect();report()}
- catch(err){$('status').textContent=err.message;$('report').textContent='Bitte eine gültige Vorlage wählen.'}
- finally{reading=false;$('tpl').disabled=$('exportAll').disabled=$('measure').disabled=false}
+ catch(err){$('report').textContent=err.message;friendly('ZIP-Struktur der Vorlage konnte nicht gelesen werden. '+err.message)}
+ finally{reading=false;$('tpl').disabled=$('measure').disabled=false;editorState()}
+ const auto=awaitingTemplate;awaitingTemplate=false;
+ if(auto&&chosen()&&!profile(chosen()).reason&&!$('exportAll').disabled)await run()
 };
 async function run(){
  if(busy||reading)return;
- if(!$('tpl').files[0]){$('status').textContent='Wähle zuerst deine Vier-Linien-Vorlage.';$('tpl').click();return}
- busy=true;say('');clearTimeout(timer);
- let locked=document.querySelectorAll('header,#editor,#page article:last-child,#exportBox details,#tpl,#exportAll,#previewBox');
+ if(!$('tpl').files[0]){awaitingTemplate=true;$('status').textContent='Wähle deine Vorlage. Wenn sie passt, startet der Download.';$('tpl').click();return}
+ busy=true;$('after').hidden=true;$('status').dataset.error='no';say('');clearTimeout(timer);
+ let locked=document.querySelectorAll('header,footer,#editor,#exportBox details,#tpl,#exportAll,#previewBox');
  locked.forEach(e=>e.inert=true);
  try{
   render();await inspect();let t=profile(chosen());check(!t.reason,t.reason);
   await exportRange();
+  $('after').hidden=false;
   record('Goodnotes',current())
- }catch(err){$('status').textContent=err.message}
- finally{busy=false;locked.forEach(e=>e.inert=false)}
+ }catch(err){friendly(err.message)}
+ finally{busy=false;locked.forEach(e=>e.inert=false);editorState()}
 }
 $('exportAll').onclick=run;
 
 $('alignment').ontoggle=()=>{if(doc&&!busy){let old=$('status').textContent;render(true);$('status').textContent=old}};
 function go(id){
- if(!['home','page','trainer','history','settings'].includes(id))id='home';
+ if(!['home','page','trainer','history','settings'].includes(id))id='page';
  document.querySelectorAll('section').forEach(e=>e.hidden=e.id!==id);
- document.querySelectorAll('nav button').forEach(e=>e.classList.toggle('on',e.dataset.go===id));
+ document.querySelectorAll('nav button').forEach(e=>{e.classList.toggle('on',e.dataset.go===id);e.setAttribute('aria-current',e.dataset.go===id?'page':'false')});
  say('');
  $('summary').textContent=$('name').value+' · '+Object.values(hand).reduce((a,b)=>a+Object.keys(b).length,0)+' Varianten · '+pages.length+' Blätter · '+hist.length+' Verlaufseinträge';
- if(id==='trainer')pads();
+ if(id==='trainer'){$('font').value=$('preset').value;pads()}
  if(id==='page')render();
- if(id==='page'||id==='history')lists();
+ if(id==='history')lists();
  try{window.history.replaceState(null,'','#'+id)}catch{}window.scrollTo(0,0)
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));window.onhashchange=()=>go(location.hash.slice(1));go(location.hash.slice(1));
-</script></html>
+</script></body></html>
