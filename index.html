@@ -18,23 +18,106 @@
       --danger: #bf2626;
       --danger-bg: #fff5f5;
       --danger-border: #f3c6c6;
-      --radius-card: 18px;
-      --radius-control: 10px;
-      --radius-pill: 980px;
+      --radius-card: 12px;
+      --radius-control: 8px;
+      --radius-pill: 8px;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 28px 20px 64px;
+      padding: 0 20px 64px;
       min-height: 100vh;
       color: var(--ink);
       background: var(--bg);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fester Website-Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--border-soft);
+      margin: 0 -20px 24px;
+      padding: 0 20px;
+    }
+
+    .site-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      overflow-x: auto;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      padding: 4px 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-link:hover { background: transparent; color: var(--accent); }
+
+    .brand-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: var(--ink-secondary);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      background: var(--bg);
+      color: var(--ink);
+      border-color: transparent;
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .site-main {
       max-width: 1060px;
-      margin-inline: auto;
+      margin: 0 auto;
     }
 
     .card {
@@ -45,28 +128,12 @@
     }
 
     .panel { padding: 24px 28px; margin-bottom: 18px; }
-    .home-box { max-width: 720px; margin: 44px auto; padding: 36px; }
+    .home-box { max-width: 920px; margin: 12px auto 24px; padding: 36px; }
 
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 14px 22px;
-      margin-bottom: 18px;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      position: sticky;
-      top: 12px;
-      z-index: 20;
-    }
-
-    .home-header { text-align: center; margin-bottom: 24px; }
+    .home-header { text-align: left; margin-bottom: 18px; }
 
     h1 {
-      font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
       margin: 0;
       letter-spacing: -0.025em;
       font-weight: 600;
@@ -76,54 +143,48 @@
       flex-wrap: wrap;
     }
 
-    .topbar h1 { font-size: 1.05rem; letter-spacing: -0.015em; }
-
-    .brand-tag {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      background: var(--bg);
-      border: 1px solid var(--border-soft);
-      padding: 3px 9px;
-      border-radius: var(--radius-pill);
-    }
-
     .summary-strip {
-      margin: 0 auto 24px;
+      margin: 0 0 24px;
       padding: 10px 16px;
       background: var(--bg);
-      border-radius: var(--radius-pill);
-      font-size: 0.78rem;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 0.8rem;
       color: var(--ink-secondary);
-      text-align: center;
       font-variant-numeric: tabular-nums;
     }
 
     .home-actions {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
     }
 
     .home-card {
-      padding: 24px;
+      padding: 20px;
       border: 1px solid var(--border-soft);
-      border-radius: 16px;
+      border-radius: 10px;
       background: var(--surface-subtle);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      gap: 16px;
     }
 
-    .home-card-title { font-weight: 600; font-size: 1.12rem; letter-spacing: -0.015em; margin-bottom: 6px; }
-    .home-card-desc { font-size: 0.9rem; color: var(--ink-secondary); line-height: 1.5; }
+    .home-card-title { font-weight: 600; font-size: 1.05rem; letter-spacing: -0.015em; margin-bottom: 6px; }
+    .home-card-desc { font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.5; }
+
+    .home-tutorial {
+      padding-top: 20px;
+      border-top: 1px solid var(--border-soft);
+    }
 
     h2 {
       font-size: 1.05rem;
       font-weight: 600;
       letter-spacing: -0.015em;
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       color: var(--ink);
     }
 
@@ -132,8 +193,8 @@
       border-radius: var(--radius-pill);
       background: var(--accent);
       color: #ffffff;
-      padding: 9px 18px;
-      font-size: 0.86rem;
+      padding: 8px 16px;
+      font-size: 0.85rem;
       font-weight: 500;
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -152,7 +213,7 @@
     button.ghost {
       background: var(--bg);
       color: var(--ink);
-      border-color: transparent;
+      border-color: var(--border-soft);
     }
 
     button.ghost:hover { background: #e8e8ed; }
@@ -164,11 +225,12 @@
     }
 
     .mini-btn {
-      padding: 6px 12px;
+      padding: 6px 11px;
       font-size: 0.76rem;
       background: var(--surface);
       color: var(--ink);
       border: 1px solid var(--border);
+      border-radius: 7px;
     }
 
     .mini-btn:hover { background: var(--bg); border-color: var(--border); }
@@ -188,7 +250,7 @@
       font-weight: 500;
       color: var(--ink-secondary);
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--surface-subtle);
       border: 1px solid var(--border-soft);
     }
@@ -221,7 +283,7 @@
       gap: 12px;
       padding: 12px 14px;
       margin: 12px 0;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--surface-subtle);
       border: 1px solid var(--border-soft);
     }
@@ -232,7 +294,7 @@
       display: inline-grid;
       grid-template-columns: repeat(3, 1fr);
       background: #e9e9ee;
-      border-radius: 9px;
+      border-radius: 8px;
       padding: 2px;
       min-width: 310px;
     }
@@ -241,7 +303,7 @@
       background: transparent;
       color: var(--ink);
       border: none;
-      border-radius: 7px;
+      border-radius: 6px;
       padding: 6px 12px;
       font-size: 0.82rem;
       font-weight: 500;
@@ -256,7 +318,7 @@
     .pdf-box {
       margin: 10px 0 14px;
       padding: 14px;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--surface-subtle);
       border: 1px dashed var(--border);
     }
@@ -272,7 +334,7 @@
 
     .saved-page-card, .history-card {
       padding: 14px 16px;
-      border-radius: 14px;
+      border-radius: 10px;
       background: var(--surface-subtle);
       border: 1px solid var(--border-soft);
       display: flex;
@@ -289,7 +351,7 @@
     .preview-wrap {
       margin-top: 16px;
       padding: 16px;
-      border-radius: 14px;
+      border-radius: 10px;
       background: var(--surface-subtle);
       border: 1px solid var(--border-soft);
     }
@@ -311,7 +373,7 @@
       width: 100%;
       max-width: 850px;
       height: auto;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: #ffffff;
     }
@@ -319,7 +381,7 @@
     .status {
       margin-top: 14px;
       padding: 12px 16px;
-      border-radius: 12px;
+      border-radius: 10px;
       background: var(--bg);
       color: var(--ink);
       border: 1px solid var(--border-soft);
@@ -335,7 +397,7 @@
       gap: 12px;
       padding: 14px;
       margin-bottom: 10px;
-      border-radius: 14px;
+      border-radius: 10px;
       background: var(--surface-subtle);
       border: 1px solid var(--border-soft);
     }
@@ -343,7 +405,7 @@
     .char-label {
       min-width: 62px;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 8px;
       text-align: center;
       font-weight: 600;
       font-size: 1.15rem;
@@ -368,7 +430,7 @@
       display: block;
       width: 128px;
       height: 128px;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: #ffffff;
       touch-action: none;
@@ -379,63 +441,232 @@
 
     .scroll-list { max-height: 560px; overflow-y: auto; padding-right: 6px; }
     ol.tutorial-list { margin: 6px 0 0; padding-left: 20px; font-size: 0.89rem; line-height: 1.65; color: var(--ink-secondary); }
+
+    /* Einstellungen-Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.28);
+      z-index: 60;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .drawer-panel {
+      width: min(420px, 100%);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .drawer-note {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+    }
+
     .hidden { display: none !important; }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
-  <!-- 1. STARTBILDSCHIRM -->
-  <div id="homeScreen" class="home-box card">
-    <div class="home-header">
-      <h1><span>Qlymph</span><span class="brand-tag">v. 0.4</span></h1>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <button type="button" class="brand-link" id="brandHomeBtn">
+        <span>Qlymph</span>
+        <span class="brand-tag">v. 0.4</span>
+      </button>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
+        <button type="button" class="nav-tab" data-nav="page">Neue Seite erstellen</button>
+        <button type="button" class="nav-tab" data-nav="trainer">Eigene Handschrift</button>
+        <button type="button" class="nav-tab" data-nav="history">Verlauf</button>
+        <button type="button" class="nav-tab" id="openSettingsBtn">Einstellungen</button>
+      </nav>
     </div>
-    <div id="homeSummary" class="summary-strip">Lade Status...</div>
-    <div class="home-actions">
-      <div class="home-card">
-        <div>
-          <div class="home-card-title">Neue Seite erstellen</div>
-          <div class="home-card-desc">Vorlage wählen (Deutsch, Englisch, Französisch, Spanisch, Russisch), Text, Vokabeln oder PDF in Goodnotes exportieren.</div>
-        </div>
-        <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
+  </header>
+
+  <main class="site-main">
+    <!-- 1. STARTSEITE -->
+    <section id="homeScreen" class="home-box card">
+      <div class="home-header">
+        <h1><span>Qlymph</span><span class="brand-tag">Grid Handwriting</span></h1>
       </div>
-      <div class="home-card">
-        <div>
-          <div class="home-card-title">Eigene Handschrift (4×4)</div>
-          <div class="home-card-desc">Handschrift für dich oder z. B. Jan anlegen – passend zur gewählten Vorlage.</div>
+      <div id="homeSummary" class="summary-strip">Lade Status...</div>
+      <div class="home-actions">
+        <div class="home-card">
+          <div>
+            <div class="home-card-title">Neue Seite erstellen</div>
+            <div class="home-card-desc">Vorlage wählen (Deutsch, Englisch, Französisch, Spanisch, Russisch), Text, Vokabeln oder PDF exportieren.</div>
+          </div>
+          <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
-        <button type="button" class="secondary" id="goTrainerBtn">Handschrift öffnen</button>
+        <div class="home-card">
+          <div>
+            <div class="home-card-title">Eigene Handschrift (4×4)</div>
+            <div class="home-card-desc">Handschrift für dich oder z. B. Jan anlegen – passend zur gewählten Vorlage.</div>
+          </div>
+          <button type="button" class="secondary" id="goTrainerBtn">Handschrift öffnen</button>
+        </div>
+        <div class="home-card">
+          <div>
+            <div class="home-card-title">Verlauf</div>
+            <div class="home-card-desc">Zuletzt gespeicherte oder exportierte Blätter einsehen, sichern und direkt wieder öffnen.</div>
+          </div>
+          <button type="button" class="ghost" id="goHistoryBtn">Verlauf öffnen</button>
+        </div>
       </div>
-    </div>
-  </div>
 
-  <!-- 2. NEUE SEITE ERSTELLEN -->
-  <div id="pageView" class="hidden">
-    <div class="topbar card">
-      <h1><span>Qlymph</span><span class="brand-tag">Neue Seite</span></h1>
-      <button type="button" class="ghost" id="backFromPageBtn">Zurück</button>
-    </div>
+      <div class="home-tutorial">
+        <h2>So funktioniert Qlymph (Tutorial)</h2>
+        <ol class="tutorial-list">
+          <li><b>Vorlage in der Notiz-App anlegen:</b> Neues Notizbuch im Standardformat (Kästchen) erstellen, ein paar Striche setzen und als <b>.goodnotes</b> exportieren.</li>
+          <li><b>Handschrift trainieren:</b> Unter <em>Eigene Handschrift</em> deine Zeichen im 4×4-Raster zeichnen und lokal speichern (oder als JSON sichern).</li>
+          <li><b>Seite erstellen &amp; prüfen:</b> Unter <em>Neue Seite erstellen</em> Vorlage, Feder, Modus (Text, Vokabeln, PDF) und Vorschau prüfen.</li>
+          <li><b>Exportieren &amp; sichern:</b> Einzel- oder Mehrfach-Export starten und Blätter/Verlauf regelmäßig als Backup sichern.</li>
+        </ol>
+      </div>
+    </section>
 
-    <div class="panel card">
-      <h2>Vorlagen-Tutorial (Goodnotes Standardformat)</h2>
-      <ol class="tutorial-list">
-        <li><b>Goodnotes öffnen:</b> Neues Notizbuch anlegen, Namen vergeben und das <b>Goodnotes Standardformat</b> (Kästchen) wählen.</li>
-        <li><b>Striche setzen:</b> Auf der Seite ein paar Striche zeichnen, damit Goodnotes den <code>notes/</code>-Stream anlegt.</li>
-        <li><b>Als .goodnotes exportieren:</b> Notizbuch exportieren → Format <b>.goodnotes</b> wählen und speichern.</li>
-        <li><b>Hier auswählen &amp; prüfen:</b> Vorlage wählen, Text, Vokabeln oder PDF einfügen, Vorschau prüfen und herunterladen.</li>
-      </ol>
-    </div>
-
-    <div class="panel card">
-      <h2>Vorlage, Schreibfeder &amp; Modus</h2>
-      <label>
-        1. Goodnotes-Datei (.goodnotes im Standardformat) auswählen
-        <input id="tplFile" type="file" accept=".goodnotes,.zip" />
-      </label>
-
-      <div class="grid-2">
+    <!-- 2. NEUE SEITE ERSTELLEN -->
+    <section id="pageView" class="hidden">
+      <div class="panel card">
+        <h2>Vorlage, Schreibfeder &amp; Modus</h2>
         <label>
-          2. Vorlage auswählen
-          <select id="templatePresetSelect">
+          1. Vorlage-Datei (.goodnotes im Standardformat) auswählen
+          <input id="tplFile" type="file" accept=".goodnotes,.zip" />
+        </label>
+
+        <div class="grid-2">
+          <label>
+            2. Vorlage auswählen
+            <select id="templatePresetSelect">
+              <option value="de_print">Deutsch Druckschrift</option>
+              <option value="de_cursive">Deutsch Schreibschrift</option>
+              <option value="en_print">Englisch Druckschrift</option>
+              <option value="fr_print">Französisch Druckschrift</option>
+              <option value="es_print">Spanisch Druckschrift</option>
+              <option value="ru_print">Russisch Druckschrift</option>
+            </select>
+          </label>
+          <label>
+            3. Schreibfeder
+            <select id="penStyle">
+              <option value="fountain">Füller (glatt, klassisch)</option>
+              <option value="fineliner">Fineliner (präzise, gleichmäßig)</option>
+              <option value="ballpoint">Kugelschreiber (leicht, alltagsnah)</option>
+              <option value="calligraphy">Pinsel / Kalligrafie (Schwellzug)</option>
+              <option value="marker">Breitfeder / Textmarker (breit)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label>
+            4. Schriftgröße (pt)
+            <input id="penSize" type="number" value="29.4" min="10" max="90" step="0.5" />
+          </label>
+          <label>
+            5. Stiftdicke (pt)
+            <input id="strokeWidth" type="number" value="2.8" min="0.8" max="10" step="0.2" />
+          </label>
+        </div>
+
+        <div class="mode-switch-row">
+          <span class="mode-switch-label">6. Eingabe-Modus</span>
+          <div class="segmented-switch" role="group" aria-label="Text, Vokabeln oder PDF">
+            <button type="button" id="modeTextBtn" class="active">Text</button>
+            <button type="button" id="modeVocabBtn">Vokabeln</button>
+            <button type="button" id="modePdfBtn">PDF-Export</button>
+          </div>
+        </div>
+
+        <div id="pdfDropBox" class="pdf-box hidden">
+          <label style="margin:0; background:var(--surface);">
+            PDF-Datei auswählen (Text-Positionen werden in Handschrift übersetzt)
+            <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" />
+          </label>
+          <div id="pdfInfo" class="pdf-hint">
+            Hinweis: Funktioniert direkt mit PDFs, die einen Text-Layer enthalten. Bei reinen Foto-/Scan-PDFs ohne Text-Layer wird kein Text erkannt – dann den Text oben in „Text“ einfügen.
+          </div>
+        </div>
+
+        <label style="margin-top:6px;">
+          7. Titel des Blattes (optional für Speichern)
+          <input id="pageTitleInput" type="text" placeholder="z. B. English Unit 2 oder PDF Arbeitsblatt" />
+        </label>
+
+        <label id="textInputLabel" style="margin-top:10px;">
+          8. Inhalt eingeben (immer auf Linie, Trennstrich bei Wortumbruch)
+          <textarea id="textInput">Der Hund läuft schnell über den Hof.
+Wie geht es dir heute?</textarea>
+        </label>
+
+        <div class="toolbar" style="margin-top:12px;">
+          <button type="button" class="secondary hidden" id="formatVocabBtn">Vokabeln jetzt anordnen (Wort + --- + Satz)</button>
+          <button type="button" class="ghost" id="savePageBtn">Blatt speichern &amp; in Verlauf</button>
+          <button type="button" class="ghost" id="rerollPreviewBtn">Zufallsvarianten neu würfeln</button>
+        </div>
+
+        <div class="preview-wrap">
+          <div class="preview-header">
+            <span id="previewMeta">Qlymph Vorschau: Seite 1 von 1</span>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="mini-btn" id="prevPreviewPageBtn">Vorherige Seite</button>
+              <button type="button" class="mini-btn" id="nextPreviewPageBtn">Nächste Seite</button>
+            </div>
+          </div>
+          <canvas id="previewCanvas" width="850" height="1050"></canvas>
+        </div>
+
+        <div class="toolbar" style="margin-top:16px;">
+          <button id="buildBtn" type="button">Aktuelles Blatt als .goodnotes exportieren</button>
+          <button id="exportSelectedPagesBtn" type="button" class="secondary">Ausgewählte Blätter (.goodnotes) exportieren</button>
+        </div>
+        <div class="status" id="status">Bereit.</div>
+      </div>
+
+      <div class="panel card">
+        <h2>Gespeicherte Blätter (Mehrfach-Export)</h2>
+        <div class="toolbar">
+          <button type="button" class="mini-btn" id="selectAllPagesBtn">Alle auswählen</button>
+          <button type="button" class="mini-btn" id="deselectAllPagesBtn">Auswahl aufheben</button>
+          <button type="button" class="mini-btn" id="exportPagesBackupBtn">Blätter sichern</button>
+          <label style="flex-direction:row; align-items:center; padding:6px 12px; cursor:pointer; margin:0; border-radius:7px; font-size:0.76rem; background:var(--surface); border-color:var(--border);">
+            <span>Blätter wiederherstellen</span>
+            <input id="importPagesBackupFile" type="file" accept=".json,.qlymphpages" style="display:none;" />
+          </label>
+          <span id="selectedPagesCount" style="font-size:0.8rem; color:var(--ink-secondary); font-variant-numeric:tabular-nums;">0 ausgewählt</span>
+        </div>
+        <div id="savedPagesList" class="saved-pages-list">Noch keine Blätter gespeichert.</div>
+      </div>
+    </section>
+
+    <!-- 3. EIGENE HANDSCHRIFT (TRAINER) -->
+    <section id="trainerView" class="hidden">
+      <div class="panel card">
+        <h2>Handschrift anlegen (z. B. für dich oder Jan)</h2>
+        <div class="toolbar">
+          <input id="profileNameInput" type="text" placeholder="Name (z. B. Lucas oder Jan)" style="width:185px; border-radius:8px; padding:8px 12px;" />
+          <button type="button" class="mini-btn" id="applyProfileNameBtn">Profil übernehmen</button>
+          <select id="trainerPresetSelect" style="width:auto; border-radius:8px; padding:8px 12px;">
             <option value="de_print">Deutsch Druckschrift</option>
             <option value="de_cursive">Deutsch Schreibschrift</option>
             <option value="en_print">Englisch Druckschrift</option>
@@ -443,153 +674,76 @@
             <option value="es_print">Spanisch Druckschrift</option>
             <option value="ru_print">Russisch Druckschrift</option>
           </select>
-        </label>
-        <label>
-          3. Schreibfeder
-          <select id="penStyle">
-            <option value="fountain">Füller (glatt, klassisch)</option>
-            <option value="fineliner">Fineliner (präzise, gleichmäßig)</option>
-            <option value="ballpoint">Kugelschreiber (leicht, alltagsnah)</option>
-            <option value="calligraphy">Pinsel / Kalligrafie (Schwellzug)</option>
-            <option value="marker">Breitfeder / Textmarker (breit)</option>
+          <select id="filterGroup" style="width:auto; border-radius:8px; padding:8px 12px;">
+            <option value="ALL">Passende Zeichen anzeigen</option>
+            <option value="UPPER">Großbuchstaben (2 Blöcke)</option>
+            <option value="LOWER">Kleinbuchstaben (3 Blöcke)</option>
+            <option value="EXTRA">Zahlen &amp; Sonderzeichen</option>
           </select>
-        </label>
-      </div>
-
-      <div class="grid-2">
-        <label>
-          4. Schriftgröße (pt)
-          <input id="penSize" type="number" value="29.4" min="10" max="90" step="0.5" />
-        </label>
-        <label>
-          5. Stiftdicke (pt)
-          <input id="strokeWidth" type="number" value="2.8" min="0.8" max="10" step="0.2" />
-        </label>
-      </div>
-
-      <div class="mode-switch-row">
-        <span class="mode-switch-label">6. Eingabe-Modus</span>
-        <div class="segmented-switch" role="group" aria-label="Text, Vokabeln oder PDF in Goodnotes">
-          <button type="button" id="modeTextBtn" class="active">Text</button>
-          <button type="button" id="modeVocabBtn">Vokabeln</button>
-          <button type="button" id="modePdfBtn">PDF in Goodnotes</button>
+          <button type="button" id="saveNowBtn">Jetzt speichern</button>
+          <button type="button" class="secondary" id="exportHandwritingBtn">Handschrift sichern</button>
+          <label style="flex-direction:row; align-items:center; padding:8px 12px; cursor:pointer; margin:0; border-radius:8px; background:var(--bg); border-color:var(--border-soft);">
+            <span>Handschrift wiederherstellen</span>
+            <input id="importHandwritingFile" type="file" accept=".json,.qlymphhand" style="display:none;" />
+          </label>
+          <button type="button" class="ghost" id="clearAllBtn">Vorlage löschen</button>
         </div>
-      </div>
-
-      <div id="pdfDropBox" class="pdf-box hidden">
-        <label style="margin:0; background:var(--surface);">
-          PDF-Datei auswählen (Text-Positionen werden in Handschrift übersetzt)
-          <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" />
-        </label>
-        <div id="pdfInfo" class="pdf-hint">
-          Hinweis: Funktioniert direkt mit PDFs, die einen Text-Layer enthalten. Bei reinen Foto-/Scan-PDFs ohne Text-Layer wird kein Text erkannt – dann den Text oben in „Text“ einfügen.
+        <div id="saveInfo" style="font-size:0.8rem; color:var(--ink-secondary); margin-bottom:12px; font-variant-numeric:tabular-nums;">
+          Automatisch im Browser gespeichert.
         </div>
+        <div class="scroll-list" id="rowsContainer"></div>
       </div>
+    </section>
 
-      <label style="margin-top:6px;">
-        7. Titel des Blattes (optional für Speichern)
-        <input id="pageTitleInput" type="text" placeholder="z. B. English Unit 2 oder PDF Arbeitsblatt" />
+    <!-- 4. VERLAUF -->
+    <section id="historyView" class="hidden">
+      <div class="panel card">
+        <h2>Blätter-Verlauf (automatisch gemerkt)</h2>
+        <div class="toolbar">
+          <button type="button" class="mini-btn" id="exportHistoryBtn">Verlauf sichern</button>
+          <label style="flex-direction:row; align-items:center; padding:6px 12px; cursor:pointer; margin:0; border-radius:7px; font-size:0.76rem; background:var(--surface); border-color:var(--border);">
+            <span>Verlauf wiederherstellen</span>
+            <input id="importHistoryFile" type="file" accept=".json,.qlymphhistory" style="display:none;" />
+          </label>
+          <button type="button" class="mini-btn danger" id="clearHistoryBtn">Verlauf leeren</button>
+        </div>
+        <div id="historyList" class="history-list">Noch kein Verlauf vorhanden.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. EINSTELLUNGEN (DRAWER) -->
+  <aside id="settingsDrawer" class="drawer-backdrop hidden" aria-label="Einstellungen">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 style="margin:0;">Einstellungen</h2>
+        <button type="button" class="mini-btn" id="closeSettingsBtn">Schließen</button>
+      </div>
+      <label>
+        Standard-Schriftgröße (pt)
+        <input id="defaultPenSizeInput" type="number" min="10" max="90" step="0.5" value="29.4" />
       </label>
-
-      <label id="textInputLabel" style="margin-top:10px;">
-        8. Inhalt eingeben (immer auf Linie, Trennstrich bei Wortumbruch)
-        <textarea id="textInput">Der Hund läuft schnell über den Hof.
-Wie geht es dir heute?</textarea>
+      <label>
+        Standard-Stiftdicke (pt)
+        <input id="defaultStrokeWidthInput" type="number" min="0.8" max="10" step="0.2" value="2.8" />
       </label>
-
-      <div class="toolbar" style="margin-top:12px;">
-        <button type="button" class="secondary hidden" id="formatVocabBtn">Vokabeln jetzt anordnen (Wort + --- + Satz)</button>
-        <button type="button" class="ghost" id="savePageBtn">Blatt speichern &amp; in Verlauf</button>
-        <button type="button" class="ghost" id="rerollPreviewBtn">Zufallsvarianten neu würfeln</button>
-      </div>
-
-      <div class="preview-wrap">
-        <div class="preview-header">
-          <span id="previewMeta">Qlymph Vorschau: Seite 1 von 1</span>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <button type="button" class="mini-btn" id="prevPreviewPageBtn">Vorherige Seite</button>
-            <button type="button" class="mini-btn" id="nextPreviewPageBtn">Nächste Seite</button>
-          </div>
-        </div>
-        <canvas id="previewCanvas" width="850" height="1050"></canvas>
-      </div>
-
-      <div class="toolbar" style="margin-top:16px;">
-        <button id="buildBtn" type="button">Aktuelles Blatt als .goodnotes exportieren</button>
-        <button id="exportSelectedPagesBtn" type="button" class="secondary">Ausgewählte Blätter (.goodnotes) exportieren</button>
-      </div>
-      <div class="status" id="status">Bereit.</div>
-    </div>
-
-    <div class="panel card">
-      <h2>Gespeicherte Blätter (Mehrfach-Export)</h2>
-      <div class="toolbar">
-        <button type="button" class="mini-btn" id="selectAllPagesBtn">Alle auswählen</button>
-        <button type="button" class="mini-btn" id="deselectAllPagesBtn">Auswahl aufheben</button>
-        <button type="button" class="mini-btn" id="exportPagesBackupBtn">Blätter sichern</button>
-        <label style="flex-direction:row; align-items:center; padding:6px 12px; cursor:pointer; margin:0; border-radius:var(--radius-pill); font-size:0.76rem; background:var(--surface); border-color:var(--border);">
-          <span>Blätter wiederherstellen</span>
-          <input id="importPagesBackupFile" type="file" accept=".json,.qlymphpages" style="display:none;" />
-        </label>
-        <span id="selectedPagesCount" style="font-size:0.8rem; color:var(--ink-secondary); font-variant-numeric:tabular-nums;">0 ausgewählt</span>
-      </div>
-      <div id="savedPagesList" class="saved-pages-list">Noch keine Blätter gespeichert.</div>
-    </div>
-
-    <div class="panel card">
-      <h2>Blätter-Verlauf (automatisch gemerkt)</h2>
-      <div class="toolbar">
-        <button type="button" class="mini-btn" id="exportHistoryBtn">Verlauf sichern</button>
-        <label style="flex-direction:row; align-items:center; padding:6px 12px; cursor:pointer; margin:0; border-radius:var(--radius-pill); font-size:0.76rem; background:var(--surface); border-color:var(--border);">
-          <span>Verlauf wiederherstellen</span>
-          <input id="importHistoryFile" type="file" accept=".json,.qlymphhistory" style="display:none;" />
-        </label>
-        <button type="button" class="mini-btn danger" id="clearHistoryBtn">Verlauf leeren</button>
-      </div>
-      <div id="historyList" class="history-list">Noch kein Verlauf vorhanden.</div>
-    </div>
-  </div>
-
-  <!-- 3. TRAINER -->
-  <div id="trainerView" class="hidden">
-    <div class="topbar card">
-      <h1><span>Qlymph</span><span class="brand-tag">Handschrift 4×4</span></h1>
-      <button type="button" class="ghost" id="backFromTrainerBtn">Zurück</button>
-    </div>
-
-    <div class="panel card">
-      <h2>Handschrift anlegen (z. B. für dich oder Jan)</h2>
-      <div class="toolbar">
-        <input id="profileNameInput" type="text" placeholder="Name (z. B. Lucas oder Jan)" style="width:185px; border-radius:var(--radius-pill); padding:8px 14px;" />
-        <button type="button" class="mini-btn" id="applyProfileNameBtn">Profil übernehmen</button>
-        <select id="trainerPresetSelect" style="width:auto; border-radius:var(--radius-pill); padding:8px 14px;">
-          <option value="de_print">Deutsch Druckschrift</option>
-          <option value="de_cursive">Deutsch Schreibschrift</option>
-          <option value="en_print">Englisch Druckschrift</option>
-          <option value="fr_print">Französisch Druckschrift</option>
-          <option value="es_print">Spanisch Druckschrift</option>
-          <option value="ru_print">Russisch Druckschrift</option>
+      <label>
+        Standard-Schreibfeder
+        <select id="defaultPenStyleInput">
+          <option value="fountain">Füller</option>
+          <option value="fineliner">Fineliner</option>
+          <option value="ballpoint">Kugelschreiber</option>
+          <option value="calligraphy">Kalligrafie</option>
+          <option value="marker">Breitfeder</option>
         </select>
-        <select id="filterGroup" style="width:auto; border-radius:var(--radius-pill); padding:8px 14px;">
-          <option value="ALL">Passende Zeichen anzeigen</option>
-          <option value="UPPER">Großbuchstaben (2 Blöcke)</option>
-          <option value="LOWER">Kleinbuchstaben (3 Blöcke)</option>
-          <option value="EXTRA">Zahlen &amp; Sonderzeichen</option>
-        </select>
-        <button type="button" id="saveNowBtn">Jetzt speichern</button>
-        <button type="button" class="secondary" id="exportHandwritingBtn">Handschrift sichern</button>
-        <label style="flex-direction:row; align-items:center; padding:8px 14px; cursor:pointer; margin:0; border-radius:var(--radius-pill); background:var(--bg); border-color:transparent;">
-          <span>Handschrift wiederherstellen</span>
-          <input id="importHandwritingFile" type="file" accept=".json,.qlymphhand" style="display:none;" />
-        </label>
-        <button type="button" class="ghost" id="clearAllBtn">Vorlage löschen</button>
+      </label>
+      <button type="button" id="saveSettingsBtn">Standards übernehmen</button>
+      <div class="drawer-note">
+        <b>Lokaler Speicher:</b> Handschriften, Blätter und Verlauf bleiben im Browser (<code>localStorage</code>). Für den PDF-Modus wird <code>pdf.js</code> von Cloudflare CDN geladen.<br /><br />
+        <b>Hinweis:</b> Der Export in Drittanbieter-Formate (z. B. Goodnotes-Standardformat) ist experimentell. Vorab immer ein Backup anlegen.
       </div>
-      <div id="saveInfo" style="font-size:0.8rem; color:var(--ink-secondary); margin-bottom:12px; font-variant-numeric:tabular-nums;">
-        Automatisch im Browser gespeichert.
-      </div>
-      <div class="scroll-list" id="rowsContainer"></div>
     </div>
-  </div>
+  </aside>
 
   <script>
     if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
@@ -603,6 +757,7 @@ Wie geht es dir heute?</textarea>
     const SAVED_PAGES_KEY = 'qlymph_saved_pages_v1';
     const HISTORY_KEY = 'qlymph_pages_history_v1';
     const PROFILE_KEY = 'qlymph_handwriting_profile_v1';
+    const SETTINGS_KEY = 'qlymph_settings_v1';
 
     const PRESET_KEYS = ['de_print', 'de_cursive', 'en_print', 'fr_print', 'es_print', 'ru_print'];
     const PRESET_LABELS = {
@@ -808,6 +963,17 @@ Wie geht es dir heute?</textarea>
       return out;
     }
 
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (Number.isFinite(Number(s.penSize))) document.getElementById('penSize').value = Number(s.penSize);
+        if (Number.isFinite(Number(s.strokeWidth))) document.getElementById('strokeWidth').value = Number(s.strokeWidth);
+        if (s.penStyle && PEN_PRESETS[s.penStyle]) document.getElementById('penStyle').value = s.penStyle;
+      } catch (_) {}
+    }
+
     function loadPresetStore() {
       presetStore = { de_print: {}, de_cursive: {}, en_print: {}, fr_print: {}, es_print: {}, ru_print: {} };
       try {
@@ -838,16 +1004,16 @@ Wie geht es dir heute?</textarea>
     function loadSavedPages() {
       try {
         const raw = localStorage.getItem(SAVED_PAGES_KEY) || localStorage.getItem('ttw_saved_pages_v1');
-        savedPages = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(savedPages)) savedPages = [];
+        const parsed = raw ? JSON.parse(raw) : [];
+        savedPages = Array.isArray(parsed) ? parsed.filter(p => p && typeof p === 'object') : [];
       } catch (_) { savedPages = []; }
     }
 
     function loadHistory() {
       try {
         const raw = localStorage.getItem(HISTORY_KEY) || localStorage.getItem('ttw_pages_history_v1');
-        historyItems = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(historyItems)) historyItems = [];
+        const parsed = raw ? JSON.parse(raw) : [];
+        historyItems = Array.isArray(parsed) ? parsed.filter(h => h && typeof h === 'object') : [];
       } catch (_) { historyItems = []; }
     }
 
@@ -859,7 +1025,7 @@ Wie geht es dir heute?</textarea>
 
     function persistHistory() {
       try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems.slice(0, 60))); } catch (_) {}
-      renderHistory();
+      renderHistory(); updateHomeSummary();
     }
 
     function recordHistory(action, pageObj) {
@@ -878,7 +1044,7 @@ Wie geht es dir heute?</textarea>
       persistHistory();
     }
 
-    loadPresetStore(); loadSavedPages(); loadHistory();
+    loadPresetStore(); loadSavedPages(); loadHistory(); loadSettings();
 
     function getActivePagePreset() { return document.getElementById('templatePresetSelect').value || 'de_print'; }
     function getActiveTrainerPreset() { return document.getElementById('trainerPresetSelect').value || 'de_print'; }
@@ -949,7 +1115,7 @@ Wie geht es dir heute?</textarea>
           ? `PDF geladen: ${file.name} (${pdfPageCount} Seiten, ${placements.length} Textblöcke, ${totalChars} Zeichen).`
           : `PDF "${file.name}" (${pdfPageCount} Seiten) hat keinen Text-Layer (vermutlich ein reines Foto/Scan).`;
         statusEl.textContent = placements.length
-          ? `PDF bereit für Goodnotes-Export (${placements.length} Positionen erkannt).`
+          ? `PDF bereit für Export (${placements.length} Positionen erkannt).`
           : 'Kein Text-Layer im PDF gefunden. Bitte Text manuell einfügen.';
         renderPreview(true);
       } catch (err) {
@@ -980,20 +1146,55 @@ Wie geht es dir heute?</textarea>
         `Profil: ${handwritingProfile} · Blöcke: ${totalBlocks} · Blätter: ${savedPages.length} · Verlauf: ${historyItems.length}`;
     }
 
-    function navigateTo(view) {
-      currentView = view;
-      document.getElementById('homeScreen').classList.toggle('hidden', view !== 'home');
-      document.getElementById('pageView').classList.toggle('hidden', view !== 'page');
-      document.getElementById('trainerView').classList.toggle('hidden', view !== 'trainer');
-      if (view === 'home') updateHomeSummary();
-      if (view === 'trainer') { document.getElementById('profileNameInput').value = handwritingProfile; renderRows(); savePresetsToStorage('Bereit'); }
-      if (view === 'page') { renderSavedPages(); renderHistory(); renderPreview(true); }
+    function navigateTo(view, updateHash = true) {
+      const valid = ['home', 'page', 'trainer', 'history'];
+      currentView = valid.includes(view) ? view : 'home';
+      document.getElementById('homeScreen').classList.toggle('hidden', currentView !== 'home');
+      document.getElementById('pageView').classList.toggle('hidden', currentView !== 'page');
+      document.getElementById('trainerView').classList.toggle('hidden', currentView !== 'trainer');
+      document.getElementById('historyView').classList.toggle('hidden', currentView !== 'history');
+
+      document.querySelectorAll('.nav-tab[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === currentView);
+      });
+
+      if (updateHash) {
+        const nextHash = '#' + currentView;
+        if (window.location.hash !== nextHash) history.replaceState(null, '', nextHash);
+      }
+
+      if (currentView === 'home') updateHomeSummary();
+      if (currentView === 'trainer') { document.getElementById('profileNameInput').value = handwritingProfile; renderRows(); savePresetsToStorage('Bereit'); }
+      if (currentView === 'page') { renderSavedPages(); renderPreview(true); }
+      if (currentView === 'history') renderHistory();
     }
 
+    document.getElementById('brandHomeBtn').addEventListener('click', () => navigateTo('home'));
+    document.querySelectorAll('.nav-tab[data-nav]').forEach(btn => btn.addEventListener('click', () => navigateTo(btn.dataset.nav)));
     document.getElementById('goNewPageBtn').addEventListener('click', () => navigateTo('page'));
     document.getElementById('goTrainerBtn').addEventListener('click', () => navigateTo('trainer'));
-    document.getElementById('backFromPageBtn').addEventListener('click', () => navigateTo('home'));
-    document.getElementById('backFromTrainerBtn').addEventListener('click', () => navigateTo('home'));
+    document.getElementById('goHistoryBtn').addEventListener('click', () => navigateTo('history'));
+
+    const drawer = document.getElementById('settingsDrawer');
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('defaultPenSizeInput').value = document.getElementById('penSize').value;
+      document.getElementById('defaultStrokeWidthInput').value = document.getElementById('strokeWidth').value;
+      document.getElementById('defaultPenStyleInput').value = document.getElementById('penStyle').value;
+      drawer.classList.remove('hidden');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => drawer.classList.add('hidden'));
+    drawer.addEventListener('click', e => { if (e.target === drawer) drawer.classList.add('hidden'); });
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const penSize = Math.max(10, Math.min(90, Number(document.getElementById('defaultPenSizeInput').value) || 29.4));
+      const strokeWidth = Math.max(0.8, Math.min(10, Number(document.getElementById('defaultStrokeWidthInput').value) || 2.8));
+      const penStyle = document.getElementById('defaultPenStyleInput').value || 'fountain';
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ penSize, strokeWidth, penStyle })); } catch (_) {}
+      document.getElementById('penSize').value = penSize;
+      document.getElementById('strokeWidth').value = strokeWidth;
+      document.getElementById('penStyle').value = penStyle;
+      drawer.classList.add('hidden');
+      renderPreview(true);
+    });
 
     function updateSelectedCountLabel() { document.getElementById('selectedPagesCount').textContent = `${selectedPageIds.size} ausgewählt`; }
     document.getElementById('selectAllPagesBtn').addEventListener('click', () => { selectedPageIds = new Set(savedPages.map(p => p.id)); renderSavedPages(); });
@@ -1008,6 +1209,7 @@ Wie geht es dir heute?</textarea>
       document.getElementById('strokeWidth').value = page.strokeWidth || 2.8;
       document.getElementById('textInput').value = page.text || '';
       setContentMode(page.contentMode || 'text');
+      navigateTo('page');
       if (statusText) document.getElementById('status').textContent = statusText;
     }
 
@@ -1060,7 +1262,7 @@ Wie geht es dir heute?</textarea>
       const list = document.getElementById('historyList');
       if (!historyItems.length) { list.textContent = 'Noch kein Verlauf vorhanden.'; return; }
       list.innerHTML = '';
-      for (const item of historyItems.slice(0, 18)) {
+      for (const item of historyItems.slice(0, 24)) {
         const card = document.createElement('div'); card.className = 'history-card';
         const title = document.createElement('div'); title.className = 'saved-page-title'; title.textContent = `${item.action}: ${item.title}`;
         const presetLabel = PRESET_LABELS[item.preset] || 'Deutsch Druckschrift';
@@ -1082,23 +1284,25 @@ Wie geht es dir heute?</textarea>
     document.getElementById('importPagesBackupFile').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
       const parsed = JSON.parse(await f.text());
-      const incoming = Array.isArray(parsed) ? parsed : (parsed?.pages || []);
+      const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.pages) ? parsed.pages : []);
+      const incoming = rawList.filter(p => p && typeof p === 'object');
       if (!incoming.length) return;
       const byId = new Map(savedPages.map(p => [p.id, p]));
       for (const p of incoming) byId.set(p.id || String(Math.random()), p);
       savedPages = Array.from(byId.values()); selectedPageIds = new Set(savedPages.map(p => p.id));
       persistSavedPages(); document.getElementById('status').textContent = `${incoming.length} Blätter wiederhergestellt.`;
     });
-    document.getElementById('exportHistoryBtn').addEventListener('click', () => { downloadJsonFile({ type: 'qlymph_history_backup', history: historyItems }, 'qlymph_verlauf_sicherung.json'); document.getElementById('status').textContent = 'Blätter-Verlauf gesichert.'; });
+    document.getElementById('exportHistoryBtn').addEventListener('click', () => { downloadJsonFile({ type: 'qlymph_history_backup', history: historyItems }, 'qlymph_verlauf_sicherung.json'); });
     document.getElementById('importHistoryFile').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
       const parsed = JSON.parse(await f.text());
-      const incoming = Array.isArray(parsed) ? parsed : (parsed?.history || []);
+      const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.history) ? parsed.history : []);
+      const incoming = rawList.filter(h => h && typeof h === 'object');
       if (!incoming.length) return;
       historyItems = [...incoming, ...historyItems].slice(0, 60);
-      persistHistory(); document.getElementById('status').textContent = 'Verlauf wiederhergestellt.';
+      persistHistory();
     });
-    document.getElementById('clearHistoryBtn').addEventListener('click', () => { historyItems = []; persistHistory(); document.getElementById('status').textContent = 'Verlauf geleert.'; });
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => { historyItems = []; persistHistory(); });
 
     const canvasRefs = {};
     function drawSmoothPolyline(ctx, pts) {
@@ -1501,7 +1705,7 @@ Wie geht es dir heute?</textarea>
 
     document.getElementById('buildBtn').addEventListener('click', async () => {
       const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
-      if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage auswählen.'; return; }
+      if (!file) { status.textContent = 'Bitte zuerst eine Vorlage auswählen.'; return; }
       if (contentMode === 'pdf' && pdfPlacements.length === 0) { status.textContent = 'Bitte zuerst ein PDF mit Text-Layer auswählen.'; return; }
       try {
         const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
@@ -1516,7 +1720,7 @@ Wie geht es dir heute?</textarea>
 
     document.getElementById('exportSelectedPagesBtn').addEventListener('click', async () => {
       const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
-      if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage auswählen.'; return; }
+      if (!file) { status.textContent = 'Bitte zuerst eine Vorlage auswählen.'; return; }
       const pagesToExport = savedPages.filter(p => selectedPageIds.has(p.id));
       if (!pagesToExport.length) { status.textContent = 'Bitte unten mindestens ein gespeichertes Blatt auswählen.'; return; }
       try {
@@ -1534,7 +1738,11 @@ Wie geht es dir heute?</textarea>
       } catch (err) { status.textContent = 'Fehler beim Mehrfach-Export: ' + err.message; }
     });
 
-    navigateTo('home');
+    window.addEventListener('hashchange', () => {
+      navigateTo(window.location.hash.replace(/^#/, '') || 'home', false);
+    });
+
+    navigateTo(window.location.hash.replace(/^#/, '') || 'home', false);
   </script>
 </body>
 </html>
