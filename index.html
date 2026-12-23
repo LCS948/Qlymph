@@ -453,7 +453,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.12</span>
+        <span class="brand-tag">v. 0.13</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -501,7 +501,7 @@
         <ol class="tutorial-list">
           <li><b>Handschrift zeichnen:</b> Unter <em>Eigene Handschrift</em> Zeichen glatt im 4×4-Raster anlegen.</li>
           <li><b>Text eingeben:</b> Unter <em>Neue Seite erstellen</em> Text, Papier, Stift und Größe wählen.</li>
-          <li><b>In Goodnotes öffnen:</b> <em>Als PDF exportieren</em> (Vektor-Kurven, scharf beim Zoomen) in Goodnotes teilen.</li>
+          <li><b>In Goodnotes öffnen:</b> <em>Als Vektor-PDF für Goodnotes exportieren</em> in Goodnotes teilen.</li>
         </ol>
       </div>
     </section>
@@ -663,9 +663,9 @@ Wie geht es dir heute?</textarea>
     <!-- 3. EIGENE HANDSCHRIFT (TRAINER) -->
     <section id="trainerView" class="hidden">
       <div class="panel card">
-        <h2>Handschrift anlegen (z. B. für dich oder Jan)</h2>
+        <h2>Handschrift anlegen</h2>
         <div class="toolbar">
-          <input id="profileNameInput" type="text" placeholder="Name (z. B. Lucas oder Jan)" style="width:185px; border-radius:8px; padding:8px 12px;" />
+          <input id="profileNameInput" type="text" placeholder="Name (z. B. Lucas)" style="width:185px; border-radius:8px; padding:8px 12px;" />
           <button type="button" class="mini-btn" id="applyProfileNameBtn">Profil übernehmen</button>
           <select id="trainerPresetSelect" style="width:auto; border-radius:8px; padding:8px 12px;">
             <option value="de_print">Deutsch Druckschrift</option>
@@ -875,8 +875,8 @@ Wie geht es dir heute?</textarea>
       'f': { w: 5, s: [[[4.8,1],[3.5,0],[2.2,1],[2.2,10]], [[0.5,4],[4.5,4]]] },
       'g': { w: 7, s: [[[6,4.5],[4.3,3.5],[2,3.5],[0.5,5.5],[0.5,8.2],[2,10],[4.3,10],[6,8.5]], [[6,3.5],[6,11.5],[4.5,13.5],[2,13.5],[0.8,12.2]]] },
       'h': { w: 7, s: [[[0.5,0],[0.5,10]], [[0.5,5.5],[2.3,3.5],[4.5,3.5],[6,5],[6,10]]] },
-      'i': { w: 3, s: [[[1.5,3.8],[1.5,10]], [[1.5,1.2],[1.5,2.2]]] },
-      'j': { w: 4, s: [[[2.5,3.8],[2.5,11.5],[1.3,13.5],[0.2,12.8]], [[2.5,1.2],[2.5,2.2]]] },
+      'i': { w: 3, s: [[[1.5,3.8],[1.5,10]], [[1.5,1.2]]] },
+      'j': { w: 4, s: [[[2.5,3.8],[2.5,11.5],[1.3,13.5],[0.2,12.8]], [[2.5,1.2]]] },
       'k': { w: 6, s: [[[0.5,0],[0.5,10]], [[5.5,3.5],[0.8,7]], [[2.4,5.8],[5.8,10]]] },
       'l': { w: 3, s: [[[1.5,0],[1.5,9],[2.4,10]]] },
       'm': { w: 10, s: [[[0.5,3.5],[0.5,10]], [[0.5,5],[2,3.5],[3.8,3.5],[5,5],[5,10]], [[5,5],[6.5,3.5],[8.2,3.5],[9.5,5],[9.5,10]]] },
@@ -903,12 +903,19 @@ Wie geht es dir heute?</textarea>
       '7': { w: 7, s: [[[0.6,0],[6.4,0],[2.4,10]]] },
       '8': { w: 7, s: [[[3.5,4.6],[1.4,3.6],[1.2,1.6],[2.6,0],[4.4,0],[5.8,1.6],[5.6,3.6],[3.5,4.6],[1.2,6],[1,8.3],[2.4,10],[4.6,10],[6,8.3],[5.8,6],[3.5,4.6]]] },
       '9': { w: 7, s: [[[6,4.6],[4.2,5.4],[2,5],[0.7,3.2],[1,1.2],[2.6,0],[4.8,0],[6.2,2],[6.2,7.5],[4.6,10],[2.2,10],[1,9]]] },
-      '.': { w: 3, s: [[[1.5,9],[1.5,10]]] },
+      '.': { w: 3, s: [[[1.5,9.5]]] },
       ',': { w: 3, s: [[[1.7,9],[1.2,11.5]]] },
-      '!': { w: 3, s: [[[1.5,0],[1.5,7.2]], [[1.5,9],[1.5,10]]] },
-      '?': { w: 6, s: [[[0.8,2],[2.2,0],[4.5,0],[5.6,1.8],[5.2,3.8],[3,5.4],[3,7.2]], [[3,9],[3,10]]] },
+      '!': { w: 3, s: [[[1.5,0],[1.5,7.2]], [[1.5,9.5]]] },
+      '?': { w: 6, s: [[[0.8,2],[2.2,0],[4.5,0],[5.6,1.8],[5.2,3.8],[3,5.4],[3,7.2]], [[3,9.5]]] },
       '-': { w: 5, s: [[[0.8,5.5],[4.2,5.5]]] },
       ' ': { w: 4.5, s: [] }
+    };
+
+    const CHAR_FALLBACK_MAP = {
+      'ä': 'a', 'ö': 'o', 'ü': 'u', 'Ä': 'A', 'Ö': 'O', 'Ü': 'U', 'ß': 's',
+      'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'à': 'a', 'â': 'a', 'ç': 'c',
+      'î': 'i', 'ï': 'i', 'ô': 'o', 'ù': 'u', 'û': 'u', 'ñ': 'n', 'á': 'a',
+      'í': 'i', 'ó': 'o', 'ú': 'u', '¿': '?', '¡': '!'
     };
 
     let presetStore = { de_print: {}, de_cursive: {}, en_print: {}, fr_print: {}, es_print: {}, ru_print: {} };
@@ -949,10 +956,10 @@ Wie geht es dir heute?</textarea>
         if (st.length === 1) {
           const px = Number((((st[0].x - minX) / w) * 10).toFixed(2));
           const py = Number(((st[0].y / h) * 13.33).toFixed(2));
-          return [[px, py], [px + 0.35, py]];
+          return [[px, py]];
         }
         return st.map(p => [Number((((p.x - minX) / w) * 10).toFixed(2)), Number(((p.y / h) * 13.33).toFixed(2))]);
-      }).filter(st => st.length >= 2);
+      }).filter(st => st.length >= 1);
 
       if (!s.length) return null;
       return { w: Number(glyphW.toFixed(2)), s, raw: clonedRaw };
@@ -962,9 +969,9 @@ Wie geht es dir heute?</textarea>
       if (!entry || typeof entry !== 'object') return null;
       if (Array.isArray(entry.s) && entry.s.length > 0) {
         const cleanS = entry.s
-          .filter(poly => Array.isArray(poly) && poly.length >= 2)
+          .filter(poly => Array.isArray(poly) && poly.length >= 1)
           .map(poly => poly.filter(pt => Array.isArray(pt) && pt.length >= 2 && Number.isFinite(pt[0]) && Number.isFinite(pt[1])))
-          .filter(poly => poly.length >= 2);
+          .filter(poly => poly.length >= 1);
         if (cleanS.length > 0) {
           const w = typeof entry.w === 'number' && Number.isFinite(entry.w) ? entry.w : 7;
           return { w, s: cleanS, raw: cloneRawStrokes(entry.raw) };
@@ -1363,7 +1370,7 @@ Wie geht es dir heute?</textarea>
       if (!pts || pts.length === 0) return;
       if (pts.length === 1) {
         ctx.beginPath();
-        ctx.arc(pts[0][0], pts[0][1], Math.max(1.2, ctx.lineWidth * 0.5), 0, Math.PI * 2);
+        ctx.arc(pts[0][0], pts[0][1], Math.max(1.4, ctx.lineWidth * 0.55), 0, Math.PI * 2);
         ctx.fill();
         return;
       }
@@ -1542,9 +1549,13 @@ Wie geht es dir heute?</textarea>
 
     function pickRandomGlyph(ch, presetKey = null) {
       const activePreset = presetKey || getActivePagePreset();
-      const charsToTry = [ch];
+      const mapped = CHAR_FALLBACK_MAP[ch] || ch;
+      const charsToTry = [ch, mapped];
       const alt = ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
-      if (alt !== ch) charsToTry.push(alt);
+      if (!charsToTry.includes(alt)) charsToTry.push(alt);
+      const mappedAlt = mapped === mapped.toUpperCase() ? mapped.toLowerCase() : mapped.toUpperCase();
+      if (!charsToTry.includes(mappedAlt)) charsToTry.push(mappedAlt);
+
       for (const pKey of [activePreset, 'de_print', 'en_print']) {
         const map = presetStore[pKey] || {}, maxB = isCursivePreset(pKey) ? 3 : 2;
         for (const candidateCh of charsToTry) {
@@ -1553,7 +1564,10 @@ Wie geht es dir heute?</textarea>
           if (candidates.length) return candidates[Math.floor(Math.random() * candidates.length)];
         }
       }
-      return FALLBACK_GLYPHS[ch] || FALLBACK_GLYPHS[ch.toUpperCase()] || { w: 4.5, s: [] };
+      for (const c of charsToTry) {
+        if (FALLBACK_GLYPHS[c]) return FALLBACK_GLYPHS[c];
+      }
+      return { w: 4.5, s: [] };
     }
 
     function countCustomMatches(text, presetKey) {
@@ -1562,9 +1576,7 @@ Wie geht es dir heute?</textarea>
       for (const ch of text) {
         if (ch === ' ' || ch === '\n' || ch === '\r') continue;
         total++;
-        const charsToTry = [ch];
-        const alt = ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
-        if (alt !== ch) charsToTry.push(alt);
+        const charsToTry = [ch, CHAR_FALLBACK_MAP[ch] || ch];
         if (charsToTry.some(c => { for (let b = 1; b <= maxB; b++) if (isValidGlyphEntry(map[`${c}_${b}`])) return true; return false; })) custom++;
       }
       return { custom, total };
@@ -1603,7 +1615,8 @@ Wie geht es dir heute?</textarea>
 
     function polylineToSmoothPoints(poly, scale, curX, curY) {
       const pts = poly.map(p => [curX + p[0] * scale, curY + p[1] * scale]);
-      if (pts.length < 3) return pts;
+      if (pts.length <= 1) return pts;
+      if (pts.length === 2) return pts;
       const smooth = [pts[0]];
       for (let i = 1; i < pts.length - 1; i++) {
         const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
@@ -1771,24 +1784,50 @@ Wie geht es dir heute?</textarea>
       return `${((n >> 16 & 255) / 255).toFixed(3)} ${((n >> 8 & 255) / 255).toFixed(3)} ${((n & 255) / 255).toFixed(3)}`;
     }
 
-    function strokeToPdfCubicPath(pts, sx, sy, pageHeightPt) {
-      if (!pts || pts.length === 0) return '';
-      const mapPt = p => `${(p.x * sx).toFixed(2)} ${(pageHeightPt - p.y * sy).toFixed(2)}`;
-      if (pts.length === 1) {
-        const x = pts[0].x * sx, y = pageHeightPt - pts[0].y * sy;
-        return `${x.toFixed(2)} ${y.toFixed(2)} m ${(x + 0.4).toFixed(2)} ${y.toFixed(2)} l S\n`;
-      }
+    function pdfCirclePath(cx, cy, r) {
+      const k = 0.5522847498 * r;
+      return [
+        `${(cx + r).toFixed(2)} ${cy.toFixed(2)} m`,
+        `${(cx + r).toFixed(2)} ${(cy + k).toFixed(2)} ${(cx + k).toFixed(2)} ${(cy + r).toFixed(2)} ${cx.toFixed(2)} ${(cy + r).toFixed(2)} c`,
+        `${(cx - k).toFixed(2)} ${(cy + r).toFixed(2)} ${(cx - r).toFixed(2)} ${(cy + k).toFixed(2)} ${(cx - r).toFixed(2)} ${cy.toFixed(2)} c`,
+        `${(cx - r).toFixed(2)} ${(cy - k).toFixed(2)} ${(cx - k).toFixed(2)} ${(cy - r).toFixed(2)} ${cx.toFixed(2)} ${(cy - r).toFixed(2)} c`,
+        `${(cx + k).toFixed(2)} ${(cy - r).toFixed(2)} ${(cx + r).toFixed(2)} ${(cy - k).toFixed(2)} ${cx.toFixed(2)} ${cy.toFixed(2)} c`,
+        'f\n'
+      ].join('\n');
+    }
+
+    function strokeToPdfCubicPath(pts, sx, sy, pageHeightPt, dotRadiusPt = 1.2) {
+      if (!Array.isArray(pts) || pts.length === 0) return '';
       const mapped = pts.map(p => [p.x * sx, pageHeightPt - p.y * sy]);
+      if (mapped.length === 1) return pdfCirclePath(mapped[0][0], mapped[0][1], dotRadiusPt);
+
+      let totalLen = 0;
+      for (let i = 0; i < mapped.length - 1; i++) {
+        totalLen += Math.hypot(mapped[i + 1][0] - mapped[i][0], mapped[i + 1][1] - mapped[i][1]);
+      }
+      if (totalLen < dotRadiusPt * 1.1) {
+        return pdfCirclePath(mapped[0][0], mapped[0][1], dotRadiusPt);
+      }
+
       let out = `${mapped[0][0].toFixed(2)} ${mapped[0][1].toFixed(2)} m\n`;
       for (let i = 0; i < mapped.length - 1; i++) {
         const p0 = mapped[Math.max(0, i - 1)];
         const p1 = mapped[i];
         const p2 = mapped[i + 1];
         const p3 = mapped[Math.min(mapped.length - 1, i + 2)];
-        const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-        const c1y = p1[1] + (p2[1] - p0[1]) / 6;
-        const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-        const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        const segLen = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+        const maxCtrl = segLen * 0.35;
+
+        let c1x = p1[0] + (p2[0] - p0[0]) / 6;
+        let c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        let c2x = p2[0] - (p3[0] - p1[0]) / 6;
+        let c2y = p2[1] - (p3[1] - p1[1]) / 6;
+
+        const d1 = Math.hypot(c1x - p1[0], c1y - p1[1]);
+        if (d1 > maxCtrl && d1 > 0) { c1x = p1[0] + ((c1x - p1[0]) / d1) * maxCtrl; c1y = p1[1] + ((c1y - p1[1]) / d1) * maxCtrl; }
+        const d2 = Math.hypot(c2x - p2[0], c2y - p2[1]);
+        if (d2 > maxCtrl && d2 > 0) { c2x = p2[0] + ((c2x - p2[0]) / d2) * maxCtrl; c2y = p2[1] + ((c2y - p2[1]) / d2) * maxCtrl; }
+
         out += `${c1x.toFixed(2)} ${c1y.toFixed(2)} ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)} c\n`;
       }
       return out + 'S\n';
@@ -1803,7 +1842,8 @@ Wie geht es dir heute?</textarea>
       const sy = ptHeight / opts.pageHeight;
       const penRgb = hexToPdfRgb(opts.penColor);
       const lineRgb = hexToPdfRgb(opts.lineColor);
-      const penWidthPt = Math.max(0.8, opts.strokeWidth * (opts.penPreset?.widthMult || 1) * sx * 1.15);
+      const penWidthPt = Math.max(0.85, opts.strokeWidth * (opts.penPreset?.widthMult || 1) * sx * 1.15);
+      const dotRadiusPt = Math.max(0.95, penWidthPt * 0.56);
 
       pushStr('%PDF-1.4\n');
       const catalogId = 1, pagesId = 2, pageObjs = [];
@@ -1831,14 +1871,21 @@ Wie geht es dir heute?</textarea>
           for (let y = 0; y <= ptHeight; y += stepPt) cs += `0 ${y.toFixed(2)} m ${ptWidth.toFixed(2)} ${y.toFixed(2)} l S\n`;
         }
 
-        cs += `${penRgb} RG\n${penWidthPt.toFixed(2)} w\n`;
+        cs += `${penRgb} RG\n${penRgb} rg\n${penWidthPt.toFixed(2)} w\n`;
         for (const st of strokes) {
           if (!st.length || st[0].page !== p.pageIndex) continue;
-          cs += strokeToPdfCubicPath(st, sx, sy, ptHeight);
+          cs += strokeToPdfCubicPath(st, sx, sy, ptHeight, dotRadiusPt);
         }
         cs += 'Q\n';
 
-        beginObj(p.contentId); pushStr(`<< /Length ${enc.encode(cs).length} >>\nstream\n${cs}endstream\n`); endObj();
+        const csBytes = enc.encode(cs);
+        beginObj(p.contentId);
+        pushStr(`<< /Length ${csBytes.length} >>\nstream\n`);
+        parts.push(csBytes);
+        lengthSoFar += csBytes.length;
+        pushStr('endstream\n');
+        endObj();
+
         beginObj(p.pageId); pushStr(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${ptWidth.toFixed(2)} ${ptHeight.toFixed(2)}] /Contents ${p.contentId} 0 R >>\n`); endObj();
       }
 
@@ -1862,7 +1909,7 @@ Wie geht es dir heute?</textarea>
       const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
       downloadBlob(buildVectorPdfForGoodnotes(strokes, totalPages, opts), `qlymph_goodnotes_${presetKey}_${opts.paperStyle}.pdf`);
       recordHistory('Vektor-PDF Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: contentMode === 'pdf' ? `[PDF: ${pdfFileName}]` : document.getElementById('textInput').value });
-      status.textContent = `Vektor-PDF für Goodnotes exportiert (${totalPages} Seiten, glatte Kurven).`;
+      status.textContent = `Vektor-PDF für Goodnotes exportiert (${totalPages} Seiten, glatte Kurven & Punkte).`;
     });
 
     document.getElementById('exportSelectedPagesBtn').addEventListener('click', () => {
@@ -2007,7 +2054,7 @@ Wie geht es dir heute?</textarea>
         const { strokes } = textToPagedStrokes(text, opts, presetKey, 0);
         const segs = [];
         for (const st of strokes) for (let i = 0; i + 1 < st.length && segs.length < MAX_EXPORT_SEGMENTS; i++) segs.push({ x1: st[i].x, absY1: st[i].absY, x2: st[i+1].x, absY2: st[i+1].absY });
-        await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v012.goodnotes`);
+        await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v013.goodnotes`);
         status.textContent = `Experimenteller Container-Export fertig (${segs.length} Segmente).`;
       } catch (err) { status.textContent = 'Fehler: ' + err.message; }
     });
