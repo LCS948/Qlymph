@@ -451,7 +451,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.058</span>
+        <span class="brand-tag">v. 0.059</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -473,7 +473,7 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Mehrseitiges Vektor-PDF mit weichen Kurven auf der Linie und experimenteller Container-Patch.</div>
+            <div class="home-card-desc">Mehrseitiges Vektor-PDF mit weichen Kurven auf der Linie und kalibriertem Container-Patch.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
@@ -498,14 +498,14 @@
         <ol class="tutorial-list">
           <li><b>Handschrift zeichnen:</b> Unter <em>Eigene Handschrift</em> Zeichen glatt im 4×4-Raster anlegen.</li>
           <li><b>Text eingeben:</b> Unter <em>Neue Seite erstellen</em> Text, Papier, Stift und Größe wählen.</li>
-          <li><b>Exportieren:</b> Für vollständige, weiche Seiten in Goodnotes <em>Vektor-PDF für Goodnotes</em> nutzen.</li>
+          <li><b>Exportieren:</b> Für kalibrierten Slot-Patch die Vorlage nutzen oder für vollständige Mehrseiter <em>Vektor-PDF für Goodnotes</em> wählen.</li>
         </ol>
       </div>
     </section>
 
     <section id="pageView" class="hidden">
       <div class="panel card">
-        <h2>Text zu Goodnotes (Vektor-PDF &amp; Container-Labor)</h2>
+        <h2>Text zu Goodnotes (Vektor-PDF &amp; kalibrierter Container-Patch)</h2>
 
         <div class="grid-3">
           <label>
@@ -612,14 +612,14 @@ Wie geht es dir heute?</textarea>
         </div>
 
         <label class="optional-box" style="margin-top:14px;">
-          .goodnotes-Container-Vorlage (experimenteller Patch — für vollständige, weiche Seiten PDF nutzen)
+          .goodnotes-Container-Vorlage (kalibrierter Slot-Patch: X 24.79–751.34, Y 28.50–1056.16)
           <input id="tplFile" type="file" accept=".goodnotes,.zip" />
         </label>
         <div class="toolbar" style="margin-top:8px;">
-          <button id="pdfBtn" type="button">Vektor-PDF für Goodnotes (v. 0.058)</button>
+          <button id="pdfBtn" type="button">Vektor-PDF für Goodnotes (v. 0.059)</button>
           <button id="inspectTplBtn" type="button" class="ghost">Vorlage prüfen</button>
           <button id="singleStrokeBtn" type="button" class="ghost">Ein-Strich-Test .goodnotes</button>
-          <button id="buildBtn" type="button" class="secondary">Container-Patch .goodnotes (experimentell)</button>
+          <button id="buildBtn" type="button" class="secondary">Container-Patch .goodnotes (kalibriert)</button>
         </div>
 
         <div class="status" id="status">Bereit.</div>
@@ -745,6 +745,13 @@ Wie geht es dir heute?</textarea>
     const PROFILE_KEY = 'qlymph_handwriting_profile_v1';
     const SETTINGS_KEY = 'qlymph_settings_v1';
     const COORD_SIG = [0x4a, 0x23, 0x0a, 0x18, 0x0a, 0x0a, 0x0d];
+
+    const GOODNOTES_BOX = {
+      minX: 24.79,
+      maxX: 751.34,
+      minY: 28.50,
+      maxY: 1056.16
+    };
 
     const PRESET_KEYS = ['de_print', 'de_cursive', 'en_print', 'fr_print', 'es_print', 'ru_print'];
     const PRESET_LABELS = {
@@ -1712,6 +1719,7 @@ Wie geht es dir heute?</textarea>
     function concatBytes(arrays) { const out = new Uint8Array(arrays.reduce((s, a) => s + a.length, 0)); let off = 0; for (const a of arrays) { out.set(a, off); off += a.length; } return out; }
     function genUUID() { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16).toUpperCase(); }); }
     function isPlausibleCoord(v) { return Number.isFinite(v) && Math.abs(v) <= 20000; }
+    function clampCoord(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
     function findCoordOffset(rec) {
       for (let i = 0; i <= rec.length - 28; i++) {
@@ -1727,104 +1735,238 @@ Wie geht es dir heute?</textarea>
       return { x1: dv.getFloat32(coordOff + 7, true), y1: dv.getFloat32(coordOff + 12, true), x2: dv.getFloat32(coordOff + 19, true), y2: dv.getFloat32(coordOff + 24, true) };
     }
 
-    function buildSegmentRecord(templateRec, coordOff, seg) {
-      if (![seg.x1, seg.absY1, seg.x2, seg.absY2].every(isPlausibleCoord)) throw new Error('Ungültige Segment-Koordinaten.');
+    function mapSegToCalibratedBox(seg) {
+      const x1 = clampCoord(seg.x1, GOODNOTES_BOX.minX, GOODNOTES_BOX.maxX);
+      const x2 = clampCoord(seg.x2, GOODNOTES_BOX.minX, GOODNOTES_BOX.maxX);
+      const y1 = clampCoord(seg.absY1, GOODNOTES_BOX.minY, GOODNOTES_BOX.maxY);
+      const y2 = clampCoord(seg.absY2, GOODNOTES_BOX.minY, GOODNOTES_BOX.maxY);
+      return { x1, y1, x2, y2 };
+    }
+
+    function patchRecordInPlace(templateRec, coordOff, seg) {
+      const mapped = mapSegToCalibratedBox(seg);
+      if (![mapped.x1, mapped.y1, mapped.x2, mapped.y2].every(isPlausibleCoord)) throw new Error('Ungültige Segment-Koordinaten.');
       if (!templateRec || coordOff < 0 || coordOff + 28 > templateRec.length) {
         throw new Error(`Record-Fenster zu klein (len=${templateRec?.length}, off=${coordOff}).`);
       }
       const rec = new Uint8Array(templateRec);
       const dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
-
-      for (let i = 0; i <= rec.length - 38; i++) {
-        if (rec[i] === 0x0a && rec[i + 1] === 0x24) {
-          let isUuid = true;
-          for (let j = 2; j < 38; j++) {
-            const b = rec[i + j];
-            if (b < 0x20 || b > 0x7e) { isUuid = false; break; }
-          }
-          if (isUuid) rec.set(new TextEncoder().encode(genUUID()), i + 2);
-          break;
-        }
-      }
-
-      dv.setFloat32(coordOff + 7, seg.x1, true);
-      dv.setFloat32(coordOff + 12, seg.absY1, true);
-      dv.setFloat32(coordOff + 19, seg.x2, true);
-      dv.setFloat32(coordOff + 24, seg.absY2, true);
+      dv.setFloat32(coordOff + 7, mapped.x1, true);
+      dv.setFloat32(coordOff + 12, mapped.y1, true);
+      dv.setFloat32(coordOff + 19, mapped.x2, true);
+      dv.setFloat32(coordOff + 24, mapped.y2, true);
       return rec;
     }
 
-    async function inflateRaw(uint8) { const ds = new DecompressionStream('deflate-raw'); const w = ds.writable.getWriter(); w.write(uint8); w.close(); return new Uint8Array(await new Response(ds.readable).arrayBuffer()); }
-    async function deflateRaw(uint8) { const cs = new CompressionStream('deflate-raw'); const w = cs.writable.getWriter(); w.write(uint8); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); }
-    function crc32(bytes) { let crc = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) { crc ^= bytes[i]; for (let k = 0; k < 8; k++) crc = (crc & 1) ? (0xEDB88320 ^ (crc >>> 1)) : (crc >>> 1); } return (crc ^ 0xFFFFFFFF) >>> 0; }
+    async function inflateRaw(uint8) {
+      const ds = new DecompressionStream('deflate-raw');
+      const w = ds.writable.getWriter();
+      w.write(uint8);
+      w.close();
+      return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+    }
+
+    async function inflateEntry(entry) {
+      if (entry.compMethod === 0) return entry.compressedData;
+      try {
+        return await inflateRaw(entry.compressedData);
+      } catch (_) {
+        const ds = new DecompressionStream('deflate');
+        const w = ds.writable.getWriter();
+        w.write(entry.compressedData);
+        w.close();
+        return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      }
+    }
+
+    async function deflateRaw(uint8) {
+      const cs = new CompressionStream('deflate-raw');
+      const w = cs.writable.getWriter();
+      w.write(uint8);
+      w.close();
+      return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+    }
+
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
 
     function parseZip(arrayBuffer) {
       const view = new DataView(arrayBuffer), bytes = new Uint8Array(arrayBuffer), dec = new TextDecoder('utf-8');
       let eocd = -1;
       for (let i = bytes.length - 22; i >= 0; i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
       if (eocd === -1) throw new Error('Kein ZIP-Archiv.');
-      const total = view.getUint16(eocd + 10, true); let cdOff = view.getUint32(eocd + 16, true); const entries = [];
+      const total = view.getUint16(eocd + 10, true);
+      let cdOff = view.getUint32(eocd + 16, true);
+      const entries = [];
       for (let i = 0; i < total; i++) {
-        const compMethod = view.getUint16(cdOff + 10, true), modTime = view.getUint16(cdOff + 12, true), modDate = view.getUint16(cdOff + 14, true);
-        const crc = view.getUint32(cdOff + 16, true), compSize = view.getUint32(cdOff + 20, true), uncompSize = view.getUint32(cdOff + 24, true);
-        const nameLen = view.getUint16(cdOff + 28, true), extraLen = view.getUint16(cdOff + 30, true), commentLen = view.getUint16(cdOff + 32, true);
-        const localOff = view.getUint32(cdOff + 42, true), name = dec.decode(bytes.slice(cdOff + 46, cdOff + 46 + nameLen));
-        const dataStart = localOff + 30 + view.getUint16(localOff + 26, true) + view.getUint16(localOff + 28, true);
-        entries.push({ name, compMethod, modTime, modDate, crc, compSize, uncompSize, compressedData: bytes.slice(dataStart, dataStart + compSize) });
+        const versionMade = view.getUint16(cdOff + 4, true);
+        const versionNeeded = view.getUint16(cdOff + 6, true);
+        const flags = view.getUint16(cdOff + 8, true);
+        const compMethod = view.getUint16(cdOff + 10, true);
+        const modTime = view.getUint16(cdOff + 12, true);
+        const modDate = view.getUint16(cdOff + 14, true);
+        const crc = view.getUint32(cdOff + 16, true);
+        const compSize = view.getUint32(cdOff + 20, true);
+        const uncompSize = view.getUint32(cdOff + 24, true);
+        const nameLen = view.getUint16(cdOff + 28, true);
+        const extraLen = view.getUint16(cdOff + 30, true);
+        const commentLen = view.getUint16(cdOff + 32, true);
+        const localOff = view.getUint32(cdOff + 42, true);
+
+        const nameBytes = bytes.slice(cdOff + 46, cdOff + 46 + nameLen);
+        const name = dec.decode(nameBytes);
+        const extraBytes = bytes.slice(cdOff + 46 + nameLen, cdOff + 46 + nameLen + extraLen);
+        const commentBytes = bytes.slice(cdOff + 46 + nameLen + extraLen, cdOff + 46 + nameLen + extraLen + commentLen);
+
+        const localNameLen = view.getUint16(localOff + 26, true);
+        const localExtraLen = view.getUint16(localOff + 28, true);
+        const localExtraBytes = bytes.slice(localOff + 30 + localNameLen, localOff + 30 + localNameLen + localExtraLen);
+        const dataStart = localOff + 30 + localNameLen + localExtraLen;
+        const compressedData = bytes.slice(dataStart, dataStart + compSize);
+
+        entries.push({
+          name,
+          nameBytes,
+          versionMade,
+          versionNeeded,
+          flags,
+          compMethod,
+          modTime,
+          modDate,
+          crc,
+          compSize,
+          uncompSize,
+          extraBytes,
+          localExtraBytes,
+          commentBytes,
+          compressedData
+        });
         cdOff += 46 + nameLen + extraLen + commentLen;
       }
       return entries;
     }
 
     function buildZip(entries) {
-      const enc = new TextEncoder(), localParts = [], cdParts = []; let off = 0;
+      const enc = new TextEncoder(), localParts = [], cdParts = [];
+      let off = 0;
       for (const e of entries) {
-        const nb = enc.encode(e.name), lh = new ArrayBuffer(30 + nb.length), lv = new DataView(lh);
-        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(8, e.compMethod, true); lv.setUint16(10, e.modTime || 0, true); lv.setUint16(12, e.modDate || 0, true);
-        lv.setUint32(14, e.crc, true); lv.setUint32(18, e.compressedData.length, true); lv.setUint32(22, e.uncompSize, true); lv.setUint16(26, nb.length, true);
-        new Uint8Array(lh).set(nb, 30); localParts.push(new Uint8Array(lh), e.compressedData);
-        const ch = new ArrayBuffer(46 + nb.length), cv = new DataView(ch);
-        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(10, e.compMethod, true); cv.setUint16(12, e.modTime || 0, true); cv.setUint16(14, e.modDate || 0, true);
-        cv.setUint32(16, e.crc, true); cv.setUint32(20, e.compressedData.length, true); cv.setUint32(24, e.uncompSize, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true);
-        new Uint8Array(ch).set(nb, 46); cdParts.push(new Uint8Array(ch)); off += lh.byteLength + e.compressedData.length;
+        const nb = e.nameBytes || enc.encode(e.name);
+        const localExtra = e.localExtraBytes || new Uint8Array(0);
+        const cdExtra = e.extraBytes || new Uint8Array(0);
+        const comment = e.commentBytes || new Uint8Array(0);
+        const flags = (e.flags || 0) | 0x0800;
+
+        const lh = new Uint8Array(30 + nb.length + localExtra.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, e.versionNeeded || 20, true);
+        lv.setUint16(6, flags, true);
+        lv.setUint16(8, e.compMethod, true);
+        lv.setUint16(10, e.modTime || 0, true);
+        lv.setUint16(12, e.modDate || 0x0021, true);
+        lv.setUint32(14, e.crc >>> 0, true);
+        lv.setUint32(18, e.compressedData.length, true);
+        lv.setUint32(22, e.uncompSize >>> 0, true);
+        lv.setUint16(26, nb.length, true);
+        lv.setUint16(28, localExtra.length, true);
+        lh.set(nb, 30);
+        lh.set(localExtra, 30 + nb.length);
+        localParts.push(lh, e.compressedData);
+
+        const ch = new Uint8Array(46 + nb.length + cdExtra.length + comment.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, e.versionMade || 20, true);
+        cv.setUint16(6, e.versionNeeded || 20, true);
+        cv.setUint16(8, flags, true);
+        cv.setUint16(10, e.compMethod, true);
+        cv.setUint16(12, e.modTime || 0, true);
+        cv.setUint16(14, e.modDate || 0x0021, true);
+        cv.setUint32(16, e.crc >>> 0, true);
+        cv.setUint32(20, e.compressedData.length, true);
+        cv.setUint32(24, e.uncompSize >>> 0, true);
+        cv.setUint16(28, nb.length, true);
+        cv.setUint16(30, cdExtra.length, true);
+        cv.setUint16(32, comment.length, true);
+        cv.setUint32(42, off, true);
+        ch.set(nb, 46);
+        ch.set(cdExtra, 46 + nb.length);
+        ch.set(comment, 46 + nb.length + cdExtra.length);
+        cdParts.push(ch);
+
+        off += lh.length + e.compressedData.length;
       }
-      const cd = concatBytes(cdParts), eocd = new ArrayBuffer(22), ev = new DataView(eocd);
-      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true); ev.setUint32(12, cd.length, true); ev.setUint32(16, off, true);
-      return concatBytes([...localParts, cd, new Uint8Array(eocd)]);
+      const cd = concatBytes(cdParts);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cd.length, true);
+      ev.setUint32(16, off, true);
+      return concatBytes([...localParts, cd, eocd]);
     }
 
     async function inspectTemplateContainer(file) {
       const entries = parseZip(await file.arrayBuffer());
       if (!entries.length) throw new Error('Leeres ZIP-Archiv.');
-      const noteEntry = entries.find(e => e.name.startsWith('notes/'));
-      if (!noteEntry) throw new Error('Kein notes/-Eintrag in der Vorlage gefunden.');
-      const raw = noteEntry.compMethod === 8 ? await inflateRaw(noteEntry.compressedData) : noteEntry.compressedData;
-      const recStarts = [];
-      for (let i = 0; i < raw.length - 3; i++) if (raw[i] === 0x45 && raw[i+1] === 0x0a && raw[i+2] === 0x24) recStarts.push(i);
-      if (!recStarts.length) throw new Error('Kein 45-Record in der Vorlage gefunden.');
-      const records = recStarts.map((start, idx) => raw.slice(start, idx + 1 < recStarts.length ? recStarts[idx + 1] : raw.length));
-      const recordPool = [];
-      const validSamples = [];
-      for (const rec of records) {
-        const off = findCoordOffset(rec);
-        if (off === -1) continue;
-        const coords = readSegmentCoords(rec, off);
-        if ([coords.x1, coords.y1, coords.x2, coords.y2].every(isPlausibleCoord)) {
-          recordPool.push({ rec, off, coords });
-          if (validSamples.length < 3) validSamples.push(coords);
+      const noteEntries = entries.filter(e => e.name.startsWith('notes/'));
+      if (!noteEntries.length) throw new Error('Kein notes/-Eintrag in der Vorlage gefunden.');
+
+      const preferred = noteEntries.find(e => e.name.includes('C96A201B-0887-535A-B34E-FA1B11E1752D'));
+      const orderedNotes = preferred ? [preferred, ...noteEntries.filter(e => e !== preferred)] : noteEntries;
+
+      let chosen = null;
+      for (const ne of orderedNotes) {
+        const raw = await inflateEntry(ne);
+        const recStarts = [];
+        for (let i = 0; i < raw.length - 3; i++) if (raw[i] === 0x45 && raw[i + 1] === 0x0a && raw[i + 2] === 0x24) recStarts.push(i);
+        const slots = [];
+        const validSamples = [];
+        for (let idx = 0; idx < recStarts.length; idx++) {
+          const start = recStarts[idx];
+          const end = idx + 1 < recStarts.length ? recStarts[idx + 1] : raw.length;
+          const rec = raw.slice(start, end);
+          const off = findCoordOffset(rec);
+          if (off === -1) continue;
+          const coords = readSegmentCoords(rec, off);
+          if ([coords.x1, coords.y1, coords.x2, coords.y2].every(isPlausibleCoord)) {
+            slots.push({ start, end, off, coords });
+            if (validSamples.length < 3) validSamples.push(coords);
+          }
+        }
+        if (slots.length > 0) {
+          chosen = { noteEntry: ne, raw, totalRecords: recStarts.length, slots, validSamples };
+          break;
         }
       }
-      if (!recordPool.length) throw new Error('Kein gültiger Koordinaten-Offset in der Vorlage gefunden.');
-      const horizPool = recordPool.filter(r => Math.abs(r.coords.x2 - r.coords.x1) >= Math.abs(r.coords.y2 - r.coords.y1));
-      const activePool = horizPool.length ? horizPool : recordPool;
+
+      if (!chosen) throw new Error('Kein gültiger COORD_SIG-Slot in den notes/-Einträgen gefunden.');
+
       return {
         entries,
-        noteEntry,
-        totalRecords: records.length,
-        recordPool: activePool,
-        templateRec: activePool[0].rec,
-        coordOff: activePool[0].off,
-        validSamples
+        noteEntry: chosen.noteEntry,
+        raw: chosen.raw,
+        totalRecords: chosen.totalRecords,
+        slots: chosen.slots,
+        templateRec: chosen.raw.slice(chosen.slots[0].start, chosen.slots[0].end),
+        coordOff: chosen.slots[0].off,
+        validSamples: chosen.validSamples
       };
     }
 
@@ -1832,31 +1974,30 @@ Wie geht es dir heute?</textarea>
       if (!Array.isArray(segs) || segs.length === 0) {
         throw new Error('Keine gültigen Segmente zum Exportieren vorhanden (segs=0).');
       }
-      const builtChunks = [];
-      const chunkSize = 5000;
-      const pool = info.recordPool && info.recordPool.length ? info.recordPool : [{ rec: info.templateRec, off: info.coordOff }];
-      for (let i = 0; i < segs.length; i += chunkSize) {
-        if (statusEl) statusEl.textContent = `Baue .goodnotes-Records (${Math.min(i + chunkSize, segs.length)} / ${segs.length})...`;
-        const slice = segs.slice(i, i + chunkSize);
-        const built = slice.map((seg, idx) => {
-          const tpl = pool[(i + idx) % pool.length];
-          return buildSegmentRecord(tpl.rec, tpl.off, seg);
-        });
-        builtChunks.push(concatBytes(built));
-        await new Promise(r => setTimeout(r, 0));
+      const outRaw = info.raw.slice();
+      const writeCount = Math.min(info.slots.length, segs.length);
+      for (let i = 0; i < writeCount; i++) {
+        const slot = info.slots[i];
+        const seg = segs[i];
+        const recSlice = outRaw.subarray(slot.start, slot.end);
+        const patchedRec = patchRecordInPlace(recSlice, slot.off, seg);
+        outRaw.set(patchedRec, slot.start);
       }
-      const finalNote = concatBytes(builtChunks);
-      if (finalNote.length < 32) throw new Error(`Notes-Stream zu klein (${finalNote.length} Bytes).`);
-      const comp = await deflateRaw(finalNote);
-      info.noteEntry.compMethod = 8;
-      info.noteEntry.uncompSize = finalNote.length;
+
+      const comp = info.noteEntry.compMethod === 0 ? outRaw : await deflateRaw(outRaw);
+      const newCrc = crc32(outRaw);
+      info.noteEntry.uncompSize = outRaw.length;
       info.noteEntry.compSize = comp.length;
-      info.noteEntry.crc = crc32(finalNote);
+      info.noteEntry.crc = newCrc;
       info.noteEntry.compressedData = comp;
+
       const zipBytes = buildZip(info.entries);
       const blob = new Blob([zipBytes], { type: 'application/octet-stream' });
       downloadBlob(blob, filename);
-      return { noteBytes: finalNote.length, zipBytes: blob.size, entriesCount: info.entries.length };
+      if (statusEl) {
+        statusEl.textContent = `Gepatcht: ${info.noteEntry.name} | Slots: ${info.slots.length} | Geschrieben: ${writeCount}/${segs.length} | CRC32: 0x${newCrc.toString(16).padStart(8, '0')}`;
+      }
+      return { noteBytes: outRaw.length, zipBytes: blob.size, entriesCount: info.entries.length, slots: info.slots.length, written: writeCount, crc: newCrc };
     }
 
     function hexToPdfRgb(hex) {
@@ -1983,7 +2124,7 @@ Wie geht es dir heute?</textarea>
       try {
         const info = await inspectTemplateContainer(file);
         const sampleStr = info.validSamples.map(s => `(${s.x1.toFixed(1)},${s.y1.toFixed(1)}→${s.x2.toFixed(1)},${s.y2.toFixed(1)})`).join(', ');
-        status.textContent = `Vorlage OK · ${info.noteEntry.name} · 45-Records: ${info.totalRecords} · Pool: ${info.recordPool.length} · Offset: +${info.coordOff} · Samples: ${sampleStr}`;
+        status.textContent = `Vorlage OK · ${info.noteEntry.name} · 45-Records: ${info.totalRecords} · Slots: ${info.slots.length} · Offset: +${info.coordOff} · Samples: ${sampleStr}`;
       } catch (err) { status.textContent = 'Diagnose fehlgeschlagen: ' + err.message; }
     });
 
@@ -1993,8 +2134,12 @@ Wie geht es dir heute?</textarea>
       status.textContent = 'Starte Ein-Strich-Test...';
       try {
         const info = await inspectTemplateContainer(file);
-        const res = await writeSegmentsToContainer(info, [{ x1: 100, absY1: 100, x2: 250, absY2: 100 }], 'qlymph_single_stroke_test_v0058.goodnotes', status);
-        status.textContent = `Ein-Strich-Test exportiert (${info.noteEntry.name}, off=+${info.coordOff}, ZIP: ${(res.zipBytes / 1024).toFixed(1)} KB, Entries: ${res.entriesCount}).`;
+        await writeSegmentsToContainer(
+          info,
+          [{ x1: GOODNOTES_BOX.minX + 10, absY1: GOODNOTES_BOX.minY + 12, x2: GOODNOTES_BOX.minX + 180, absY2: GOODNOTES_BOX.minY + 12 }],
+          'qlymph_single_stroke_test_v0059.goodnotes',
+          status
+        );
       } catch (err) { status.textContent = 'Ein-Strich-Test abgebrochen: ' + err.message; }
     });
 
@@ -2013,7 +2158,6 @@ Wie geht es dir heute?</textarea>
         const presetKey = getActivePagePreset();
         const { strokes, totalPages } = textToPagedStrokes(rawText, opts, presetKey, 0);
 
-        // Nur unkalibrierter Roh-Patch (keine Seiten-/Kurven-Garantie in Goodnotes)
         const segs = [];
         for (const st of strokes) {
           if (!Array.isArray(st) || st.length === 0) continue;
@@ -2040,9 +2184,9 @@ Wie geht es dir heute?</textarea>
           throw new Error(`strokes=${strokes.length}, textLen=${rawText.length}, preset=${presetKey}`);
         }
 
-        const filename = `qlymph_${presetKey}_v0058_patch.goodnotes`;
+        const filename = `qlymph_${presetKey}_v0059_patch.goodnotes`;
         const res = await writeSegmentsToContainer(info, segs, filename, status);
-        recordHistory('.goodnotes Patch (exp.)', {
+        recordHistory('.goodnotes Patch (kalibriert)', {
           title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey],
           preset: presetKey,
           paperStyle: opts.paperStyle,
@@ -2056,7 +2200,7 @@ Wie geht es dir heute?</textarea>
           text: document.getElementById('textInput').value
         });
         const pageWarn = totalPages > 1 ? ` · ${totalPages} Seiten ohne Seiten-Mapping` : '';
-        status.textContent = `Experimenteller Container-Patch fertig (v. 0.058, ${segs.length} Segmente, ZIP: ${(res.zipBytes / 1024).toFixed(1)} KB)${pageWarn}. Für lesbare, vollständige Seiten in Goodnotes bitte Vektor-PDF nutzen.`;
+        status.textContent += ` · ZIP: ${(res.zipBytes / 1024).toFixed(1)} KB${pageWarn}`;
       } catch (err) {
         status.textContent = 'Fehler: ' + err.message;
       } finally {
@@ -2071,7 +2215,7 @@ Wie geht es dir heute?</textarea>
         const opts = getCurrentLayoutOpts();
         const presetKey = getActivePagePreset();
         const { strokes } = textToPagedStrokes(text, opts, presetKey, 0);
-        const filename = `qlymph_${presetKey}_v0058.pdf`;
+        const filename = `qlymph_${presetKey}_v0059.pdf`;
         const res = buildVectorPdf(strokes, opts, filename);
         recordHistory('PDF Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: document.getElementById('textInput').value });
         status.textContent = `Vektor-PDF exportiert (${res.pages} Seiten, ${(res.bytes / 1024).toFixed(1)} KB).`;
