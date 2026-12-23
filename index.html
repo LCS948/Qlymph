@@ -451,7 +451,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.057</span>
+        <span class="brand-tag">v. 0.058</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -473,7 +473,7 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Durchgehende Kurven ohne Text-Limit, Container-Patch und Vektor-PDF-Fallback.</div>
+            <div class="home-card-desc">Mehrseitiges Vektor-PDF mit weichen Kurven auf der Linie und experimenteller Container-Patch.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
@@ -498,14 +498,14 @@
         <ol class="tutorial-list">
           <li><b>Handschrift zeichnen:</b> Unter <em>Eigene Handschrift</em> Zeichen glatt im 4×4-Raster anlegen.</li>
           <li><b>Text eingeben:</b> Unter <em>Neue Seite erstellen</em> Text, Papier, Stift und Größe wählen.</li>
-          <li><b>Exportieren:</b> Vorlage prüfen und .goodnotes bauen (oder Vektor-PDF für Goodnotes nutzen).</li>
+          <li><b>Exportieren:</b> Für vollständige, weiche Seiten in Goodnotes <em>Vektor-PDF für Goodnotes</em> nutzen.</li>
         </ol>
       </div>
     </section>
 
     <section id="pageView" class="hidden">
       <div class="panel card">
-        <h2>Text zu Goodnotes (.goodnotes-Container-Labor)</h2>
+        <h2>Text zu Goodnotes (Vektor-PDF &amp; Container-Labor)</h2>
 
         <div class="grid-3">
           <label>
@@ -589,7 +589,7 @@
         </label>
 
         <label id="textInputLabel" style="margin-top:10px;">
-          11. Inhalt eingeben (sitzt mittig auf der Linie, Trennstrich bei Wortumbruch)
+          11. Inhalt eingeben (sitzt auf der Linie, Trennstrich bei Wortumbruch)
           <textarea id="textInput">Der Hund läuft schnell über den Hof.
 Wie geht es dir heute?</textarea>
         </label>
@@ -612,14 +612,14 @@ Wie geht es dir heute?</textarea>
         </div>
 
         <label class="optional-box" style="margin-top:14px;">
-          .goodnotes-Container-Vorlage (Record-Pool-Patch mit Bounds- &amp; Size-Check)
+          .goodnotes-Container-Vorlage (experimenteller Patch — für vollständige, weiche Seiten PDF nutzen)
           <input id="tplFile" type="file" accept=".goodnotes,.zip" />
         </label>
         <div class="toolbar" style="margin-top:8px;">
+          <button id="pdfBtn" type="button">Vektor-PDF für Goodnotes (v. 0.058)</button>
           <button id="inspectTplBtn" type="button" class="ghost">Vorlage prüfen</button>
           <button id="singleStrokeBtn" type="button" class="ghost">Ein-Strich-Test .goodnotes</button>
-          <button id="buildBtn" type="button">Container-Export .goodnotes (v. 0.057)</button>
-          <button id="pdfBtn" type="button" class="secondary">Vektor-PDF für Goodnotes</button>
+          <button id="buildBtn" type="button" class="secondary">Container-Patch .goodnotes (experimentell)</button>
         </div>
 
         <div class="status" id="status">Bereit.</div>
@@ -1866,6 +1866,42 @@ Wie geht es dir heute?</textarea>
       return `${((n >> 16) & 255) / 255} ${((n >> 8) & 255) / 255} ${(n & 255) / 255}`;
     }
 
+    function smoothPolylineToCubicBezier(pts, h) {
+      if (!pts || pts.length === 0) return [];
+      if (pts.length === 1) {
+        const x = pts[0].x.toFixed(2);
+        const y = (h - pts[0].y).toFixed(2);
+        return [`${x} ${y} m ${(Number(x) + 0.01).toFixed(2)} ${y} l S`];
+      }
+      if (pts.length === 2) {
+        return [
+          `${pts[0].x.toFixed(2)} ${(h - pts[0].y).toFixed(2)} m`,
+          `${pts[1].x.toFixed(2)} ${(h - pts[1].y).toFixed(2)} l S`
+        ];
+      }
+
+      const cmds = [`${pts[0].x.toFixed(2)} ${(h - pts[0].y).toFixed(2)} m`];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(pts.length - 1, i + 2)];
+
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+        cmds.push(
+          `${cp1x.toFixed(2)} ${(h - cp1y).toFixed(2)} ` +
+          `${cp2x.toFixed(2)} ${(h - cp2y).toFixed(2)} ` +
+          `${p2.x.toFixed(2)} ${(h - p2.y).toFixed(2)} c`
+        );
+      }
+      cmds.push('S');
+      return cmds;
+    }
+
     function buildVectorPdf(strokes, opts, filename) {
       const pages = new Map();
       for (const st of strokes) {
@@ -1902,21 +1938,20 @@ Wie geht es dir heute?</textarea>
           for (let x = 0; x <= w; x += step) cmds.push(`${x.toFixed(2)} 0 m ${x.toFixed(2)} ${h.toFixed(2)} l S`);
           for (let y = 0; y <= h; y += step) cmds.push(`0 ${y.toFixed(2)} m ${w.toFixed(2)} ${y.toFixed(2)} l S`);
         }
+
         cmds.push(`${strokeRgb} RG`, `${lw.toFixed(2)} w`, '1 J', '1 j');
         for (const st of pages.get(pIdx)) {
           if (!st.length) continue;
           if (st.length === 1) {
             const x = st[0].x.toFixed(2), y = (h - st[0].y).toFixed(2);
             cmds.push(`${strokeRgb} rg`, `${x} ${y} ${(lw * 0.55).toFixed(2)} 0 360 arc f`);
+            cmds.push(`${strokeRgb} RG`);
             continue;
           }
-          cmds.push(`${st[0].x.toFixed(2)} ${(h - st[0].y).toFixed(2)} m`);
-          for (let i = 1; i < st.length; i++) {
-            cmds.push(`${st[i].x.toFixed(2)} ${(h - st[i].y).toFixed(2)} l`);
-          }
-          cmds.push('S');
+          cmds.push(...smoothPolylineToCubicBezier(st, h));
         }
         cmds.push('Q');
+
         const stream = cmds.join('\n');
         const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
         const pageId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${w} ${h}] /Contents ${contentId} 0 R >>`);
@@ -1958,7 +1993,7 @@ Wie geht es dir heute?</textarea>
       status.textContent = 'Starte Ein-Strich-Test...';
       try {
         const info = await inspectTemplateContainer(file);
-        const res = await writeSegmentsToContainer(info, [{ x1: 100, absY1: 100, x2: 250, absY2: 100 }], 'qlymph_single_stroke_test_v0057.goodnotes', status);
+        const res = await writeSegmentsToContainer(info, [{ x1: 100, absY1: 100, x2: 250, absY2: 100 }], 'qlymph_single_stroke_test_v0058.goodnotes', status);
         status.textContent = `Ein-Strich-Test exportiert (${info.noteEntry.name}, off=+${info.coordOff}, ZIP: ${(res.zipBytes / 1024).toFixed(1)} KB, Entries: ${res.entriesCount}).`;
       } catch (err) { status.textContent = 'Ein-Strich-Test abgebrochen: ' + err.message; }
     });
@@ -1978,6 +2013,7 @@ Wie geht es dir heute?</textarea>
         const presetKey = getActivePagePreset();
         const { strokes, totalPages } = textToPagedStrokes(rawText, opts, presetKey, 0);
 
+        // Nur unkalibrierter Roh-Patch (keine Seiten-/Kurven-Garantie in Goodnotes)
         const segs = [];
         for (const st of strokes) {
           if (!Array.isArray(st) || st.length === 0) continue;
@@ -2004,9 +2040,9 @@ Wie geht es dir heute?</textarea>
           throw new Error(`strokes=${strokes.length}, textLen=${rawText.length}, preset=${presetKey}`);
         }
 
-        const filename = `qlymph_${presetKey}_v0057.goodnotes`;
+        const filename = `qlymph_${presetKey}_v0058_patch.goodnotes`;
         const res = await writeSegmentsToContainer(info, segs, filename, status);
-        recordHistory('.goodnotes Export', {
+        recordHistory('.goodnotes Patch (exp.)', {
           title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey],
           preset: presetKey,
           paperStyle: opts.paperStyle,
@@ -2019,8 +2055,8 @@ Wie geht es dir heute?</textarea>
           strokeWidth: opts.strokeWidth,
           text: document.getElementById('textInput').value
         });
-        const pageWarn = totalPages > 1 ? ` · Hinweis: ${totalPages} Seiten ohne Seiten-/Index-Zuordnung im Vorlagen-Patch.` : '';
-        status.textContent = `Container-Export fertig (v. 0.057, ${segs.length} Segmente, Notes: ${(res.noteBytes / 1024).toFixed(1)} KB, ZIP: ${(res.zipBytes / 1024).toFixed(1)} KB)${pageWarn}`;
+        const pageWarn = totalPages > 1 ? ` · ${totalPages} Seiten ohne Seiten-Mapping` : '';
+        status.textContent = `Experimenteller Container-Patch fertig (v. 0.058, ${segs.length} Segmente, ZIP: ${(res.zipBytes / 1024).toFixed(1)} KB)${pageWarn}. Für lesbare, vollständige Seiten in Goodnotes bitte Vektor-PDF nutzen.`;
       } catch (err) {
         status.textContent = 'Fehler: ' + err.message;
       } finally {
@@ -2035,7 +2071,7 @@ Wie geht es dir heute?</textarea>
         const opts = getCurrentLayoutOpts();
         const presetKey = getActivePagePreset();
         const { strokes } = textToPagedStrokes(text, opts, presetKey, 0);
-        const filename = `qlymph_${presetKey}_v0057.pdf`;
+        const filename = `qlymph_${presetKey}_v0058.pdf`;
         const res = buildVectorPdf(strokes, opts, filename);
         recordHistory('PDF Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: document.getElementById('textInput').value });
         status.textContent = `Vektor-PDF exportiert (${res.pages} Seiten, ${(res.bytes / 1024).toFixed(1)} KB).`;
