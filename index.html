@@ -454,7 +454,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.15</span>
+        <span class="brand-tag">v. 0.16</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -476,7 +476,7 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Komprimiertes Vektor-PDF und überarbeiteter .goodnotes-Container-Export.</div>
+            <div class="home-card-desc">Komprimiertes Vektor-PDF (empfohlen) und abgesicherter .goodnotes-Testexport.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
@@ -501,7 +501,7 @@
         <ol class="tutorial-list">
           <li><b>Handschrift zeichnen:</b> Unter <em>Eigene Handschrift</em> Zeichen glatt im 4×4-Raster anlegen.</li>
           <li><b>Text eingeben:</b> Unter <em>Neue Seite erstellen</em> Text, Papier, Stift und Größe wählen.</li>
-          <li><b>In Goodnotes öffnen:</b> Für lange Texte Vektor-PDF nutzen; der .goodnotes-Export ist ein experimenteller Vorlagen-Patch.</li>
+          <li><b>In Goodnotes öffnen:</b> Für vollständige Darstellung ohne Hänger <em>Vektor-PDF</em> nutzen.</li>
         </ol>
       </div>
     </section>
@@ -631,13 +631,13 @@ Wie geht es dir heute?</textarea>
         </div>
 
         <label class="optional-box" style="margin-top:12px;">
-          Optional: Experimentelle .goodnotes-Container-Vorlage (nur für Diagnose / Ein-Strich-Test)
+          Optional: Experimentelle .goodnotes-Container-Vorlage (ohne Spatial-Index – bei viel Text oft unsichtbar/träge)
           <input id="tplFile" type="file" accept=".goodnotes,.zip" />
         </label>
         <div class="toolbar" style="margin-top:8px;">
           <button id="inspectTplBtn" type="button" class="ghost">Vorlage prüfen</button>
           <button id="singleStrokeBtn" type="button" class="ghost">Ein-Strich-Test .goodnotes</button>
-          <button id="buildBtn" type="button" class="ghost">Container-Export (bis 250k Segmente)</button>
+          <button id="buildBtn" type="button" class="ghost">Container-Export (Schutz-Limit 45k)</button>
         </div>
 
         <div class="status" id="status">Bereit.</div>
@@ -766,7 +766,7 @@ Wie geht es dir heute?</textarea>
     const HISTORY_KEY = 'qlymph_pages_history_v1';
     const PROFILE_KEY = 'qlymph_handwriting_profile_v1';
     const SETTINGS_KEY = 'qlymph_settings_v1';
-    const MAX_EXPORT_SEGMENTS = 250000;
+    const MAX_GOODNOTES_SEGMENTS = 45000;
     const MAX_PDF_PAGES = 80;
     const COORD_SIG = [0x4a, 0x23, 0x0a, 0x18, 0x0a, 0x0a, 0x0d];
 
@@ -1991,9 +1991,16 @@ Wie geht es dir heute?</textarea>
       if (![seg.x1, seg.absY1, seg.x2, seg.absY2].every(isPlausibleCoord)) throw new Error('Ungültige Segment-Koordinaten.');
       const rec = new Uint8Array(templateRec), dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
       const newUuid = new TextEncoder().encode(genUUID());
-      for (let i = 0; i < rec.length - 38; i++) if (rec[i] === 0x0a && rec[i+1] === 0x24) { rec.set(newUuid, i + 2); break; }
-      dv.setFloat32(coordOff + 7, seg.x1, true); dv.setFloat32(coordOff + 12, seg.absY1, true);
-      dv.setFloat32(coordOff + 19, seg.x2, true); dv.setFloat32(coordOff + 24, seg.absY2, true);
+      for (let i = 0; i <= rec.length - 38; i++) {
+        if (rec[i] === 0x0a && rec[i + 1] === 0x24) {
+          rec.set(newUuid, i + 2);
+          break;
+        }
+      }
+      dv.setFloat32(coordOff + 7, seg.x1, true);
+      dv.setFloat32(coordOff + 12, seg.absY1, true);
+      dv.setFloat32(coordOff + 19, seg.x2, true);
+      dv.setFloat32(coordOff + 24, seg.absY2, true);
       return rec;
     }
 
@@ -2039,7 +2046,7 @@ Wie geht es dir heute?</textarea>
     async function inspectTemplateContainer(file) {
       const entries = parseZip(await file.arrayBuffer());
       const noteEntry = entries.find(e => e.name.startsWith('notes/'));
-      if (!noteEntry) throw new Error('Kein notes/-Eintrag in der Vorlage gefunden (neuere Goodnotes-Dateien nutzen ein anderes Format).');
+      if (!noteEntry) throw new Error('Kein notes/-Eintrag in der Vorlage gefunden.');
       const raw = noteEntry.compMethod === 8 ? await inflateRaw(noteEntry.compressedData) : noteEntry.compressedData;
       const recStarts = [];
       for (let i = 0; i < raw.length - 3; i++) if (raw[i] === 0x45 && raw[i+1] === 0x0a && raw[i+2] === 0x24) recStarts.push(i);
@@ -2062,7 +2069,7 @@ Wie geht es dir heute?</textarea>
 
     async function writeSegmentsToContainer(info, segs, filename, statusEl) {
       const builtChunks = [];
-      const chunkSize = 8000;
+      const chunkSize = 5000;
       for (let i = 0; i < segs.length; i += chunkSize) {
         if (statusEl) statusEl.textContent = `Baue .goodnotes-Records (${Math.min(i + chunkSize, segs.length)} / ${segs.length})...`;
         builtChunks.push(concatBytes(segs.slice(i, i + chunkSize).map(seg => buildSegmentRecord(info.templateRec, info.coordOff, seg))));
@@ -2098,18 +2105,18 @@ Wie geht es dir heute?</textarea>
         const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
         const { strokes } = textToPagedStrokes(text, opts, presetKey, 0);
         const segs = [];
-        let truncated = false;
+        let capped = false;
         for (const st of strokes) {
           for (let i = 0; i + 1 < st.length; i++) {
-            if (segs.length >= MAX_EXPORT_SEGMENTS) { truncated = true; break; }
+            if (segs.length >= MAX_GOODNOTES_SEGMENTS) { capped = true; break; }
             segs.push({ x1: st[i].x, absY1: st[i].absY, x2: st[i+1].x, absY2: st[i+1].absY });
           }
-          if (truncated) break;
+          if (capped) break;
         }
-        await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v015.goodnotes`, status);
-        status.textContent = truncated
-          ? `Container-Export bei ${MAX_EXPORT_SEGMENTS} Segmenten gekappt. Für noch mehr Text das Vektor-PDF nutzen.`
-          : `Container-Export fertig (${segs.length} Segmente). Falls Goodnotes ihn ablehnt, ist das Vorlagenformat zu neu.`;
+        await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v016.goodnotes`, status);
+        status.textContent = capped
+          ? `Container-Export bei ${MAX_GOODNOTES_SEGMENTS} Segmenten gestoppt (gegen Hänger). Wenn Goodnotes nichts anzeigt: Vektor-PDF nutzen.`
+          : `Container-Export fertig (${segs.length} Segmente). Wenn Striche nur im Lasso sichtbar sind, fehlt der interne Goodnotes-Index – dann Vektor-PDF nutzen.`;
       } catch (err) { status.textContent = 'Fehler: ' + err.message; }
       finally { btn.disabled = false; }
     });
