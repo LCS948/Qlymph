@@ -453,7 +453,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.7</span>
+        <span class="brand-tag">v. 0.8</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -476,7 +476,7 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Mit Pflicht-Vorlage (<code>.goodnotes</code> / ZIP) exportieren – mittig auf liniertem, kariertem oder blanko Papier, mit reduzierter Segmentzahl.</div>
+            <div class="home-card-desc">Mit Pflicht-Vorlage (<code>.goodnotes</code> / ZIP) exportieren – mittig auf liniertem, kariertem oder blanko Papier, mit weichen Bögen.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
@@ -584,8 +584,8 @@
             <input id="strokeWidth" type="number" value="2.6" min="0.8" max="10" step="0.2" />
           </label>
           <label>
-            9. Glättungs-Toleranz (px)
-            <input id="simplifyTol" type="number" value="1.6" min="0.4" max="5" step="0.2" />
+            9. Rundungs-Toleranz (px, klein = rund)
+            <input id="simplifyTol" type="number" value="0.35" min="0.05" max="2.5" step="0.05" />
           </label>
         </div>
 
@@ -1557,10 +1557,27 @@ Wie geht es dir heute?</textarea>
       return { custom, total };
     }
 
-    function sampleQuadraticCurve(p0, p1, p2, steps = 3) {
+    function sampleQuadraticCurve(p0, p1, p2, steps = 5) {
       const out = [];
       for (let i = 0; i <= steps; i++) { const t = i / steps, inv = 1 - t; out.push([inv * inv * p0[0] + 2 * inv * t * p1[0] + t * t * p2[0], inv * inv * p0[1] + 2 * inv * t * p1[1] + t * t * p2[1]]); }
       return out;
+    }
+
+    // Sanfte Chaikin-Glättung für runde Bögen ohne Ecken
+    function chaikinSmooth(pts, iterations = 1) {
+      if (!Array.isArray(pts) || pts.length < 3) return pts || [];
+      let cur = pts;
+      for (let it = 0; it < iterations; it++) {
+        const next = [cur[0]];
+        for (let i = 0; i < cur.length - 1; i++) {
+          const p0 = cur[i], p1 = cur[i + 1];
+          next.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
+          next.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
+        }
+        next.push(cur[cur.length - 1]);
+        cur = next;
+      }
+      return cur;
     }
 
     function perpDistSq(pt, a, b) {
@@ -1571,9 +1588,8 @@ Wie geht es dir heute?</textarea>
       return (pt.x - (a.x + t * dx)) ** 2 + (pt.y - (a.y + t * dy)) ** 2;
     }
 
-    // Ramer-Douglas-Peucker Ausdünnung: behält Rundungen, entfernt überflüssige Zwischenpunkte
-    function simplifyStrokePoints(pts, tolerance = 1.6) {
-      if (!Array.isArray(pts) || pts.length <= 2) return pts || [];
+    function simplifyStrokePoints(pts, tolerance = 0.35) {
+      if (!Array.isArray(pts) || pts.length <= 3) return pts || [];
       const tolSq = tolerance * tolerance;
       function rdp(start, end) {
         let maxDistSq = 0, idx = -1;
@@ -1597,16 +1613,16 @@ Wie geht es dir heute?</textarea>
       const smooth = [pts[0]];
       for (let i = 1; i < pts.length - 1; i++) {
         const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-        smooth.push(...sampleQuadraticCurve(smooth[smooth.length - 1], pts[i], [mx, my], 3).slice(1));
+        smooth.push(...sampleQuadraticCurve(smooth[smooth.length - 1], pts[i], [mx, my], 5).slice(1));
       }
       smooth.push(pts[pts.length - 1]);
-      return smooth;
+      return chaikinSmooth(smooth, 1);
     }
 
     function getCurrentLayoutOpts(override = null) {
       const fontSize = Math.max(10, Number(override?.penSize ?? document.getElementById('penSize').value) || 26);
       const strokeWidth = Math.max(0.8, Number(override?.strokeWidth ?? document.getElementById('strokeWidth').value) || 2.6);
-      const simplifyTol = Math.max(0.2, Number(override?.simplifyTol ?? document.getElementById('simplifyTol').value) || 1.6);
+      const simplifyTol = Math.max(0.05, Number(override?.simplifyTol ?? document.getElementById('simplifyTol').value) || 0.35);
       const penPreset = PEN_PRESETS[override?.penStyle ?? document.getElementById('penStyle').value] || PEN_PRESETS.fountain;
       const paperStyle = override?.paperStyle ?? document.getElementById('paperStyle').value ?? 'lined';
       const rawSpacing = Math.max(24, Number(override?.lineSpacing ?? document.getElementById('lineSpacing').value) || 44);
@@ -1704,8 +1720,8 @@ Wie geht es dir heute?</textarea>
           const yPageOffset = page * opts.pageHeight, baseLineY = curY + 10 * scale;
           if (cursive && prevExit && prevExit.page === page && ALL_LOWER_SET.has(ch)) {
             const entryX = curX + 0.5 * scale, entryY = curY + 7.2 * scale;
-            const connPts = sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 3).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
-            strokes.push(simplifyStrokePoints(connPts, opts.simplifyTol));
+            const connPts = sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 5).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
+            strokes.push(connPts);
           }
           let lastPt = null;
           for (const poly of g.s) {
@@ -1893,7 +1909,13 @@ Wie geht es dir heute?</textarea>
       for (let i = 0; i < raw.length - 3; i++) if (raw[i] === 0x45 && raw[i+1] === 0x0a && raw[i+2] === 0x24) recStarts.push(i);
       if (!recStarts.length) throw new Error('Kein 45-Record in Vorlage gefunden.');
       const templateRec = raw.slice(recStarts[0], recStarts.length > 1 ? recStarts[1] : raw.length), segs = [];
-      for (const st of allStrokes) for (let i = 0; i + 1 < st.length; i++) segs.push({ x1: st[i].x, absY1: st[i].absY, x2: st[i+1].x, absY2: st[i+1].absY });
+      for (const st of allStrokes) {
+        for (let i = 0; i + 1 < st.length; i++) {
+          const dx = st[i+1].x - st[i].x, dy = st[i+1].absY - st[i].absY;
+          if (Math.hypot(dx, dy) < 0.25 && i + 2 < st.length) continue;
+          segs.push({ x1: st[i].x, absY1: st[i].absY, x2: st[i+1].x, absY2: st[i+1].absY });
+        }
+      }
       const finalNote = concatBytes(segs.map(seg => buildSegmentRecord(templateRec, seg))), comp = await deflateRaw(finalNote);
       noteEntry.compMethod = 8; noteEntry.uncompSize = finalNote.length; noteEntry.compSize = comp.length; noteEntry.crc = crc32(finalNote); noteEntry.compressedData = comp;
       downloadBlob(new Blob([buildZip(entries)], { type: 'application/octet-stream' }), filename);
@@ -1907,10 +1929,9 @@ Wie geht es dir heute?</textarea>
         const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
         const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
         const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
-        const segCount = await exportStrokesToContainer(file, strokes, `qlymph_${presetKey}_v07.goodnotes`);
+        const segCount = await exportStrokesToContainer(file, strokes, `qlymph_${presetKey}_v08.goodnotes`);
         recordHistory('Container Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: contentMode === 'pdf' ? `[PDF: ${pdfFileName}]` : document.getElementById('textInput').value });
-        const warn = segCount > 25000 ? '\nHinweis: Sehr viele Segmente – bei langen Texten Toleranz auf 2.2–3.0 erhöhen.' : '';
-        status.textContent = `Container-Export fertig! Seiten: ${totalPages} | Segmente: ${segCount}${warn}`;
+        status.textContent = `Container-Export fertig! Seiten: ${totalPages} | Segmente: ${segCount}`;
       } catch (err) { status.textContent = 'Fehler: ' + err.message; }
     });
 
@@ -1928,7 +1949,7 @@ Wie geht es dir heute?</textarea>
           const res = textToPagedStrokes(text, opts, presetKey, pageOffset, mode);
           combinedStrokes.push(...res.strokes); pageOffset = res.nextPageOffset;
         }
-        const segCount = await exportStrokesToContainer(file, combinedStrokes, `qlymph_multi_${pagesToExport.length}_v07.goodnotes`);
+        const segCount = await exportStrokesToContainer(file, combinedStrokes, `qlymph_multi_${pagesToExport.length}_v08.goodnotes`);
         status.textContent = `Mehrfach-Container fertig! Seiten: ${pageOffset} | Segmente: ${segCount}`;
       } catch (err) { status.textContent = 'Fehler beim Mehrfach-Export: ' + err.message; }
     });
