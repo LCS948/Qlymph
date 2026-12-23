@@ -514,7 +514,7 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Vorlage wählen (Deutsch, Englisch, Französisch, Spanisch, Russisch), Text, Vokabeln oder PDF exportieren.</div>
+            <div class="home-card-desc">Vorlage wählen (Deutsch, Englisch, Französisch, Spanisch, Russisch), Text, Vokabeln oder PDF als Container-Datei exportieren.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
@@ -537,7 +537,7 @@
       <div class="home-tutorial">
         <h2>So funktioniert Qlymph (Tutorial)</h2>
         <ol class="tutorial-list">
-          <li><b>Vorlage in der Notiz-App anlegen:</b> Neues Notizbuch im Standardformat (Kästchen) erstellen, ein paar Striche setzen und als <b>.goodnotes</b> exportieren.</li>
+          <li><b>Vorlage anlegen:</b> In einer Notiz-App (z. B. mit kompatiblem <code>.goodnotes</code>-Standardformat / Kästchen) ein neues Blatt erstellen, ein paar Striche setzen und exportieren.</li>
           <li><b>Handschrift trainieren:</b> Unter <em>Eigene Handschrift</em> deine Zeichen im 4×4-Raster zeichnen und lokal speichern (oder als JSON sichern).</li>
           <li><b>Seite erstellen &amp; prüfen:</b> Unter <em>Neue Seite erstellen</em> Vorlage, Feder, Modus (Text, Vokabeln, PDF) und Vorschau prüfen.</li>
           <li><b>Exportieren &amp; sichern:</b> Einzel- oder Mehrfach-Export starten und Blätter/Verlauf regelmäßig als Backup sichern.</li>
@@ -550,7 +550,7 @@
       <div class="panel card">
         <h2>Vorlage, Schreibfeder &amp; Modus</h2>
         <label>
-          1. Vorlage-Datei (.goodnotes im Standardformat) auswählen
+          1. Vorlage-Datei (.goodnotes / ZIP-Container im Standardformat) auswählen
           <input id="tplFile" type="file" accept=".goodnotes,.zip" />
         </label>
 
@@ -637,8 +637,8 @@ Wie geht es dir heute?</textarea>
         </div>
 
         <div class="toolbar" style="margin-top:16px;">
-          <button id="buildBtn" type="button">Aktuelles Blatt als .goodnotes exportieren</button>
-          <button id="exportSelectedPagesBtn" type="button" class="secondary">Ausgewählte Blätter (.goodnotes) exportieren</button>
+          <button id="buildBtn" type="button">Aktuelles Blatt als Container exportieren</button>
+          <button id="exportSelectedPagesBtn" type="button" class="secondary">Ausgewählte Blätter als Container exportieren</button>
         </div>
         <div class="status" id="status">Bereit.</div>
       </div>
@@ -740,7 +740,7 @@ Wie geht es dir heute?</textarea>
       <button type="button" id="saveSettingsBtn">Standards übernehmen</button>
       <div class="drawer-note">
         <b>Lokaler Speicher:</b> Handschriften, Blätter und Verlauf bleiben im Browser (<code>localStorage</code>). Für den PDF-Modus wird <code>pdf.js</code> von Cloudflare CDN geladen.<br /><br />
-        <b>Hinweis:</b> Der Export in Drittanbieter-Formate (z. B. Goodnotes-Standardformat) ist experimentell. Vorab immer ein Backup anlegen.
+        <b>Hinweis:</b> Unabhängiges Hobby-Projekt ohne offizielle Verbindung zu Drittanbietern oder Markeninhabern. Der Export in kompatible Containerformate ist experimentell – vorab immer ein Backup anlegen.
       </div>
     </div>
   </aside>
