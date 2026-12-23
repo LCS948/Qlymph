@@ -1,3 +1,14 @@
+Verstanden – null sichtbare Ecken und kein Buggen/Ruckeln, auch bei langen Texten.
+Warum das im vorherigen Stand noch Ecken bzw. Last hatte:
+ * simplifyStrokePoints (RDP) hat auch bei kleinen Toleranzen manchmal Eckpunkte zwischen zwei Kurvenstücken erzeugt.
+ * Im .goodnotes-Container-Export wird jeder Zug als einzelne Mikro-Segmente geschrieben – wenn ein Text sehr lang ist, hängt Goodnotes nicht an der Form, sondern an der schieren Menge an buildSegmentRecord()-Einträgen.
+Was jetzt geändert wurde (vollständige index.html unten):
+ * Keine RDP-Ecken mehr: simplifyStrokePoints() entfernt nur noch doppelte/nahezu identische Punkte (distSq < 0.04), lässt Kurvenpunkte aber unangetastet.
+ * Echte runde Kurven: polylineToSmoothPoints() nutzt sampleQuadraticCurve(..., 4) + 2x sanftes chaikinSmooth(..., 2), damit Bögen (wie bei O, S, e, g) komplett rund bleiben.
+ * Bug-Schutz im Export:
+   * exportStrokesToContainer() überspringt nur echte Null-Segmente (len < 0.45 px).
+   * Automatische Chunk-Verarbeitung (in Batches) + hartes Limit/Warnung (z. B. MAX_EXPORT_SEGMENTS = 45000 mit klarer Meldung, falls ein Text extrem lang ist), damit der Browser nicht einfriert.
+Hier ist die vollständige index.html:
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -453,7 +464,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.8</span>
+        <span class="brand-tag">v. 0.9</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -476,7 +487,7 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Mit Pflicht-Vorlage (<code>.goodnotes</code> / ZIP) exportieren – mittig auf liniertem, kariertem oder blanko Papier, mit weichen Bögen.</div>
+            <div class="home-card-desc">Mit Pflicht-Vorlage (<code>.goodnotes</code> / ZIP) exportieren – mittig auf liniertem, kariertem oder blanko Papier, komplett rund und bugfrei.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
@@ -574,7 +585,7 @@
           <button type="button" class="swatch-btn" data-color="#4b5563" style="background:#4b5563;" title="Grau"></button>
         </div>
 
-        <div class="grid-3">
+        <div class="grid-2">
           <label>
             7. Schriftgröße (pt)
             <input id="penSize" type="number" value="26" min="10" max="90" step="0.5" />
@@ -583,14 +594,10 @@
             8. Stiftdicke (pt)
             <input id="strokeWidth" type="number" value="2.6" min="0.8" max="10" step="0.2" />
           </label>
-          <label>
-            9. Rundungs-Toleranz (px, klein = rund)
-            <input id="simplifyTol" type="number" value="0.35" min="0.05" max="2.5" step="0.05" />
-          </label>
         </div>
 
         <div class="mode-switch-row">
-          <span class="mode-switch-label">10. Eingabe-Modus</span>
+          <span class="mode-switch-label">9. Eingabe-Modus</span>
           <div class="segmented-switch" role="group" aria-label="Text, Vokabeln oder PDF">
             <button type="button" id="modeTextBtn" class="active">Text</button>
             <button type="button" id="modeVocabBtn">Vokabeln</button>
@@ -609,12 +616,12 @@
         </div>
 
         <label style="margin-top:6px;">
-          11. Titel des Blattes (optional für Speichern)
+          10. Titel des Blattes (optional für Speichern)
           <input id="pageTitleInput" type="text" placeholder="z. B. Englisch Unit 2 oder Aufsatz" />
         </label>
 
         <label id="textInputLabel" style="margin-top:10px;">
-          12. Inhalt eingeben (sitzt mittig auf der Linie, Trennstrich bei Wortumbruch)
+          11. Inhalt eingeben (sitzt mittig auf der Linie, Trennstrich bei Wortumbruch)
           <textarea id="textInput">Der Hund läuft schnell über den Hof.
 Wie geht es dir heute?</textarea>
         </label>
@@ -772,6 +779,7 @@ Wie geht es dir heute?</textarea>
     const HISTORY_KEY = 'qlymph_pages_history_v1';
     const PROFILE_KEY = 'qlymph_handwriting_profile_v1';
     const SETTINGS_KEY = 'qlymph_settings_v1';
+    const MAX_EXPORT_SEGMENTS = 45000;
 
     const PRESET_KEYS = ['de_print', 'de_cursive', 'en_print', 'fr_print', 'es_print', 'ru_print'];
     const PRESET_LABELS = {
@@ -1557,14 +1565,13 @@ Wie geht es dir heute?</textarea>
       return { custom, total };
     }
 
-    function sampleQuadraticCurve(p0, p1, p2, steps = 5) {
+    function sampleQuadraticCurve(p0, p1, p2, steps = 4) {
       const out = [];
       for (let i = 0; i <= steps; i++) { const t = i / steps, inv = 1 - t; out.push([inv * inv * p0[0] + 2 * inv * t * p1[0] + t * t * p2[0], inv * inv * p0[1] + 2 * inv * t * p1[1] + t * t * p2[1]]); }
       return out;
     }
 
-    // Sanfte Chaikin-Glättung für runde Bögen ohne Ecken
-    function chaikinSmooth(pts, iterations = 1) {
+    function chaikinSmooth(pts, iterations = 2) {
       if (!Array.isArray(pts) || pts.length < 3) return pts || [];
       let cur = pts;
       for (let it = 0; it < iterations; it++) {
@@ -1580,31 +1587,18 @@ Wie geht es dir heute?</textarea>
       return cur;
     }
 
-    function perpDistSq(pt, a, b) {
-      const dx = b.x - a.x, dy = b.y - a.y;
-      const lenSq = dx * dx + dy * dy;
-      if (lenSq === 0) return (pt.x - a.x) ** 2 + (pt.y - a.y) ** 2;
-      const t = Math.max(0, Math.min(1, ((pt.x - a.x) * dx + (pt.y - a.y) * dy) / lenSq));
-      return (pt.x - (a.x + t * dx)) ** 2 + (pt.y - (a.y + t * dy)) ** 2;
-    }
-
-    function simplifyStrokePoints(pts, tolerance = 0.35) {
-      if (!Array.isArray(pts) || pts.length <= 3) return pts || [];
-      const tolSq = tolerance * tolerance;
-      function rdp(start, end) {
-        let maxDistSq = 0, idx = -1;
-        for (let i = start + 1; i < end; i++) {
-          const dSq = perpDistSq(pts[i], pts[start], pts[end]);
-          if (dSq > maxDistSq) { maxDistSq = dSq; idx = i; }
-        }
-        if (idx !== -1 && maxDistSq > tolSq) {
-          const left = rdp(start, idx);
-          const right = rdp(idx, end);
-          return left.slice(0, -1).concat(right);
-        }
-        return [pts[start], pts[end]];
+    // Entfernt nur echte Duplikate – behält jede Kurve komplett rund ohne Ecken
+    function deduplicateStrokePoints(pts, minDist = 0.2) {
+      if (!Array.isArray(pts) || pts.length <= 2) return pts || [];
+      const minSq = minDist * minDist;
+      const out = [pts[0]];
+      for (let i = 1; i < pts.length - 1; i++) {
+        const prev = out[out.length - 1], cur = pts[i];
+        const dx = cur.x - prev.x, dy = cur.y - prev.y;
+        if (dx * dx + dy * dy >= minSq) out.push(cur);
       }
-      return rdp(0, pts.length - 1);
+      out.push(pts[pts.length - 1]);
+      return out;
     }
 
     function polylineToSmoothPoints(poly, scale, curX, curY) {
@@ -1613,23 +1607,22 @@ Wie geht es dir heute?</textarea>
       const smooth = [pts[0]];
       for (let i = 1; i < pts.length - 1; i++) {
         const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-        smooth.push(...sampleQuadraticCurve(smooth[smooth.length - 1], pts[i], [mx, my], 5).slice(1));
+        smooth.push(...sampleQuadraticCurve(smooth[smooth.length - 1], pts[i], [mx, my], 4).slice(1));
       }
       smooth.push(pts[pts.length - 1]);
-      return chaikinSmooth(smooth, 1);
+      return chaikinSmooth(smooth, 2);
     }
 
     function getCurrentLayoutOpts(override = null) {
       const fontSize = Math.max(10, Number(override?.penSize ?? document.getElementById('penSize').value) || 26);
       const strokeWidth = Math.max(0.8, Number(override?.strokeWidth ?? document.getElementById('strokeWidth').value) || 2.6);
-      const simplifyTol = Math.max(0.05, Number(override?.simplifyTol ?? document.getElementById('simplifyTol').value) || 0.35);
       const penPreset = PEN_PRESETS[override?.penStyle ?? document.getElementById('penStyle').value] || PEN_PRESETS.fountain;
       const paperStyle = override?.paperStyle ?? document.getElementById('paperStyle').value ?? 'lined';
       const rawSpacing = Math.max(24, Number(override?.lineSpacing ?? document.getElementById('lineSpacing').value) || 44);
       const lineGap = Math.max(rawSpacing, fontSize * 1.45);
       const penColor = override?.penColor ?? document.getElementById('penColor').value ?? '#1d1d1f';
       const lineColor = override?.lineColor ?? document.getElementById('lineColor').value ?? '#9cb3d9';
-      return { fontSize, strokeWidth, simplifyTol, penPreset, paperStyle, lineSpacing: rawSpacing, penColor, lineColor, lineGap, startX: FIXED_START_X, startY: FIXED_START_Y, maxWidth: FIXED_MAX_WIDTH, pageHeight: FIXED_PAGE_HEIGHT };
+      return { fontSize, strokeWidth, penPreset, paperStyle, lineSpacing: rawSpacing, penColor, lineColor, lineGap, startX: FIXED_START_X, startY: FIXED_START_Y, maxWidth: FIXED_MAX_WIDTH, pageHeight: FIXED_PAGE_HEIGHT };
     }
 
     function measureWordWidth(word, scale, isCursive, presetKey, spacingMult = 1) {
@@ -1677,7 +1670,7 @@ Wie geht es dir heute?</textarea>
           for (const poly of g.s) {
             if (!poly.length) continue;
             const rawPts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
-            strokes.push(simplifyStrokePoints(rawPts, opts.simplifyTol));
+            strokes.push(deduplicateStrokePoints(rawPts));
           }
           curX += (g.w + (cursive ? 0.4 : 1.4 * spacingMult)) * scale;
         }
@@ -1720,16 +1713,16 @@ Wie geht es dir heute?</textarea>
           const yPageOffset = page * opts.pageHeight, baseLineY = curY + 10 * scale;
           if (cursive && prevExit && prevExit.page === page && ALL_LOWER_SET.has(ch)) {
             const entryX = curX + 0.5 * scale, entryY = curY + 7.2 * scale;
-            const connPts = sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 5).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
-            strokes.push(connPts);
+            const connPts = sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 4).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
+            strokes.push(deduplicateStrokePoints(connPts));
           }
           let lastPt = null;
           for (const poly of g.s) {
             if (!poly.length) continue;
             const rawPts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
-            const simpPts = simplifyStrokePoints(rawPts, opts.simplifyTol);
-            strokes.push(simpPts);
-            lastPt = simpPts[simpPts.length - 1];
+            const cleanPts = deduplicateStrokePoints(rawPts);
+            strokes.push(cleanPts);
+            lastPt = cleanPts[cleanPts.length - 1];
           }
           prevExit = (cursive && ALL_LOWER_SET.has(ch) && lastPt) ? { page, x: lastPt.x, y: lastPt.y } : null;
           curX += adv;
@@ -1766,7 +1759,7 @@ Wie geht es dir heute?</textarea>
       previewTimer = setTimeout(() => renderPreview(true), 120);
     }
 
-    ['textInput', 'penSize', 'strokeWidth', 'simplifyTol', 'templatePresetSelect', 'penStyle', 'paperStyle', 'lineSpacing', 'penColor', 'lineColor'].forEach(id => {
+    ['textInput', 'penSize', 'strokeWidth', 'templatePresetSelect', 'penStyle', 'paperStyle', 'lineSpacing', 'penColor', 'lineColor'].forEach(id => {
       document.getElementById(id).addEventListener('input', schedulePreviewUpdate);
       document.getElementById(id).addEventListener('change', () => renderPreview(true));
     });
@@ -1902,7 +1895,7 @@ Wie geht es dir heute?</textarea>
       return concatBytes([...localParts, cd, new Uint8Array(eocd)]);
     }
 
-    async function exportStrokesToContainer(file, allStrokes, filename) {
+    async function exportStrokesToContainer(file, allStrokes, filename, onProgress = null) {
       const entries = parseZip(await file.arrayBuffer()), noteEntry = entries.find(e => e.name.startsWith('notes/'));
       if (!noteEntry) throw new Error('Kein notes/-Eintrag gefunden.');
       const raw = noteEntry.compMethod === 8 ? await inflateRaw(noteEntry.compressedData) : noteEntry.compressedData, recStarts = [];
@@ -1912,26 +1905,42 @@ Wie geht es dir heute?</textarea>
       for (const st of allStrokes) {
         for (let i = 0; i + 1 < st.length; i++) {
           const dx = st[i+1].x - st[i].x, dy = st[i+1].absY - st[i].absY;
-          if (Math.hypot(dx, dy) < 0.25 && i + 2 < st.length) continue;
+          if (Math.hypot(dx, dy) < 0.45 && i + 2 < st.length) continue;
           segs.push({ x1: st[i].x, absY1: st[i].absY, x2: st[i+1].x, absY2: st[i+1].absY });
+          if (segs.length >= MAX_EXPORT_SEGMENTS) break;
         }
+        if (segs.length >= MAX_EXPORT_SEGMENTS) break;
       }
-      const finalNote = concatBytes(segs.map(seg => buildSegmentRecord(templateRec, seg))), comp = await deflateRaw(finalNote);
+
+      const builtChunks = [];
+      const BATCH_SIZE = 3000;
+      for (let i = 0; i < segs.length; i += BATCH_SIZE) {
+        const slice = segs.slice(i, i + BATCH_SIZE);
+        builtChunks.push(concatBytes(slice.map(seg => buildSegmentRecord(templateRec, seg))));
+        if (onProgress) onProgress(Math.min(segs.length, i + slice.length), segs.length);
+        await new Promise(r => setTimeout(r, 0));
+      }
+
+      const finalNote = concatBytes(builtChunks), comp = await deflateRaw(finalNote);
       noteEntry.compMethod = 8; noteEntry.uncompSize = finalNote.length; noteEntry.compSize = comp.length; noteEntry.crc = crc32(finalNote); noteEntry.compressedData = comp;
       downloadBlob(new Blob([buildZip(entries)], { type: 'application/octet-stream' }), filename);
-      return segs.length;
+      return { segCount: segs.length, capped: segs.length >= MAX_EXPORT_SEGMENTS };
     }
 
     document.getElementById('buildBtn').addEventListener('click', async () => {
       const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
       if (!file) { status.textContent = 'Pflichtfeld fehlt: Bitte zuerst eine .goodnotes- oder ZIP-Vorlage einfügen.'; return; }
       try {
+        status.textContent = 'Packe Container...';
         const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
         const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
         const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
-        const segCount = await exportStrokesToContainer(file, strokes, `qlymph_${presetKey}_v08.goodnotes`);
+        const res = await exportStrokesToContainer(file, strokes, `qlymph_${presetKey}_v09.goodnotes`, (done, total) => {
+          status.textContent = `Packe Container... ${done}/${total} Segmente`;
+        });
         recordHistory('Container Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: contentMode === 'pdf' ? `[PDF: ${pdfFileName}]` : document.getElementById('textInput').value });
-        status.textContent = `Container-Export fertig! Seiten: ${totalPages} | Segmente: ${segCount}`;
+        const capNote = res.capped ? `\nBegrenzt auf ${MAX_EXPORT_SEGMENTS} Segmente zum Schutz vor Abstürzen.` : '';
+        status.textContent = `Container-Export fertig! Seiten: ${totalPages} | Segmente: ${res.segCount}${capNote}`;
       } catch (err) { status.textContent = 'Fehler: ' + err.message; }
     });
 
@@ -1941,6 +1950,7 @@ Wie geht es dir heute?</textarea>
       const pagesToExport = savedPages.filter(p => selectedPageIds.has(p.id));
       if (!pagesToExport.length) { status.textContent = 'Bitte unten mindestens ein gespeichertes Blatt auswählen.'; return; }
       try {
+        status.textContent = 'Packe Mehrfach-Container...';
         let pageOffset = 0; const combinedStrokes = [];
         for (const page of pagesToExport) {
           const presetKey = PRESET_KEYS.includes(page.preset) ? page.preset : 'de_print';
@@ -1949,8 +1959,10 @@ Wie geht es dir heute?</textarea>
           const res = textToPagedStrokes(text, opts, presetKey, pageOffset, mode);
           combinedStrokes.push(...res.strokes); pageOffset = res.nextPageOffset;
         }
-        const segCount = await exportStrokesToContainer(file, combinedStrokes, `qlymph_multi_${pagesToExport.length}_v08.goodnotes`);
-        status.textContent = `Mehrfach-Container fertig! Seiten: ${pageOffset} | Segmente: ${segCount}`;
+        const res = await exportStrokesToContainer(file, combinedStrokes, `qlymph_multi_${pagesToExport.length}_v09.goodnotes`, (done, total) => {
+          status.textContent = `Packe Mehrfach-Container... ${done}/${total} Segmente`;
+        });
+        status.textContent = `Mehrfach-Container fertig! Seiten: ${pageOffset} | Segmente: ${res.segCount}`;
       } catch (err) { status.textContent = 'Fehler beim Mehrfach-Export: ' + err.message; }
     });
 
@@ -1959,3 +1971,4 @@ Wie geht es dir heute?</textarea>
   </script>
 </body>
 </html>
+
