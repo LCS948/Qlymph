@@ -443,7 +443,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.17</span>
+        <span class="brand-tag">v. 0.18</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -465,14 +465,14 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Glatte Handschrift-Kurven und .goodnotes-Container-Export.</div>
+            <div class="home-card-desc">Durchgehende Kurven ohne Text-Limit und .goodnotes-Container-Export.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
         <div class="home-card">
           <div>
             <div class="home-card-title">Eigene Handschrift (4×4)</div>
-            <div class="home-card-desc">Buchstaben als zusammenhängende Kurven zeichnen und lokal speichern.</div>
+            <div class="home-card-desc">Buchstaben als durchgehende Kurven zeichnen und lokal speichern.</div>
           </div>
           <button type="button" class="secondary" id="goTrainerBtn">Handschrift öffnen</button>
         </div>
@@ -490,7 +490,7 @@
         <ol class="tutorial-list">
           <li><b>Handschrift zeichnen:</b> Unter <em>Eigene Handschrift</em> Zeichen glatt im 4×4-Raster anlegen.</li>
           <li><b>Text eingeben:</b> Unter <em>Neue Seite erstellen</em> Text, Papier, Stift und Größe wählen.</li>
-          <li><b>.goodnotes bauen:</b> Vorlage wählen und exportieren (ohne synchronisierte Index-/Event-Dateien bei langen Texten begrenzt).</li>
+          <li><b>.goodnotes bauen:</b> Vorlage wählen und unbegrenzt exportieren (ohne synchronisierte Index-/Event-Dateien).</li>
         </ol>
       </div>
     </section>
@@ -604,13 +604,13 @@ Wie geht es dir heute?</textarea>
         </div>
 
         <label class="optional-box" style="margin-top:14px;">
-          .goodnotes-Container-Vorlage (ohne Spatial-Index – bei viel Text oft unsichtbar/träge)
+          .goodnotes-Container-Vorlage (ohne Spatial-Index – bei sehr langen Texten kann Goodnotes beim Import träge reagieren)
           <input id="tplFile" type="file" accept=".goodnotes,.zip" />
         </label>
         <div class="toolbar" style="margin-top:8px;">
           <button id="inspectTplBtn" type="button" class="ghost">Vorlage prüfen</button>
           <button id="singleStrokeBtn" type="button" class="ghost">Ein-Strich-Test .goodnotes</button>
-          <button id="buildBtn" type="button">Container-Export .goodnotes (Limit 45k)</button>
+          <button id="buildBtn" type="button">Container-Export .goodnotes (unbegrenzt)</button>
         </div>
 
         <div class="status" id="status">Bereit.</div>
@@ -734,7 +734,6 @@ Wie geht es dir heute?</textarea>
     const HISTORY_KEY = 'qlymph_pages_history_v1';
     const PROFILE_KEY = 'qlymph_handwriting_profile_v1';
     const SETTINGS_KEY = 'qlymph_settings_v1';
-    const MAX_GOODNOTES_SEGMENTS = 45000;
     const COORD_SIG = [0x4a, 0x23, 0x0a, 0x18, 0x0a, 0x0a, 0x0d];
 
     const PRESET_KEYS = ['de_print', 'de_cursive', 'en_print', 'fr_print', 'es_print', 'ru_print'];
@@ -797,7 +796,7 @@ Wie geht es dir heute?</textarea>
       fountain: { label: 'Füller', widthMult: 1.0, alpha: 0.96, spacingMult: 1.0, cap: 'round' },
       fineliner: { label: 'Fineliner', widthMult: 0.72, alpha: 1.0, spacingMult: 1.05, cap: 'round' },
       ballpoint: { label: 'Kugelschreiber', widthMult: 0.85, alpha: 0.86, spacingMult: 1.0, cap: 'round' },
-      calligraphy: { label: 'Kalligrafie', widthMult: 1.28, alpha: 0.96, spacingMult: 1.08, cap: 'round' },
+      calligraphy: { label: 'Pinsel / Kalligrafie', widthMult: 1.28, alpha: 0.96, spacingMult: 1.08, cap: 'round' },
       marker: { label: 'Breitfeder', widthMult: 1.85, alpha: 0.62, spacingMult: 1.12, cap: 'square' }
     };
 
@@ -895,7 +894,7 @@ Wie geht es dir heute?</textarea>
       const out = [st[0]];
       for (let i = 1; i < st.length; i++) {
         const prev = out[out.length - 1];
-        if (Math.hypot(st[i].x - prev.x, st[i].y - prev.y) >= 1.2) out.push(st[i]);
+        if (Math.hypot(st[i].x - prev.x, st[i].y - prev.y) >= 0.8) out.push(st[i]);
       }
       return out;
     }
@@ -1293,19 +1292,23 @@ Wie geht es dir heute?</textarea>
         ctx.fill();
         return;
       }
+      if (pts.length === 2) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        ctx.lineTo(pts[1][0], pts[1][1]);
+        ctx.stroke();
+        return;
+      }
+      // Durchgehende Kurve über Mittelpunkte (quadratische Splines ohne Knick-Artefakte)
       ctx.beginPath();
       ctx.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[Math.max(0, i - 1)];
-        const p1 = pts[i];
-        const p2 = pts[i + 1];
-        const p3 = pts[Math.min(pts.length - 1, i + 2)];
-        const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-        const c1y = p1[1] + (p2[1] - p0[1]) / 6;
-        const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-        const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-        ctx.bezierCurveTo(c1x, c1y, c2x, c2y, p2[0], p2[1]);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const midX = (pts[i][0] + pts[i + 1][0]) * 0.5;
+        const midY = (pts[i][1] + pts[i + 1][1]) * 0.5;
+        ctx.quadraticCurveTo(pts[i][0], pts[i][1], midX, midY);
       }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last[0], last[1]);
       ctx.stroke();
     }
 
@@ -1410,7 +1413,7 @@ Wie geht es dir heute?</textarea>
           c.addEventListener('pointermove', e => {
             if (e.pointerId !== activePointerId || !drawingStroke) return; e.preventDefault();
             const pt = getPt(e), last = drawingStroke[drawingStroke.length - 1];
-            if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.0) { drawingStroke.push(pt); draw4x4Block(presetKey, key); }
+            if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 1.2) { drawingStroke.push(pt); draw4x4Block(presetKey, key); }
           });
           const finishStroke = e => {
             if (e.pointerId !== activePointerId) return; activePointerId = null; drawingStroke = null;
@@ -1506,13 +1509,13 @@ Wie geht es dir heute?</textarea>
       return { custom, total };
     }
 
-    function sampleQuadraticCurve(p0, p1, p2, steps = 2) {
+    function sampleQuadraticCurve(p0, p1, p2, steps = 4) {
       const out = [];
       for (let i = 0; i <= steps; i++) { const t = i / steps, inv = 1 - t; out.push([inv * inv * p0[0] + 2 * inv * t * p1[0] + t * t * p2[0], inv * inv * p0[1] + 2 * inv * t * p1[1] + t * t * p2[1]]); }
       return out;
     }
 
-    function chaikinSmooth(pts, iterations = 3) {
+    function chaikinSmooth(pts, iterations = 4) {
       if (!Array.isArray(pts) || pts.length < 3) return pts || [];
       let cur = pts;
       for (let it = 0; it < iterations; it++) {
@@ -1528,7 +1531,7 @@ Wie geht es dir heute?</textarea>
       return cur;
     }
 
-    function resampleStrokeUniform(pts, maxPts = 48) {
+    function resampleStrokeUniform(pts, maxPts = 160) {
       if (!Array.isArray(pts) || pts.length <= maxPts) return pts || [];
       const out = [pts[0]];
       const step = (pts.length - 1) / (maxPts - 1);
@@ -1540,8 +1543,8 @@ Wie geht es dir heute?</textarea>
     function polylineToSmoothPoints(poly, scale, curX, curY) {
       const pts = poly.map(p => [curX + p[0] * scale, curY + p[1] * scale]);
       if (pts.length <= 2) return pts;
-      const smoothed = chaikinSmooth(pts, 3);
-      return resampleStrokeUniform(smoothed, 48);
+      const smoothed = chaikinSmooth(pts, 4);
+      return resampleStrokeUniform(smoothed, 160);
     }
 
     function getCurrentLayoutOpts(override = null) {
@@ -1620,7 +1623,7 @@ Wie geht es dir heute?</textarea>
           const yPageOffset = page * opts.pageHeight, baseLineY = curY + 10 * scale;
           if (cursive && prevExit && prevExit.page === page && ALL_LOWER_SET.has(ch)) {
             const entryX = curX + 0.5 * scale, entryY = curY + 7.2 * scale;
-            const connPts = sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 2).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
+            const connPts = sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 4).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
             strokes.push(connPts);
           }
           let lastPt = null;
@@ -1813,21 +1816,16 @@ Wie geht es dir heute?</textarea>
         const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
         const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
         const segs = [];
-        let capped = false;
         for (const st of strokes) {
-          const thinned = resampleStrokeUniform(st, 8);
-          for (let i = 0; i + 1 < thinned.length; i++) {
-            if (segs.length >= MAX_GOODNOTES_SEGMENTS) { capped = true; break; }
-            segs.push({ x1: thinned[i].x, absY1: thinned[i].absY, x2: thinned[i+1].x, absY2: thinned[i+1].absY });
+          const dense = resampleStrokeUniform(st, 32);
+          for (let i = 0; i + 1 < dense.length; i++) {
+            segs.push({ x1: dense[i].x, absY1: dense[i].absY, x2: dense[i+1].x, absY2: dense[i+1].absY });
           }
-          if (capped) break;
         }
-        await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v017.goodnotes`, status);
+        await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v018.goodnotes`, status);
         recordHistory('.goodnotes Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: document.getElementById('textInput').value });
         const pageWarn = totalPages > 1 ? ` · Hinweis: ${totalPages} Seiten ohne Seiten-/Index-Zuordnung im Vorlagen-Patch.` : '';
-        status.textContent = capped
-          ? `Container-Export bei ${MAX_GOODNOTES_SEGMENTS} Segmenten gestoppt${pageWarn}`
-          : `Container-Export fertig (${segs.length} Segmente)${pageWarn}`;
+        status.textContent = `Container-Export fertig (${segs.length} Segmente, unbegrenzt)${pageWarn}`;
       } catch (err) { status.textContent = 'Fehler: ' + err.message; }
       finally { btn.disabled = false; }
     });
