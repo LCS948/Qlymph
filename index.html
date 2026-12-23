@@ -2,7 +2,7 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qlymph 0.062 · Schreibstudio</title>
+<title>Qlymph 0.063 · Schreibstudio</title>
 <style>
 *{box-sizing:border-box}
 
@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid orange}
 </style>
 <header>
 <nav>
-<strong>Qlymph <small>0.062</small>
+<strong>Qlymph <small>0.063</small>
 </strong>
 <button data-go="home">Start</button>
 <button data-go="page">Blatt erstellen</button>
@@ -132,9 +132,15 @@ Wie geht es dir heute?</textarea>
 </label>
 <div class="row">
 <button id="hi" class="primary">1 · Radierprobe „Hi“</button>
-<button id="native">2 · Text als Linien exportieren (.goodnotes)</button>
+<button id="native">Aktuelle Seite · .goodnotes</button>
 </div>
-<small>Importiere die Probe und radiere den i-Punkt weg. Bleibt „Hi“ ohne Punkt stehen? Dann probiere die aktuelle Vorschauseite. Jede Teilstrecke ist eine eigene Linie. Nur die angezeigte Seite wird übertragen.</small>
+<h2>Lange Texte</h2>
+<p>Eine nummerierte .goodnotes-Datei je beschriebener Vorschauseite. Entpacke die ZIP vor dem Import. Das übrige Vorlagendokument bleibt in jeder Datei erhalten.</p>
+<output id="stats"></output>
+<div class="grid"><label>Ab Seite<input type="number" id="from" min="1" placeholder="1"></label>
+<label>Bis Seite (leer für alle)<input type="number" id="to" min="1"></label></div>
+<div class="row"><button id="batch" class="primary">Seiten als ZIP exportieren</button><button id="cancelBatch" hidden>Abbrechen</button></div>
+<small>Für weniger Linien pro Datei wähle „Kompakt“ oder maximal 8 Zeilen pro Seite. Jede Teilstrecke bleibt ein eigenes Objekt. Leere Seiten werden im ZIP übersprungen.</small>
 <pre id="report">Wähle deine .goodnotes-Datei aus.</pre>
 <div class="row">
 <button id="patch">Alter Test · vorhandene Linien ersetzen</button>
@@ -225,7 +231,7 @@ function download(data,name,type){if(url)URL.revokeObjectURL(url);url=URL.create
  $('msg').append(a);a.click()}
 const fonts={de_print:'Deutsch · Druckschrift',de_cursive:'Deutsch · Schreibschrift',en_print:'Englisch',fr_print:'Französisch',es_print:'Spanisch',ru_print:'Russisch'},
 pens={fountain:['Füller',1,.96,1],fineliner:['Fineliner',.72,1,1.05],ballpoint:['Kugelschreiber',.85,.86,1],calligraphy:['Kalligrafie',1.28,.96,1.08],marker:['Breitfeder',1.85,.62,1.12]},
-spec={preset:['Schriftvorlage',fonts,'de_print'],paperStyle:['Papier',{lined:'Liniert',grid:'Kariert',blank:'Blanko'},'lined'],lineSpacing:['Zeilenabstand (pt)',[24,80,1],44],penStyle:['Feder',Object.fromEntries(Object.entries(pens).map(([k,v])=>[k,v[0]])),'fountain'],penSize:['Schriftgröße (pt)',[10,90,.5],26],strokeWidth:['Stiftdicke (pt)',[.8,10,.2],2.6],penColor:['Stiftfarbe','color','#1d1d1f'],lineColor:['Linienfarbe','color','#9cb3d9']};
+spec={curve:['Kurven',{soft:'Weich',light:'Kompakt',fine:'Sehr fein',original:'Original 0.062'},'soft'],rowsLimit:['Zeilen pro Seite',{auto:'Automatisch',r12:'Maximal 12',r8:'Maximal 8',r5:'Maximal 5'},'auto'],preset:['Schriftvorlage',fonts,'de_print'],paperStyle:['Papier',{lined:'Liniert',grid:'Kariert',blank:'Blanko'},'lined'],lineSpacing:['Zeilenabstand (pt)',[24,80,1],44],penStyle:['Feder',Object.fromEntries(Object.entries(pens).map(([k,v])=>[k,v[0]])),'fountain'],penSize:['Schriftgröße (pt)',[10,90,.5],26],strokeWidth:['Stiftdicke (pt)',[.8,10,.2],2.6],penColor:['Stiftfarbe','color','#1d1d1f'],lineColor:['Linienfarbe','color','#9cb3d9']};
 
 function options(e,o){for(let [k,v] of Object.entries(o))e.add(new Option(v,k))}
 options($('font'),fonts);
@@ -338,20 +344,89 @@ function current(){return {...values(),title:$('title').value.trim()||'Mein Blat
 function format(p){return p.contentMode!=='vocab'?p.text:p.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{let [a,...b]=line.split(/\s+-\s+/);
  return a.split('/')[0].trim()+(b.length?'\n---\n'+b.join(' - '):'')}).join('\n\n')}
 
+// Quadrat des Abstands zur endlichen Strecke, auch bei geschlossenen Linien.
+function error2(p,a,b){
+ const dx=b[0]-a[0],dy=b[1]-a[1],x=p[0]-a[0],y=p[1]-a[1];
+ const t=clamp((x*dx+y*dy)/(dx*dx+dy*dy||1),0,1);
+ return (x-dx*t)**2+(y-dy*t)**2
+}
+function simplify(points,eps){
+ if(points.length<3)return points;
+ let end=points.length-1,keep=new Uint8Array(end+1),todo=[0,end];
+ keep[0]=keep[end]=1;
+ while(todo.length){
+  let b=todo.pop(),a=todo.pop(),at=-1,worst=eps*eps;
+  for(let i=a+1;i<b;i++){
+   let e=error2(points[i],points[a],points[b]);
+   if(e>worst){worst=e;at=i}
+  }
+  if(at>0){keep[at]=1;todo.push(a,at,at,b)}
+ }
+ return points.filter((_,i)=>keep[i])
+}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function roundLine(src,mode,size,sharp=false){
+ if(src.length<3||mode==='original')return src;
+ let eps=({light:.52,soft:.29,fine:.15})[mode]*clamp(size/26,.56,1.65);
+ let l=simplify(src,eps*.52);
+ if(l.length<3)return l;
+ let closed=l.length>=5&&error2(l[0],l.at(-1),l.at(-1))<.0001;
+ if(closed)l.pop();
+ let out=closed?[]:[l[0]],n=l.length;
+ for(let i=closed?0:1;i<(closed?n:n-1);i++){
+  let a=l[(i+n-1)%n],b=l[i],c=l[(i+1)%n];
+  let u=Math.hypot(a[0]-b[0],a[1]-b[1]),v=Math.hypot(c[0]-b[0],c[1]-b[1]);
+  if(!u||!v)continue;
+  let cos=((a[0]-b[0])*(c[0]-b[0])+(a[1]-b[1])*(c[1]-b[1]))/(u*v);
+  if(cos>.64||sharp&&cos>-.25){out.push(b);continue}
+  let rad=Math.min(.49*Math.min(u,v),size*(cos>.2?.065:.22));
+  let p=mix(b,a,rad/u),q=mix(b,c,rad/v);
+  let steps=clamp(Math.ceil(Math.sqrt(Math.sqrt(error2(b,p,q))/(2*eps))),2,16);
+  out.push(p);
+  for(let k=1;k<=steps;k++){
+   let t=k/steps;out.push(mix(mix(p,b,t),mix(b,q,t),t))
+  }
+ }
+ if(!out.length)return src;
+ out.push(closed?out[0]:l.at(-1));
+ return simplify(out,eps)
+}
+// Pro Seite nur Verweise auf Buchstaben halten. Punkte erst beim Anzeigen oder Export platzieren.
+function strokesOn(d,i){
+ let lines=[];
+ for(let item of d.sheets[i]){
+  if(item.link)lines.push(item.link);
+  else for(let l of item.shape)lines.push(l.map(([x,y])=>[item.x+x,item.y+y]))
+ }
+ return lines
+}
+
 function layout(p){
+ let shapes=new Map(),row=1;
+
  let o=clean(p),[label,width,alpha,spacing]=pens[o.penStyle],size=o.penSize,scale=size/10,gap=Math.max(o.lineSpacing,size*1.7),lw=width*o.strokeWidth,first=58.8+size,source=hand[o.preset],sheets=[[]],x=58.8,y=first,state=p.seed||42,missing=new Set(),other=new Set(),total=0,custom=0,exit=null,cursive=o.preset==='de_cursive';
  function next(){x=58.8;y+=gap;exit=null;
- if(y+.4*size>1014){sheets.push([]);y=first}}
+ if(++row>(parseInt(o.rowsLimit.slice(1))||Infinity)||y+.4*size>1014){sheets.push([]);y=first;row=1}}
  function choose(c){let a=[1,2,3].map(n=>source[c+'_'+n]).filter(g=>g?.s?.length);total++;state=(Math.imul(state,1664525)+1013904223)>>>0;
  let g;
  if(a.length){custom++;g=a[Math.floor(state/4294967296*a.length)]}else{other.add(c);g=fallback(c);
  if(!g){missing.add(c);g=glyphs['?']}}
  return {c,g,w:(g.w+(cursive?.4:1.5*spacing))*scale}}
  function draw({g,c,w}){
- let lines=g.s.map(l=>l.map(([u,v])=>[x+u*scale,y+(v-10)*scale])),lower=/^\p{Ll}$/u.test(c),body=lines.find(l=>l.length>1);
- if(cursive&&lower&&exit&&body)sheets.at(-1).push([exit,[(exit[0]+body[0][0])/2,y],body[0]]);
- sheets.at(-1).push(...lines);exit=lower&&body?body.at(-1):null;x+=w
+ if(!shapes.has(g)){
+  let sharp=!g.raw&&'AEFHKLMNTVWXYZkvwxz147'.includes(c);
+  shapes.set(g,g.s.map(l=>roundLine(l.map(([u,v])=>[u*scale,(v-10)*scale]),o.curve,size,sharp)))
  }
+ let shape=shapes.get(g),lower=/^\p{Ll}$/u.test(c),body=shape.find(l=>l.length>1);
+ let absolute=([u,v])=>[x+u,y+v];
+ if(cursive&&lower&&exit&&body){
+  let entry=absolute(body[0]);
+  sheets.at(-1).push({link:roundLine([exit,[(exit[0]+entry[0])/2,y],entry],o.curve,size)})
+ }
+ sheets.at(-1).push({shape,x,y});
+ exit=cursive&&lower&&body?absolute(body.at(-1)):null;x+=w
+ }
+
  let hy={g:glyphs['-'],c:'-',w:6*scale};
  for(let token of format(p).normalize('NFC').replace(/\r/g,'').match(/\n|[^\S\n]+|\S+/gu)||[]){
  if(token==='\n'){next();continue}
@@ -361,6 +436,7 @@ function layout(p){
  if(x>58.8&&x+width>778.8)next();
  for(let a of word){if(x+width>778.8&&x+a.w+hy.w>778.8){draw(hy);next()}draw(a);width-=a.w}
  }
+ while(sheets.length>1&&!sheets.at(-1).length)sheets.pop();
  let paper=[];
  if(o.paperStyle!=='blank'){
  let grid=o.paperStyle==='grid',d=grid?0:28;
@@ -372,8 +448,8 @@ function layout(p){
 
 function styles(d){return [[d.paper,d.o.lineColor,1,d.o.paperStyle==='grid'?.35:.58,'butt'],[null,d.o.penColor,d.lw,d.alpha,d.o.penStyle==='marker'?'square':'round']]}
 
-function render(){
- doc=layout(current());index=clamp(index,0,doc.sheets.length-1);
+function render(reuse=false){
+ if(reuse!==true||!doc)doc=layout(current());index=clamp(index,0,doc.sheets.length-1);
  let ctx=$('sheet').getContext('2d');
  ctx.globalAlpha=1;
  ctx.fillStyle='white';
@@ -383,7 +459,10 @@ function render(){
  ctx.lineJoin='round';
  ctx.globalAlpha=a;
  ctx.strokeStyle=ctx.fillStyle=color;
- for(let l of lines||doc.sheets[index])ink(ctx,l)}
+ for(let l of lines||strokesOn(doc,index))ink(ctx,l)}
+ $('to').placeholder=String(doc.sheets.length);
+ $('from').max=$('to').max=doc.sheets.length;
+ $('stats').textContent=segments().length.toLocaleString('de-DE')+' Linien auf dieser Seite · '+doc.sheets.length+' Seiten insgesamt';
  $('meta').textContent='Seite '+(index+1)+' / '+doc.sheets.length+' · Eigene Zeichen '+doc.custom+'/'+doc.total;
  $('missing').textContent=(doc.other?'Ohne eigene Vorlage: '+doc.other:'')+(doc.missing?' · Als ? dargestellt: '+doc.missing:'');
  $('prev').disabled=!index;
@@ -395,8 +474,8 @@ function render(){
 }
 $('normal').onclick=()=>{mode='text';index=0;render()};
  $('vocab').onclick=()=>{mode='vocab';index=0;render()};
-$('prev').onclick=()=>{index--;render()};
- $('next').onclick=()=>{index++;render()};
+$('prev').onclick=()=>{index--;render(true)};
+ $('next').onclick=()=>{index++;render(true)};
  $('roll').onclick=()=>{seed=Date.now()>>>0;render()};
 let timer;
  $('editor').oninput=()=>{clearTimeout(timer);timer=setTimeout(render,120)};
@@ -406,7 +485,7 @@ $('preset').onchange=()=>{$('font').value=$('preset').value;render()};
 function pdf(list){
  let objects=['<< /Type /Catalog /Pages 2 0 R >>',''],kids=[],num=x=>x.toFixed(3);
  for(let page of list){let d=layout(page);
- for(let lines of d.sheets){let cmds=[],gs='';
+ for(let i=0;i<d.sheets.length;i++){let lines=strokesOn(d,i),cmds=[],gs='';
  for(let [bg,color,w,a,cap] of styles(d)){let name=bg?'Paper':'Pen';gs+='/'+name+' << /Type /ExtGState /CA '+a+' >> ';
  cmds.push('q /'+name+' gs '+color.slice(1).match(/../g).map(n=>num(parseInt(n,16)/255)).join(' ')+' RG '+num(w)+' w '+({round:1,square:2,butt:0}[cap])+' J 1 j');
  for(let line of bg||lines){
@@ -419,7 +498,7 @@ function pdf(list){
  objects[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
  let data='%PDF-1.4\n',xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
  objects.forEach((s,i)=>{xref+=String(data.length).padStart(10,'0')+' 00000 n \n';data+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});
- download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0062.pdf','application/pdf')
+ download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0063.pdf','application/pdf')
 }
 
 function record(action,p){hist=[{...p,id:uid(),timestamp:new Date().toLocaleString('de-DE'),action},...hist].slice(0,60);put('hist',hist)}
@@ -471,10 +550,13 @@ for(let [id,k,label] of [['handTools','hand','Handschrift'],['pageTools','pages'
 // ZIP32: Nur den gewählten lokalen Eintrag ersetzen. Original und übrige Daten unangetastet lassen.
 const view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength),check=(ok,msg='ZIP-Struktur nicht unterstützt.')=>{if(!ok)throw Error(msg)};
 
+const crcTable=Uint32Array.from({length:256},(_,c)=>{
+ for(let i=0;i<8;i++)c=c>>>1^(c&1?0xedb88320:0);
+ return c>>>0
+});
 function crc(b){let c=-1;
- for(let x of b){c^=x;
- for(let i=0;i<8;i++)c=c>>>1^(c&1?0xedb88320:0)}return (~c)>>>0}
-
+ for(let i=0;i<b.length;i++)c=crcTable[(c^b[i])&255]^(c>>>8);
+ return (~c)>>>0}
 function zip(bytes){
  let v=view(bytes),u=i=>v.getUint16(i,true),d=i=>v.getUint32(i,true),end=bytes.length-22;
  while(end>=0&&(d(end)!==0x06054b50||end+22+u(end+20)!==bytes.length))end--;
@@ -501,7 +583,7 @@ async function unpack(z,e){
  return raw
 }
 async function rebuild(z,e,raw){
- let pack=raw,method=0;
+ let pack=raw,method=0,sum=crc(raw);
  if(e.method===8){try{pack=await transform(raw,new CompressionStream('deflate-raw'));method=8}catch{pack=raw}}
  let b=z.bytes,h=b.slice(e.pos,e.data),tail=b.slice(z.start),delta=e.data+pack.length-e.stop;
  for(let [v,o] of [[view(h),0],[view(tail),e.i-z.start]]){
@@ -509,13 +591,14 @@ async function rebuild(z,e,raw){
  v.setUint16(o+(local?8:10),method,true);
  v.setUint16(o+(local?6:8),e.flags&~8,true);
  let n=o+(local?14:16);
- v.setUint32(n,crc(raw),true);v.setUint32(n+4,pack.length,true);v.setUint32(n+8,raw.length,true)
+ v.setUint32(n,sum,true);v.setUint32(n+4,pack.length,true);v.setUint32(n+8,raw.length,true)
  }
  let t=view(tail);
  for(let a of z.entries)if(a.pos>e.pos)t.setUint32(a.i-z.start+42,a.pos+delta,true);
  t.setUint32(z.end-z.start+16,z.start+delta,true);
  let out=new Uint8Array(await new Blob([b.subarray(0,e.pos),h,pack,b.subarray(e.stop,z.start),tail]).arrayBuffer()),test=zip(out);
- await unpack(test,test.entries[z.entries.indexOf(e)]);
+ let verified=await unpack(test,test.entries[z.entries.indexOf(e)]);
+ check(verified.length===raw.length&&verified.every((n,i)=>n===raw[i]),'Archivprüfung fehlgeschlagen.');
  return out
 }
 
@@ -556,13 +639,13 @@ async function inspect(){
  $('note').selectedIndex=Math.max(0,notes.findIndex(a=>a.slots.length));report()
 }
 
-function segments(){
+function segments(d=doc,pageIndex=index){
  let s=[];
- for(let l of doc.sheets[index]){
+ for(let l of strokesOn(d,pageIndex)){
  if(l.length===1){let [[x,y]]=l;s.push([x,y,x+1.5,y]);continue}
  let [x,y]=l[0];
  for(let j=1;j<l.length;j++){let [u,v]=l[j];
- if(j<l.length-1&&Math.hypot(u-x,v-y)<.6)continue;
+ if(d.o.curve==='original'&&j<l.length-1&&Math.hypot(u-x,v-y)<.6)continue;
  if(x!==u||y!==v)s.push([x,y,u,v]);x=u;y=v}
  }return s
 }
@@ -607,6 +690,7 @@ function profile(a){
  return {...t,replace,info:info+' · Vorlage Nr. '+(j+1)+' · lokale ID-Felder: '+replace.length}
 }
 function newID(){
+ if(crypto.randomUUID)return crypto.randomUUID().toUpperCase();
  let b=crypto.getRandomValues(new Uint8Array(16));
  b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
  return Array.from(b,(x,i)=>([4,6,8,10].includes(i)?'-':'')+x.toString(16).padStart(2,'0')).join('').toUpperCase()
@@ -627,16 +711,67 @@ function expand(a,lines){
    v.setFloat32(p+t.offset+[7,12,19,24][k],n,true)
   })
  });
- let test=scan(raw);
- check(test.slots.length===lines.length&&test.slots.every((s,j)=>s.coords.every((x,k)=>x===Math.fround(lines[j][k]))),'Rückprüfung der Linien fehlgeschlagen.');
+ check(lines.every((line,j)=>line.every((x,k)=>v.getFloat32(j*t.bytes.length+t.offset+[7,12,19,24][k],true)===Math.fround(x))),'Rückprüfung fehlgeschlagen.');
  return raw
+}
+
+// Äußeres ZIP enthält die einzeln importierbaren, bereits komprimierten Dokumente.
+function bundle(){
+ let pieces=[],central=[],offset=0,size=0;
+ return {
+ add(name,b){
+  const nb=new TextEncoder().encode(name),sum=crc(b);
+  check(offset+30+nb.length+b.length<128*1024*1024&&central.length<65534,'Paket zu groß. Bitte einen kleineren Seitenbereich wählen.');
+  for(let cd of [false,true]){
+   let h=new Uint8Array((cd?46:30)+nb.length),v=view(h),o=cd?2:0;
+   v.setUint32(0,cd?0x02014b50:0x04034b50,true);
+   if(cd)v.setUint16(4,20,true);
+   v.setUint16(4+o,20,true);v.setUint16(12+o,33,true);
+   v.setUint32(14+o,sum,true);v.setUint32(18+o,b.length,true);v.setUint32(22+o,b.length,true);
+   v.setUint16(26+o,nb.length,true);h.set(nb,cd?46:30);
+   if(cd){v.setUint32(42,offset,true);central.push(h);size+=h.length}
+   else pieces.push(h,new Blob([b]))
+  }
+  offset+=30+nb.length+b.length
+ },
+ finish(){
+  let end=new Uint8Array(22),v=view(end);
+  v.setUint32(0,0x06054b50,true);v.setUint16(8,central.length,true);v.setUint16(10,central.length,true);
+  v.setUint32(12,size,true);v.setUint32(16,offset,true);
+  return new Blob([...pieces,...central,end],{type:'application/zip'})
+ }}
+}
+let cancelBatch=false;
+$('cancelBatch').onclick=()=>{cancelBatch=true};
+async function exportRange(){
+ let d=doc,a=chosen(),z=archive.z,from=+$('from').value||1,to=+$('to').value||d.sheets.length;
+ check(!d.missing,'Fehlende Zeichen im Trainer ergänzen: '+d.missing);
+ check(Number.isInteger(from)&&Number.isInteger(to)&&from>=1&&to>=from&&to<=d.sheets.length,'Seitenbereich prüfen. Das Blatt hat '+d.sheets.length+' Seiten.');
+ let pack=bundle(),total=0,n=0,blank=[],label=i=>String(i).padStart(4,'0');
+ cancelBatch=false;$('cancelBatch').hidden=false;
+ try{
+  for(let i=from;i<=to;i++){
+   $('status').textContent='Seite '+i+' von '+to+' · '+total.toLocaleString('de-DE')+' Linien geprüft';
+   await new Promise(resolve=>setTimeout(resolve,12));
+   check(!cancelBatch,'Abgebrochen. Keine Sammeldatei erzeugt.');
+   let lines=segments(d,i-1);
+   if(!lines.length){blank.push(i);continue}
+   let bytes=expand(a,lines),out=await rebuild(z,a.e,bytes);
+   check(!cancelBatch,'Abgebrochen. Keine Sammeldatei erzeugt.');
+   pack.add('Qlymph-'+label(i)+'.goodnotes',out);
+   total+=lines.length;n++
+  }
+  check(n,'Der gewählte Bereich ist leer.');
+  download(pack.finish(),'Qlymph-'+label(from)+'-'+label(to)+'.zip','application/zip');
+  $('status').textContent=n+' Dateien · '+total.toLocaleString('de-DE')+' Linien. ZIP entpacken und die nummerierten Dateien in Goodnotes importieren.'+(blank.length?' Leere Seiten übersprungen: '+blank.join(', '):'')
+ }finally{$('cancelBatch').hidden=true}
 }
 
 function report(){
  let a=chosen();
  if(!a)return;
  let {e,raw,starts,slots}=a,n=segments().length;
- let rows=['Qlymph 0.062 · ZIP-Einträge '+archive.z.entries.length+' · Notizen '+archive.notes.length,e.name,
+ let rows=['Qlymph 0.063 · ZIP-Einträge '+archive.z.entries.length+' · Notizen '+archive.notes.length,e.name,
  'Methode '+e.method+' · '+raw.length+' Bytes · CRC32 '+e.sum.toString(16).padStart(8,'0')+' geprüft',
  '45-Records: '+starts.length+' · Slots: '+slots.length+' · Vorschauseite '+(index+1)+' benötigt '+n,
  'H-Test: '+(slots.length>=4?'bereit (4 Linien)':'zu wenige Linien')+' · Signaturtreffer: '+a.matches,
@@ -652,30 +787,31 @@ function report(){
  $('one').disabled=slots.length<1;
  $('patch').disabled=!n||n>slots.length;
  $('hi').disabled=!!t.reason;
+ $('batch').disabled=!!t.reason;
  $('native').disabled=!!t.reason||!n;
- $('status').textContent=t.reason||'Radierprobe: 5 Linien. Aktuelle Seite: '+n+' Linien. Der alte Test bleibt auf '+slots.length+' begrenzt.'
+ $('status').textContent=t.reason||'Vorlage bereit. Aktuelle Seite: '+n+' Linien. Für mehrere Seiten den ZIP-Export wählen.'
 }
 $('note').onchange=report;
-$('tpl').onchange=()=>{archive=null;for(let id of ['one','four','patch','hi','native'])$(id).disabled=false;
+$('tpl').onchange=()=>{archive=null;for(let id of ['one','four','patch','hi','native','batch'])$(id).disabled=false;
  $('note').replaceChildren();
  $('report').textContent='Neue Vorlage ausgewählt.';
  $('status').textContent='Bitte Vorlage prüfen.';say('')};
 $('diag').onclick=()=>{if(chosen())download($('report').textContent,'Qlymph-Diagnose.txt','text/plain');else say('Bitte zuerst die Vorlage prüfen.')};
 async function run(kind){
  if(busy)return;busy=true;say('');
+ $('editor').inert=true;document.querySelectorAll('header, #page article:last-child').forEach(e=>e.inert=true);
  $('tpl').disabled=$('note').disabled=true;
  try{
- render();await inspect();report();
+ clearTimeout(timer);render();await inspect();report();
  if(kind==='inspect')return;
+ if(kind==='batch'){await exportRange();return}
  let {e,raw,slots}=chosen(),s=kind==='one'?[[34.79,40.5,204.79,40.5]]:kind==='four'?[[250,240,250,480],[450,240,450,480],[250,360,350,360],[350,360,450,360]]:segments();
  if(kind==='hi'||kind==='native'){
    let a=chosen(),page=current(),nr=index+1;
    if(kind==='hi')s=[[150,160,150,260],[220,160,220,260],[150,210,220,210],[265,195,265,260],[265,163,265,168]];
    else check(!doc.missing,'Fehlende Zeichen zuerst im Trainer ergänzen: '+doc.missing);
    let copy=expand(a,s),out=await rebuild(archive.z,e,copy);
-   let again=zip(out),written=await unpack(again,again.entries[archive.z.entries.indexOf(e)]);
-   check(written.length===copy.length&&written.every((x,i)=>x===copy[i]),'Archivprüfung fehlgeschlagen.');
-   download(out,'Qlymph-0062-'+(kind==='hi'?'Hi':'Text-'+nr)+'.goodnotes','application/octet-stream');
+   download(out,'Qlymph-0063-'+(kind==='hi'?'Hi':'Text-'+nr)+'.goodnotes','application/octet-stream');
    $('status').textContent=s.length+' Linien geschrieben und zurückgelesen. '+(kind==='hi'?'In Goodnotes importieren und nur den Punkt über dem i radieren.':'Bitte in Goodnotes prüfen, ob alle Linien sichtbar und radierbar sind.');
    if(kind==='native')record('Linienversuch · Seite '+nr,page);
    return
@@ -687,15 +823,16 @@ async function run(kind){
  let out=await rebuild(archive.z,e,copy);
  let z=zip(out),written=await unpack(z,z.entries[archive.z.entries.indexOf(e)]);
  check(written.length===copy.length&&written.every((x,i)=>x===copy[i]),'Kontrolle der geschriebenen Notiz fehlgeschlagen.');
- download(out,'Qlymph-0062-'+({one:'Linie',four:'H',patch:'Seite-'+(index+1)}[kind])+'.goodnotes','application/octet-stream');
+ download(out,'Qlymph-0063-'+({one:'Linie',four:'H',patch:'Seite-'+(index+1)}[kind])+'.goodnotes','application/octet-stream');
  $('status').textContent=s.length+' von '+slots.length+' Linien ersetzt. Archiv geprüft. '+(kind==='four'?'Erwartet wird ein großes H im oberen Seitenbereich.':'')+' Bitte in Goodnotes kontrollieren.';
  if(kind==='patch')record('Goodnotes · Seite '+(index+1),current())
  }catch(err){$('status').textContent=err.message;
  if(!archive)$('report').textContent='Prüfung abgebrochen.'}
  finally{busy=false;
+ $('editor').inert=false;document.querySelectorAll('header, #page article:last-child').forEach(e=>e.inert=false);
  $('tpl').disabled=$('note').disabled=false}
 }
-for(let id of ['one','four','patch','inspect','hi','native'])$(id).onclick=()=>run(id);
+for(let id of ['one','four','patch','inspect','hi','native','batch'])$(id).onclick=()=>run(id);
 
 function go(id){
  if(!['home','page','trainer','history','settings'].includes(id))id='home';
