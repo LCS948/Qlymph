@@ -1,14 +1,4 @@
-Verstanden – null sichtbare Ecken und kein Buggen/Ruckeln, auch bei langen Texten.
-Warum das im vorherigen Stand noch Ecken bzw. Last hatte:
- * simplifyStrokePoints (RDP) hat auch bei kleinen Toleranzen manchmal Eckpunkte zwischen zwei Kurvenstücken erzeugt.
- * Im .goodnotes-Container-Export wird jeder Zug als einzelne Mikro-Segmente geschrieben – wenn ein Text sehr lang ist, hängt Goodnotes nicht an der Form, sondern an der schieren Menge an buildSegmentRecord()-Einträgen.
-Was jetzt geändert wurde (vollständige index.html unten):
- * Keine RDP-Ecken mehr: simplifyStrokePoints() entfernt nur noch doppelte/nahezu identische Punkte (distSq < 0.04), lässt Kurvenpunkte aber unangetastet.
- * Echte runde Kurven: polylineToSmoothPoints() nutzt sampleQuadraticCurve(..., 4) + 2x sanftes chaikinSmooth(..., 2), damit Bögen (wie bei O, S, e, g) komplett rund bleiben.
- * Bug-Schutz im Export:
-   * exportStrokesToContainer() überspringt nur echte Null-Segmente (len < 0.45 px).
-   * Automatische Chunk-Verarbeitung (in Batches) + hartes Limit/Warnung (z. B. MAX_EXPORT_SEGMENTS = 45000 mit klarer Meldung, falls ein Text extrem lang ist), damit der Browser nicht einfriert.
-Hier ist die vollständige index.html:
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
