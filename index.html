@@ -256,11 +256,11 @@
 
     .segmented-switch {
       display: inline-grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       background: #e9e9ee;
       border-radius: 8px;
       padding: 2px;
-      min-width: 310px;
+      min-width: 220px;
     }
 
     .segmented-switch button {
@@ -278,16 +278,6 @@
       color: var(--ink);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
     }
-
-    .pdf-box {
-      margin: 10px 0 14px;
-      padding: 14px;
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px dashed var(--border);
-    }
-
-    .pdf-hint { margin: 8px 0 0; font-size: 0.8rem; color: var(--ink-secondary); line-height: 1.45; }
 
     .saved-pages-list, .history-list {
       display: grid;
@@ -447,7 +437,6 @@
 
     .hidden { display: none !important; }
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -476,7 +465,7 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Mehrseitiges Vektor-PDF und experimenteller .goodnotes-Vorlagen-Patch.</div>
+            <div class="home-card-desc">Glatte Handschrift-Kurven und .goodnotes-Container-Export.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
@@ -501,14 +490,14 @@
         <ol class="tutorial-list">
           <li><b>Handschrift zeichnen:</b> Unter <em>Eigene Handschrift</em> Zeichen glatt im 4×4-Raster anlegen.</li>
           <li><b>Text eingeben:</b> Unter <em>Neue Seite erstellen</em> Text, Papier, Stift und Größe wählen.</li>
-          <li><b>In Goodnotes öffnen:</b> Der .goodnotes-Patch hat keinen eigenen Spatial-Index; für lange Texte das Vektor-PDF nutzen.</li>
+          <li><b>.goodnotes bauen:</b> Vorlage wählen und exportieren (ohne synchronisierte Index-/Event-Dateien bei langen Texten begrenzt).</li>
         </ol>
       </div>
     </section>
 
     <section id="pageView" class="hidden">
       <div class="panel card">
-        <h2>Text zu Goodnotes (Vektor-PDF + Container-Labor)</h2>
+        <h2>Text zu Goodnotes (.goodnotes-Container-Labor)</h2>
 
         <div class="grid-3">
           <label>
@@ -580,20 +569,9 @@
 
         <div class="mode-switch-row">
           <span class="mode-switch-label">9. Eingabe-Modus</span>
-          <div class="segmented-switch" role="group" aria-label="Text, Vokabeln oder PDF">
+          <div class="segmented-switch" role="group" aria-label="Text oder Vokabeln">
             <button type="button" id="modeTextBtn" class="active">Text</button>
             <button type="button" id="modeVocabBtn">Vokabeln</button>
-            <button type="button" id="modePdfBtn">PDF-Import</button>
-          </div>
-        </div>
-
-        <div id="pdfDropBox" class="pdf-box hidden">
-          <label style="margin:0; background:var(--surface);">
-            PDF-Datei auswählen (Text-Positionen werden in Handschrift übersetzt)
-            <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" />
-          </label>
-          <div id="pdfInfo" class="pdf-hint">
-            Hinweis: Funktioniert direkt mit PDFs, die einen Text-Layer enthalten. Bei reinen Foto-/Scan-PDFs den Text oben in „Text“ einfügen.
           </div>
         </div>
 
@@ -625,26 +603,21 @@ Wie geht es dir heute?</textarea>
           <canvas id="previewCanvas" width="850" height="1050"></canvas>
         </div>
 
-        <div class="toolbar" style="margin-top:16px;">
-          <button id="exportPdfBtn" type="button">Als Vektor-PDF für Goodnotes exportieren</button>
-          <button id="exportSelectedPagesBtn" type="button" class="secondary">Ausgewählte als Vektor-PDF</button>
-        </div>
-
-        <label class="optional-box" style="margin-top:12px;">
-          Optional: Experimentelle .goodnotes-Container-Vorlage (ohne Spatial-Index – bei viel Text oft unsichtbar/träge)
+        <label class="optional-box" style="margin-top:14px;">
+          .goodnotes-Container-Vorlage (ohne Spatial-Index – bei viel Text oft unsichtbar/träge)
           <input id="tplFile" type="file" accept=".goodnotes,.zip" />
         </label>
         <div class="toolbar" style="margin-top:8px;">
           <button id="inspectTplBtn" type="button" class="ghost">Vorlage prüfen</button>
           <button id="singleStrokeBtn" type="button" class="ghost">Ein-Strich-Test .goodnotes</button>
-          <button id="buildBtn" type="button" class="ghost">Container-Export (Schutz-Limit 45k)</button>
+          <button id="buildBtn" type="button">Container-Export .goodnotes (Limit 45k)</button>
         </div>
 
         <div class="status" id="status">Bereit.</div>
       </div>
 
       <div class="panel card">
-        <h2>Gespeicherte Blätter (Mehrfach-Export)</h2>
+        <h2>Gespeicherte Blätter</h2>
         <div class="toolbar">
           <button type="button" class="mini-btn" id="selectAllPagesBtn">Alle auswählen</button>
           <button type="button" class="mini-btn" id="deselectAllPagesBtn">Auswahl aufheben</button>
@@ -748,17 +721,12 @@ Wie geht es dir heute?</textarea>
       </label>
       <button type="button" id="saveSettingsBtn">Standards übernehmen</button>
       <div class="drawer-note">
-        <b>Lokaler Speicher:</b> Handschriften, Blätter und Verlauf bleiben im Browser (<code>localStorage</code>). Für den PDF-Import wird <code>pdf.js</code> von Cloudflare CDN geladen.
+        <b>Lokaler Speicher:</b> Handschriften, Blätter und Verlauf bleiben im Browser (<code>localStorage</code>).
       </div>
     </div>
   </aside>
 
   <script>
-    if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-
     const STORAGE_KEY_V3 = 'qlymph_template_presets_v1';
     const STORAGE_KEY_V2 = 'qlymph_blocks_styles_v1';
     const LEGACY_PRINT_KEY = 'gn_4x4_blocks_v13';
@@ -767,7 +735,6 @@ Wie geht es dir heute?</textarea>
     const PROFILE_KEY = 'qlymph_handwriting_profile_v1';
     const SETTINGS_KEY = 'qlymph_settings_v1';
     const MAX_GOODNOTES_SEGMENTS = 45000;
-    const MAX_PDF_PAGES = 80;
     const COORD_SIG = [0x4a, 0x23, 0x0a, 0x18, 0x0a, 0x0a, 0x0d];
 
     const PRESET_KEYS = ['de_print', 'de_cursive', 'en_print', 'fr_print', 'es_print', 'ru_print'];
@@ -799,9 +766,6 @@ Wie geht es dir heute?</textarea>
     let previewPageIndex = 0;
     let cachedPreviewData = null;
     let previewTimer = null;
-    let pdfPlacements = [];
-    let pdfPageCount = 0;
-    let pdfFileName = '';
 
     const DE_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
     const DE_LOWER = 'abcdefghijklmnopqrstuvwxyzäöüß'.split('');
@@ -1103,19 +1067,15 @@ Wie geht es dir heute?</textarea>
     function isCursivePreset(presetKey) { return presetKey === 'de_cursive'; }
 
     function setContentMode(mode) {
-      contentMode = (mode === 'vocab' || mode === 'pdf') ? mode : 'text';
+      contentMode = mode === 'vocab' ? 'vocab' : 'text';
       document.getElementById('modeTextBtn').classList.toggle('active', contentMode === 'text');
       document.getElementById('modeVocabBtn').classList.toggle('active', contentMode === 'vocab');
-      document.getElementById('modePdfBtn').classList.toggle('active', contentMode === 'pdf');
       document.getElementById('formatVocabBtn').classList.toggle('hidden', contentMode !== 'vocab');
-      document.getElementById('pdfDropBox').classList.toggle('hidden', contentMode !== 'pdf');
-      document.getElementById('textInputLabel').classList.toggle('hidden', contentMode === 'pdf');
       previewPageIndex = 0; renderPreview(true);
     }
 
     document.getElementById('modeTextBtn').addEventListener('click', () => setContentMode('text'));
     document.getElementById('modeVocabBtn').addEventListener('click', () => setContentMode('vocab'));
-    document.getElementById('modePdfBtn').addEventListener('click', () => setContentMode('pdf'));
 
     document.getElementById('templatePresetSelect').addEventListener('change', () => {
       const preset = getActivePagePreset();
@@ -1124,44 +1084,6 @@ Wie geht es dir heute?</textarea>
         ta.value = PRESET_SAMPLES[preset] || PRESET_SAMPLES.de_print;
       }
       previewPageIndex = 0; renderPreview(true);
-    });
-
-    document.getElementById('pdfFileInput').addEventListener('change', async e => {
-      const file = e.target.files[0];
-      const infoEl = document.getElementById('pdfInfo');
-      const statusEl = document.getElementById('status');
-      if (!file) return;
-      if (!window.pdfjsLib) { infoEl.textContent = 'pdf.js konnte nicht geladen werden.'; return; }
-      try {
-        statusEl.textContent = `Lese PDF "${file.name}"...`;
-        const buf = await file.arrayBuffer();
-        const doc = await pdfjsLib.getDocument({ data: buf }).promise;
-        pdfPageCount = doc.numPages; pdfFileName = file.name;
-        const placements = [];
-        for (let p = 1; p <= doc.numPages; p++) {
-          const page = await doc.getPage(p);
-          const viewport = page.getViewport({ scale: 1 });
-          const scaleX = 850 / Math.max(1, viewport.width);
-          const scaleY = FIXED_PAGE_HEIGHT / Math.max(1, viewport.height);
-          const textContent = await page.getTextContent();
-          for (const item of textContent.items || []) {
-            if (!item || typeof item.str !== 'string' || !item.str.trim()) continue;
-            const tx = item.transform || [1, 0, 0, 1, 0, 0];
-            const rawFont = Math.hypot(tx[0] || 0, tx[1] || 0) || item.height || 12;
-            const x = Math.max(12, Math.min(820, tx[4] * scaleX));
-            const baselineY = (viewport.height - tx[5]) * scaleY;
-            const fontSize = Math.max(10, Math.min(46, rawFont * scaleY * 1.15));
-            const y = Math.max(12, Math.min(FIXED_PAGE_HEIGHT - 24, baselineY - fontSize * 0.82));
-            placements.push({ page: p - 1, x, y, fontSize, text: item.str });
-          }
-        }
-        pdfPlacements = placements; previewPageIndex = 0;
-        infoEl.textContent = `PDF geladen: ${file.name} (${pdfPageCount} Seiten, ${placements.length} Textblöcke).`;
-        renderPreview(true);
-      } catch (err) {
-        infoEl.textContent = 'Fehler beim Lesen des PDFs: ' + err.message;
-        statusEl.textContent = 'PDF-Fehler: ' + err.message;
-      }
     });
 
     function savePresetsToStorage(msg = 'Gespeichert') {
@@ -1266,7 +1188,7 @@ Wie geht es dir heute?</textarea>
     }
 
     document.getElementById('savePageBtn').addEventListener('click', () => {
-      const text = contentMode === 'pdf' ? `[PDF: ${pdfFileName || 'Datei'}]` : document.getElementById('textInput').value;
+      const text = document.getElementById('textInput').value;
       const title = document.getElementById('pageTitleInput').value.trim() || `Blatt ${savedPages.length + 1}`;
       const newId = String(Date.now());
       const pageObj = {
@@ -1373,12 +1295,17 @@ Wie geht es dir heute?</textarea>
       }
       ctx.beginPath();
       ctx.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length - 1; i++) {
-        const mx = (pts[i][0] + pts[i + 1][0]) * 0.5;
-        const my = (pts[i][1] + pts[i + 1][1]) * 0.5;
-        ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(pts.length - 1, i + 2)];
+        const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+        const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+        const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        ctx.bezierCurveTo(c1x, c1y, c2x, c2y, p2[0], p2[1]);
       }
-      ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
       ctx.stroke();
     }
 
@@ -1585,7 +1512,7 @@ Wie geht es dir heute?</textarea>
       return out;
     }
 
-    function chaikinSmooth(pts, iterations = 1) {
+    function chaikinSmooth(pts, iterations = 3) {
       if (!Array.isArray(pts) || pts.length < 3) return pts || [];
       let cur = pts;
       for (let it = 0; it < iterations; it++) {
@@ -1601,7 +1528,7 @@ Wie geht es dir heute?</textarea>
       return cur;
     }
 
-    function resampleStrokeUniform(pts, maxPts = 24) {
+    function resampleStrokeUniform(pts, maxPts = 48) {
       if (!Array.isArray(pts) || pts.length <= maxPts) return pts || [];
       const out = [pts[0]];
       const step = (pts.length - 1) / (maxPts - 1);
@@ -1613,13 +1540,8 @@ Wie geht es dir heute?</textarea>
     function polylineToSmoothPoints(poly, scale, curX, curY) {
       const pts = poly.map(p => [curX + p[0] * scale, curY + p[1] * scale]);
       if (pts.length <= 2) return pts;
-      const smooth = [pts[0]];
-      for (let i = 1; i < pts.length - 1; i++) {
-        const mx = (pts[i][0] + pts[i + 1][0]) * 0.5, my = (pts[i][1] + pts[i + 1][1]) * 0.5;
-        smooth.push(...sampleQuadraticCurve(smooth[smooth.length - 1], pts[i], [mx, my], 2).slice(1));
-      }
-      smooth.push(pts[pts.length - 1]);
-      return resampleStrokeUniform(chaikinSmooth(smooth, 1), 24);
+      const smoothed = chaikinSmooth(pts, 3);
+      return resampleStrokeUniform(smoothed, 48);
     }
 
     function getCurrentLayoutOpts(override = null) {
@@ -1665,40 +1587,16 @@ Wie geht es dir heute?</textarea>
       return tokens;
     }
 
-    function pdfPlacementsToPagedStrokes(placements, opts, presetKey, startPageOffset = 0) {
-      const cursive = isCursivePreset(presetKey), spacingMult = opts.penPreset?.spacingMult || 1, strokes = [];
-      let maxPage = 0;
-      for (const item of placements) {
-        const page = startPageOffset + (item.page || 0);
-        if (item.page > maxPage) maxPage = item.page;
-        const scale = Math.max(0.85, (item.fontSize || opts.fontSize * 0.55) / 10);
-        let curX = item.x; const curY = item.y, yPageOffset = page * opts.pageHeight;
-        for (const ch of item.text) {
-          if (ch === ' ') { curX += 4.2 * scale; continue; }
-          const g = pickRandomGlyph(ch, presetKey);
-          for (const poly of g.s) {
-            if (!poly.length) continue;
-            const pts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
-            strokes.push(pts);
-          }
-          curX += (g.w + (cursive ? 0.4 : 1.4 * spacingMult)) * scale;
-        }
-      }
-      const totalPages = Math.max(1, pdfPageCount || (maxPage + 1));
-      return { strokes, totalPages, nextPageOffset: startPageOffset + totalPages };
-    }
-
     function textToPagedStrokes(text, opts, presetKey = null, startPageOffset = 0, modeOverride = null) {
       const activePreset = presetKey || getActivePagePreset(), activeMode = modeOverride || contentMode;
-      if (activeMode === 'pdf' && pdfPlacements.length > 0) return pdfPlacementsToPagedStrokes(pdfPlacements, opts, activePreset, startPageOffset);
-
+      const effectiveText = activeMode === 'vocab' ? arrangeVocabularyText(text) : text;
       const cursive = isCursivePreset(activePreset), scale = opts.fontSize / 10, spacingMult = opts.penPreset?.spacingMult || 1;
       const bottomLimit = Math.max(220, opts.pageHeight - 36), strokes = [];
       let page = startPageOffset, curX = opts.startX, curY = opts.startY, prevExit = null;
 
       function advanceLine() { curX = opts.startX; curY += opts.lineGap; prevExit = null; if (curY + opts.fontSize > bottomLimit) { page++; curY = opts.startY; } }
 
-      const tokens = tokenizeTextWithHyphens(text, scale, opts.maxWidth, cursive, activePreset, spacingMult);
+      const tokens = tokenizeTextWithHyphens(effectiveText, scale, opts.maxWidth, cursive, activePreset, spacingMult);
       for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
         const tok = tokens[tIdx];
         if (tok.type === 'newline') { advanceLine(); continue; }
@@ -1741,7 +1639,7 @@ Wie geht es dir heute?</textarea>
 
     function renderPreview(recompute = true) {
       const pCanvas = document.getElementById('previewCanvas'), pCtx = pCanvas.getContext('2d');
-      const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
+      const text = getEffectiveInputText();
       const opts = getCurrentLayoutOpts();
       if (recompute || !cachedPreviewData) cachedPreviewData = textToPagedStrokes(text, opts);
       const { strokes, totalPages } = cachedPreviewData;
@@ -1773,196 +1671,11 @@ Wie geht es dir heute?</textarea>
     document.getElementById('nextPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.min((cachedPreviewData?.totalPages || 1) - 1, previewPageIndex + 1); renderPreview(false); });
     document.getElementById('rerollPreviewBtn').addEventListener('click', () => renderPreview(true));
 
-    function hexToPdfRgb(hex) {
-      const m = /^#?([0-9a-f]{6})$/i.exec(hex || '#1d1d1f');
-      if (!m) return '0.11 0.11 0.12';
-      const n = parseInt(m[1], 16);
-      return `${((n >> 16 & 255) / 255).toFixed(3)} ${((n >> 8 & 255) / 255).toFixed(3)} ${((n & 255) / 255).toFixed(3)}`;
-    }
-
-    function pdfShortLine(x, y, lenPt = 0.6) {
-      const x1 = x.toFixed(1);
-      const y1 = y.toFixed(1);
-      const x2 = (x + lenPt).toFixed(1);
-      return `${x1} ${y1} m ${x2} ${y1} l S\n`;
-    }
-
-    function strokeToPdfCubicPath(pts, sx, sy, pageHeightPt, dotRadiusPt = 1.2) {
-      if (!Array.isArray(pts) || pts.length === 0) return '';
-      const mapped = pts.map(p => [p.x * sx, pageHeightPt - p.y * sy]);
-      if (mapped.length === 1) return pdfShortLine(mapped[0][0], mapped[0][1], Math.max(0.5, dotRadiusPt * 0.6));
-
-      let totalLen = 0;
-      for (let i = 0; i < mapped.length - 1; i++) {
-        totalLen += Math.hypot(mapped[i + 1][0] - mapped[i][0], mapped[i + 1][1] - mapped[i][1]);
-      }
-      if (totalLen < dotRadiusPt * 1.1) {
-        return pdfShortLine(mapped[0][0], mapped[0][1], Math.max(0.5, dotRadiusPt * 0.6));
-      }
-
-      let out = `${mapped[0][0].toFixed(1)} ${mapped[0][1].toFixed(1)} m\n`;
-      for (let i = 0; i < mapped.length - 1; i++) {
-        const p0 = mapped[Math.max(0, i - 1)];
-        const p1 = mapped[i];
-        const p2 = mapped[i + 1];
-        const p3 = mapped[Math.min(mapped.length - 1, i + 2)];
-        const segLen = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
-        const maxCtrl = segLen * 0.35;
-
-        let c1x = p1[0] + (p2[0] - p0[0]) / 6;
-        let c1y = p1[1] + (p2[1] - p0[1]) / 6;
-        let c2x = p2[0] - (p3[0] - p1[0]) / 6;
-        let c2y = p2[1] - (p3[1] - p1[1]) / 6;
-
-        const d1 = Math.hypot(c1x - p1[0], c1y - p1[1]);
-        if (d1 > maxCtrl && d1 > 0) { c1x = p1[0] + ((c1x - p1[0]) / d1) * maxCtrl; c1y = p1[1] + ((c1y - p1[1]) / d1) * maxCtrl; }
-        const d2 = Math.hypot(c2x - p2[0], c2y - p2[1]);
-        if (d2 > maxCtrl && d2 > 0) { c2x = p2[0] + ((c2x - p2[0]) / d2) * maxCtrl; c2y = p2[1] + ((c2y - p2[1]) / d2) * maxCtrl; }
-
-        out += `${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)} c\n`;
-      }
-      return out + 'S\n';
-    }
-
-    async function compressZlibStream(bytes) {
-      if (typeof CompressionStream === 'undefined') return null;
-      try {
-        const cs = new CompressionStream('deflate');
-        const writer = cs.writable.getWriter();
-        writer.write(bytes);
-        writer.close();
-        return new Uint8Array(await new Response(cs.readable).arrayBuffer());
-      } catch (_) {
-        return null;
-      }
-    }
-
-    async function buildVectorPdfForGoodnotes(strokes, totalPages, opts, ptWidth = 595.28, ptHeight = 841.89) {
-      const enc = new TextEncoder(), parts = [], offsets = [0];
-      let lengthSoFar = 0;
-      const pushStr = s => { const b = enc.encode(s); parts.push(b); lengthSoFar += b.length; };
-
-      const sx = ptWidth / 850;
-      const sy = ptHeight / opts.pageHeight;
-      const penRgb = hexToPdfRgb(opts.penColor);
-      const lineRgb = hexToPdfRgb(opts.lineColor);
-      const penWidthPt = Math.max(0.85, opts.strokeWidth * (opts.penPreset?.widthMult || 1) * sx * 1.15);
-      const dotRadiusPt = Math.max(0.95, penWidthPt * 0.56);
-
-      const strokesByPage = Array.from({ length: totalPages }, () => []);
-      for (const st of strokes) {
-        if (!st.length) continue;
-        const pIdx = st[0].page;
-        if (pIdx >= 0 && pIdx < totalPages) strokesByPage[pIdx].push(st);
-      }
-
-      pushStr('%PDF-1.4\n');
-      const catalogId = 1, pagesId = 2, pageObjs = [];
-      let nextId = 3;
-      for (let p = 0; p < totalPages; p++) pageObjs.push({ pageId: nextId++, contentId: nextId++, pageIndex: p });
-
-      const beginObj = id => { offsets[id] = lengthSoFar; pushStr(`${id} 0 obj\n`); };
-      const endObj = () => pushStr('endobj\n');
-
-      beginObj(catalogId); pushStr(`<< /Type /Catalog /Pages ${pagesId} 0 R >>\n`); endObj();
-      beginObj(pagesId); pushStr(`<< /Type /Pages /Kids [${pageObjs.map(p => `${p.pageId} 0 R`).join(' ')}] /Count ${pageObjs.length} >>\n`); endObj();
-
-      for (const p of pageObjs) {
-        let cs = 'q\n1 J\n1 j\n';
-        if (opts.paperStyle === 'lined') {
-          const gapPt = opts.lineGap * sy;
-          const firstBasePt = ptHeight - (opts.startY + opts.fontSize) * sy;
-          cs += `${lineRgb} RG\n0.6 w\n`;
-          for (let y = firstBasePt; y > 18; y -= gapPt) cs += `24 ${y.toFixed(1)} m ${(ptWidth - 24).toFixed(1)} ${y.toFixed(1)} l S\n`;
-          cs += `${((FIXED_START_X - 14) * sx).toFixed(1)} 0 m ${((FIXED_START_X - 14) * sx).toFixed(1)} ${ptHeight.toFixed(1)} l S\n`;
-        } else if (opts.paperStyle === 'grid') {
-          const stepPt = Math.max(20, opts.lineSpacing || 32) * sy;
-          cs += `${lineRgb} RG\n0.45 w\n`;
-          for (let x = 0; x <= ptWidth; x += stepPt) cs += `${x.toFixed(1)} 0 m ${x.toFixed(1)} ${ptHeight.toFixed(1)} l S\n`;
-          for (let y = 0; y <= ptHeight; y += stepPt) cs += `0 ${y.toFixed(1)} m ${ptWidth.toFixed(1)} ${y.toFixed(1)} l S\n`;
-        }
-
-        cs += `${penRgb} RG\n${penRgb} rg\n${penWidthPt.toFixed(2)} w\n`;
-        for (const st of strokesByPage[p.pageIndex]) {
-          cs += strokeToPdfCubicPath(st, sx, sy, ptHeight, dotRadiusPt);
-        }
-        cs += 'Q\n';
-
-        const csBytes = enc.encode(cs);
-        const compressed = await compressZlibStream(csBytes);
-        const streamBytes = (compressed && compressed.length < csBytes.length) ? compressed : csBytes;
-        const filterTag = streamBytes === compressed ? ' /Filter /FlateDecode' : '';
-
-        beginObj(p.contentId);
-        pushStr(`<< /Length ${streamBytes.length}${filterTag} >>\nstream\n`);
-        parts.push(streamBytes);
-        lengthSoFar += streamBytes.length;
-        pushStr('\nendstream\n');
-        endObj();
-
-        beginObj(p.pageId); pushStr(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${ptWidth.toFixed(2)} ${ptHeight.toFixed(2)}] /Contents ${p.contentId} 0 R >>\n`); endObj();
-      }
-
-      const xrefStart = lengthSoFar, totalObjs = nextId - 1;
-      pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
-      for (let i = 1; i <= totalObjs; i++) pushStr(`${String(offsets[i] || 0).padStart(10, '0')} 00000 n \n`);
-      pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
-      return new Blob(parts, { type: 'application/pdf' });
-    }
-
     function downloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
-
-    document.getElementById('exportPdfBtn').addEventListener('click', async () => {
-      const btn = document.getElementById('exportPdfBtn');
-      const status = document.getElementById('status');
-      if (contentMode === 'pdf' && pdfPlacements.length === 0) { status.textContent = 'Bitte zuerst ein PDF mit Text-Layer auswählen.'; return; }
-      btn.disabled = true;
-      try {
-        const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
-        const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
-        const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
-        if (totalPages > MAX_PDF_PAGES) {
-          status.textContent = `Text ist sehr lang (${totalPages} Seiten). Bitte in Abschnitte bis ${MAX_PDF_PAGES} Seiten aufteilen.`;
-          return;
-        }
-        status.textContent = `Erstelle komprimiertes Vektor-PDF (${totalPages} Seiten, ${strokes.length} Striche)...`;
-        const blob = await buildVectorPdfForGoodnotes(strokes, totalPages, opts);
-        downloadBlob(blob, `qlymph_goodnotes_${presetKey}_${opts.paperStyle}.pdf`);
-        recordHistory('Vektor-PDF Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: contentMode === 'pdf' ? `[PDF: ${pdfFileName}]` : document.getElementById('textInput').value });
-        status.textContent = `Vektor-PDF vollständig exportiert (${totalPages} Seiten, ${strokes.length} Striche, ${(blob.size / 1024).toFixed(1)} KB).`;
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    document.getElementById('exportSelectedPagesBtn').addEventListener('click', async () => {
-      const btn = document.getElementById('exportSelectedPagesBtn');
-      const status = document.getElementById('status');
-      const pagesToExport = savedPages.filter(p => selectedPageIds.has(p.id));
-      if (!pagesToExport.length) { status.textContent = 'Bitte unten mindestens ein gespeichertes Blatt auswählen.'; return; }
-      btn.disabled = true;
-      try {
-        let pageOffset = 0; const combinedStrokes = []; let maxHeight = FIXED_PAGE_HEIGHT;
-        for (const page of pagesToExport) {
-          const presetKey = PRESET_KEYS.includes(page.preset) ? page.preset : 'de_print';
-          const mode = page.contentMode || 'text', text = mode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText(page.text || '', mode);
-          const opts = getCurrentLayoutOpts(page);
-          maxHeight = Math.max(maxHeight, opts.pageHeight);
-          const res = textToPagedStrokes(text, opts, presetKey, pageOffset, mode);
-          combinedStrokes.push(...res.strokes); pageOffset = res.nextPageOffset;
-        }
-        const baseOpts = getCurrentLayoutOpts({ pageHeight: maxHeight });
-        const blob = await buildVectorPdfForGoodnotes(combinedStrokes, pageOffset, baseOpts);
-        downloadBlob(blob, `qlymph_goodnotes_auswahl_${pagesToExport.length}.pdf`);
-        status.textContent = `Ausgewählte Blätter vollständig exportiert (${pageOffset} Seiten, ${(blob.size / 1024).toFixed(1)} KB).`;
-      } finally {
-        btn.disabled = false;
-      }
-    });
 
     function concatBytes(arrays) { const out = new Uint8Array(arrays.reduce((s, a) => s + a.length, 0)); let off = 0; for (const a of arrays) { out.set(a, off); off += a.length; } return out; }
     function genUUID() { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16).toUpperCase(); }); }
@@ -2096,7 +1809,7 @@ Wie geht es dir heute?</textarea>
       btn.disabled = true;
       try {
         const info = await inspectTemplateContainer(file);
-        const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
+        const text = getEffectiveInputText();
         const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
         const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
         const segs = [];
@@ -2110,6 +1823,7 @@ Wie geht es dir heute?</textarea>
           if (capped) break;
         }
         await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v017.goodnotes`, status);
+        recordHistory('.goodnotes Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: document.getElementById('textInput').value });
         const pageWarn = totalPages > 1 ? ` · Hinweis: ${totalPages} Seiten ohne Seiten-/Index-Zuordnung im Vorlagen-Patch.` : '';
         status.textContent = capped
           ? `Container-Export bei ${MAX_GOODNOTES_SEGMENTS} Segmenten gestoppt${pageWarn}`
