@@ -7,7 +7,7 @@
 <meta name="robots"  content="noindex,nofollow">
 <meta name="theme-color" content="#f7f6f0">
 <meta name="description" content="Schreibe einen Text, gestalte deine Handschrift und exportiere dein Blatt lokal als Goodnotes-Datei oder PDF.">
-<title>Qlymph · Schreibstudio – Testversion 0.066</title>
+<title>Qlymph · Schreibstudio – Testversion 0.067</title>
 <style>
 :root{--ink:#172f2c;--green:#006552;--deep:#06483e;--soft:#e0f1e9;--line:#d8e0db;--muted:#50645f;--cream:#f7f6f0;--gold:#ffda8b}
 *{box-sizing:border-box}
@@ -141,6 +141,13 @@ nav .brand,nav .brand:hover{background:none;color:var(--ink);border:none;padding
 #paperTitle{font-weight:650;color:var(--deep);margin-top:7px}
 @media(max-width:950px){.routes{grid-template-columns:1fr 1fr}#paperOptions{grid-template-columns:1fr 1fr}#paperOptions label:last-child{grid-column:1/-1}}
 @media(max-width:680px){.welcome{grid-template-columns:1fr}.desk{min-height:0;aspect-ratio:1.52;width:100%;max-width:320px;justify-self:center;margin:15px 0 0}.desk .slip{width:67%}.routes{gap:9px}.routes button{padding:13px}.routes b{font-size:15px}.routes span{font-size:13px}.welcome .row{gap:6px}.welcome button{padding:10px}.welcome p{font-size:15px}.choices button{font-size:13px;padding:6px}}
+#keys67{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;margin:10px 0}
+#keys67 button{padding:5px;font-size:21px}
+#panel67,#mathTools{padding:12px;background:#f2f7f4;border-radius:12px;margin:9px 0}
+#mathTools button,#inline67 button{padding:8px;font-size:13px}
+#solve{background:var(--green);color:white}
+#inline67,#mathTools .row{gap:5px}
+#mathTools .row{margin-top:0}
 </style>
 </head>
 <body>
@@ -172,13 +179,24 @@ nav .brand,nav .brand:hover{background:none;color:var(--ink);border:none;padding
 <p>Ersetze den Beispieltext und sieh direkt, wie dein Blatt aussieht.</p></div>
 <div class="stage">
 <article id="editor">
-<div class="between"><h2><span class="step">1</span>Dein Text</h2><div class="segment"><button id="normal">Text</button><button id="vocab">Vokabeln</button></div></div>
+<div class="between"><h2><span class="step">1</span>Dein Text</h2><div class="segment"><button id="normal">Text</button><button id="math">Mathe</button><button id="vocab">Vokabeln</button></div></div>
 <p id="hint" hidden>Pro Zeile „Wort / Übersetzung - Beispielsatz“. Auf dem Blatt stehen Wort, Trennlinie und Satz.</p>
+<div id="mathTools" hidden>
+<div class="row"><button id="fraction">Bruch</button><button id="root">√ Wurzel</button><button id="power">xⁿ</button><button id="sub">xₙ</button><button id="solve">Ausrechnen</button></div>
+<small>Für einen Bruch tippe 1/2 oder frac(a;b). Für Wurzeln und Potenzen nutze √(25) und x^(2). „Ausrechnen“ nutzt die Markierung oder die aktuelle Zeile.</small>
+<button class="link" id="demoMath">Mathebeispiel einfügen</button>
+<output id="result67" role="status" hidden></output>
+</div>
 <textarea id="text" aria-label="Text für dein Blatt" rows="5" spellcheck="true" placeholder="Schreibe hier oder füge deinen Text ein …">Lernen mit kleinen Schritten
 
 Heute nehme ich mir Zeit für eine
 neue Idee. Ich schreibe sie auf
-und probiere sie gleich aus.</textarea>
+und probiere sie gleich aus.</textarea><div class="row" id="inline67">
+<button id="bullets" title="Aufzählung">• Liste</button><button id="ordered">1. Liste</button><button id="checklist">☐ Aufgaben</button>
+<button id="toggle67" aria-expanded="false" aria-controls="panel67">Ω Sonderzeichen</button>
+</div>
+<div id="panel67" hidden><label>Zeichengruppe<select id="cat67"></select></label><div id="keys67"></div><small>Tippe auf ein Zeichen, um es an der Schreibmarke einzufügen.</small></div>
+
 <div class="between"><small id="counter"></small><button class="link" id="resetText">Beispiel entfernen</button></div>
 <div class="grid" id="quick"></div>
 <small id="customInfo"></small>
@@ -245,12 +263,15 @@ und probiere sie gleich aus.</textarea>
 <li><b>Vorlage anlegen.</b> Verwende in Goodnotes eine eigene, leere Testseite mit genau vier geraden Linien. Das Beispiel im Editor zeigt dir die Anordnung. Eine PDF-Datei eignet sich dafür nicht.</li>
 <li><b>Exportieren.</b> Bei mehreren Seiten erhältst du eine ZIP. Entpacke sie in der Dateien-App. Importiere die nummerierten Dateien in Goodnotes.</li></ol>
 <button class="primary" id="startGuide">Zur Anleitung für die Vorlage</button></article>
+<article><h2>Mathe und Sonderzeichen</h2><p>Wähle „Mathe“ für Formeln. Schreibe 1/2 für einen Bruch, frac(a+b;c) für einen längeren Zähler, √(25) für eine Wurzel, x^(12) für eine Potenz und v_(0) für einen Index. Der Strichpunkt trennt Zähler und Nenner. Bei einem Datum wie 12/05 bleibst du besser im Textmodus.</p>
+<p>„Ausrechnen“ setzt das Ergebnis hinter die markierte Rechnung oder die aktuelle Zeile. Beispiel: (3 + 5) × 2. Der Rechner kennt Dezimalkommas, Grundrechenarten, Potenzen, π und Quadratwurzeln. Verwende explizite Malzeichen. Ergebnisse sind auf zehn Nachkommastellen begrenzt. Gleichungen mit Variablen werden dargestellt, aber nicht gelöst.</p>
+<p>Markiere mehrere Zeilen und tippe auf „Liste“ oder „Aufgaben“. Enter setzt die Liste fort. Ein weiteres Enter auf einer leeren Zeile beendet sie. Über „Ω Sonderzeichen“ findest du auch technische Symbole und griechische Buchstaben.</p></article>
 <article><h2>Papier wählen</h2><p>Unter „Schreiben“ wählst du Papierfarbe, Format, Ausrichtung und Lineatur. „Klassisch“ behält die bisherige Fläche von 850 × 1050 Punkten. A4, A5 und US Letter ändern den Zeilenumbruch und die PDF-Seitengröße. Auf Schwarz wird dunkle Tinte in Vorschau und PDF automatisch aufgehellt.</p><p>Beim Export nach Goodnotes bleibt der Hintergrund der gewählten Datei erhalten. Ordne jeder Kombination ein passendes Testblatt zu. Die Zuordnung gilt bis zum Neuladen. Für schwarzes Papier verwende helle Vorlagenstriche. Die Position lässt sich unter „Schreiblinien ausrichten“ nachmessen.</p></article><article><h2>Wenn etwas nicht passt</h2>
 <details><summary>Die Vorlage wird nicht erkannt</summary><p>Teste ein neues, einseitiges Dokument. Verwende vier separate gerade Striche mit derselben Stiftart. Freihandkurven, Formen, PDF-Seiten und schon beschriebene Blätter können eine andere Struktur haben. Wenn deine Vorlage nicht funktioniert, bleibt der PDF-Export verfügbar.</p></details>
 <details><summary>Die Schrift liegt zwischen den Linien</summary><p>Öffne unter dem Export „Schreiblinien ausrichten“. Ist der Versatz überall gleich, verschiebe die Grundlinie. Nimmt der Abstand nach unten zu, verwende die Messdatei mit zwei Linien. Diese ist nur für die Messung gedacht.</p></details>
 <details><summary>Goodnotes reagiert langsam</summary><p>Stelle bei „Schrift und Papier anpassen“ die Kurven auf „Kompakt“ und wähle maximal acht Zeilen. Die Buchstaben bestehen aus vielen kleinen Teilstrecken. Beim Radieren können einzelne Abschnitte verschwinden.</p></details>
 <details><summary>Kann ich meine Daten mitnehmen?</summary><p>Gespeicherte Blätter, Verlauf und Handschriften liegen in diesem Browser. Sichere sie vor einem Wechsel über „Meine Blätter“ und „Meine Handschrift“. Eine lokal geöffnete Testdatei kann einen anderen Speicher als deine Website verwenden.</p></details></article>
-<article><h2>Über diese Testversion</h2><p>Qlymph 0.066 ist ein unabhängiges Projekt. Die Anwendung verarbeitet Dateien lokal und verwendet keine externen Schriftarten, Analysedienste oder Konten. Der Import kann je nach Goodnotes-Version unterschiedlich ausfallen. Nutze für erste Versuche nur Testdokumente.</p><output id="summary"></output><button data-go="page">Zurück zum Schreiben</button></article>
+<article><h2>Über diese Testversion</h2><p>Qlymph 0.067 ist ein unabhängiges Projekt. Die Anwendung verarbeitet Dateien lokal und verwendet keine externen Schriftarten, Analysedienste oder Konten. Der Import kann je nach Goodnotes-Version unterschiedlich ausfallen. Nutze für erste Versuche nur Testdokumente.</p><output id="summary"></output><button data-go="page">Zurück zum Schreiben</button></article>
 </section>
 <section id="trainer" hidden>
 <article>
@@ -266,7 +287,7 @@ und probiere sie gleich aus.</textarea>
 <option>Alle</option>
 <option>Großbuchstaben</option>
 <option>Kleinbuchstaben</option>
-<option>Zahlen und Zeichen</option>
+<option>Zahlen und Zeichen</option><option>Mathe und Sonderzeichen</option>
 </select>
 </label>
 </div>
@@ -314,7 +335,7 @@ und probiere sie gleich aus.</textarea>
 <output id="msg" role="status">
 </output>
 </main>
-<footer><span>Qlymph · 0.066 · Private Testversion</span><span>Deine Dateien werden lokal verarbeitet.</span><button class="link" data-go="help">Hilfe und Datenschutz</button></footer>
+<footer><span>Qlymph · 0.067 · Private Testversion</span><span>Deine Dateien werden lokal verarbeitet.</span><button class="link" data-go="help">Hilfe und Datenschutz</button></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),el=(tag,txt='')=>{let e=document.createElement(tag);e.textContent=txt;
@@ -393,9 +414,10 @@ let onlyText=false;
 $('onlyText').onclick=()=>{onlyText=!onlyText;$('onlyText').textContent=onlyText?'Alle Zeichen zeigen':'Nur Zeichen meines Textes';$('group').disabled=onlyText;pads()};
 function pads(){
  let k=$('font').value,store=hand[k],up=k==='ru_print'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ'+({de:'ÄÖÜ',es:'ÑÁÉÍÓÚÜ',fr:'ÉÈÊËÀÂÇÎÏÔÙÛÜŒÆ'}[k.slice(0,2)]||''),sets=['',up,up.toLowerCase()+(k.startsWith('de')?'ß':''),'0123456789.,!?-:;()/+="¿¡’%&'];
+ sets.push([...signs67].join(''));
  $('pads').replaceChildren();
  $('info').textContent=Object.keys(store).length+' Varianten · '+fonts[k];
- let chars=onlyText?[...new Set(format(current()).normalize('NFC').replace(/\s/g,''))]:sets[$('group').selectedIndex]||sets.join('');
+ let chars=onlyText?[...new Set(format(current()).normalize('NFC').replace(/\s/g,''))]:sets[$('group').selectedIndex]||sets.slice(0,4).join('');
  if(!chars.length)$('pads').textContent='Dein Text ist noch leer. Zeige alle Zeichen oder schreibe zuerst einen Text.';
  for(let ch of chars){
  let r=el('div');r.className='row pad';r.append(el('b',ch));
@@ -439,6 +461,73 @@ for(let [ch,a,b] of [['Œ','O','E'],['œ','o','e'],['Æ','A','E'],['æ','a','e']
  glyphs[ch]={w:offset+right.w,s:[...left.s,...right.s.map(l=>l.map(([x,y])=>[x+offset,y]))]}
 }
 glyphs['’']=glyphs["'"];glyphs['–']=glyphs['-'];
+
+// Qlymph: handgezeichnete Linienzeichen in einem 10er-Raster
+const sets67={
+ 'Listen & Häkchen':'•◦‣▪▫●○■□☐☑✓✔✗✘☒★☆◆◇▶▷‒–—…',
+ 'Rechnen':'+−±∓×·⋅÷/=≠≈≡≙< >≤≥≪≫∞√∛∜∑∏∫∂∆∇∝∴∵!%‰',
+ 'Potenzen & Indizes':'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎',
+ 'Brüche':'½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞',
+ 'Technik & Geometrie':'°℃℉µΩΩØø⌀∠∡⊥∥∦△▽◯πφωΔΣρλητ≈±′″‰',
+ 'Mengen & Logik':'ℕℤℚℝℂ∈∉∋∅⊂⊃⊆⊇∩∪∀∃∄¬∧∨⊕⊗⇒⇔∖∣',
+ 'Pfeile':'←→↑↓↔↕↖↗↘↙⇐⇒⇔⇑⇓↦↪',
+ 'Griechisch':'αβγδεζηθικλμνξοπρσςτυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ',
+ 'Satzzeichen':"„“”‚‘’«»‹›–—…'\",.;:!?¿¡()[]{}<>/\\|#&@_*~^+=-§¶†‡",
+ 'Geld & Alltag':'€$£¥¢₹©®™№♥♡♦♢♣♠♪♫☀☽✓✗'
+};
+const fractions67={'½':'12','⅓':'13','⅔':'23','¼':'14','¾':'34','⅕':'15','⅖':'25','⅗':'35','⅘':'45','⅙':'16','⅚':'56','⅛':'18','⅜':'38','⅝':'58','⅞':'78'};
+const sup67='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ',sub67='₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎',plain67='0123456789+−=()ni';
+const signs67=new Set(Object.values(sets67).join('').replace(/ /g,''));
+function symbol67(c,w,s){glyphs[c]={w,s,symbol:true}}
+function coded67(map){
+ for(let [c,code] of Object.entries(map)){
+  let s=code.split('/').map(l=>l.match(/../g).map(pair=>[...pair].map(n=>parseInt(n,16))));
+  symbol67(c,Math.max(3,...s.flat().map(p=>p[0]))+.6,s)
+ }
+}
+coded67({
+'−':'0575','+':'0585/4149','×':'0279/0972','÷':'0585/41/49','·':'15','±':'0484/4048/0a8a','∓':'0080/0686/424a',
+'<':'710579','>':'017509','≤':'700477/0a7a','≥':'007407/0a7a','≪':'510559/a155a9','≫':'015509/51a559',
+'=':'0383/0787','≠':'0383/0787/1a70','≈':'0422436382/0826476786','≡':'0282/0585/0888','≙':'0484/0888/124072',
+'∞':'550613325589a796735519070613','√':'04254a7080','∑':'8000450a8a','∏':'0080/101a/707a','∫':'705041392b0b','∂':'104062786a2a08244467','∆':'0a408a0a','∇':'00804a00','∝':'9245081728425599','∴':'09/41/89','∵':'01/49/81',
+'°':'1020304133221101','Ø':'206082886a2a080220/0a80','ø':'244466684a2a080624/0b63','∠':'710969','∡':'710969/364748','⊥':'404a/0a8a','∥':'101a/606a','∦':'101a/606a/0288',
+'△':'0a508a0a','▽':'00804a00','■':'00808a0a00/1189/281782/307a/105a/507a','□':'00808a0a00','☑':'00808a0a00/152773','☒':'00808a0a00/1278/1872',
+'✓':'053970','✗':'1179/1971','☆':'4053836559481905033340','◆':'0540854a05/1541754915/2542654825/3543554735/4347','◇':'0540854a05','▷':'00750a00','▶':'00750a00/11651911/22452822/33353733',
+'–':'0585','—':'05c5','…':'09/49/89','←':'0595/420548','→':'0595/529558','↑':'505a/145094','↓':'505a/165a96','↔':'05a5/320538/72a578','↕':'505a/235083/275a87',
+'↖':'1199/611116','↗':'1991/419196','↘':'1199/499994','↙':'9119/691914','⇒':'0373/0777/519559','⇐':'1383/1787/410549','⇔':'1393/1797/410549/61a569','⇑':'313a/616a/044084','⇓':'3039/6069/064a86','↦':'0191/0109/619165','↪':'000595/629568',
+'∈':'801013172a8a/0565','∋':'006073776a0a/1575','∅':'206082886a2a080220/0b91','⊂':'802002082a8a','⊃':'006082886a0a','⊆':'802002062888/0b8b','⊇':'006082866808/0b8b','∩':'090320608389','∪':'01072a6a8781','∀':'004a80/2666','∃':'00707a0a/1575','¬':'038388','∧':'094189','∨':'014981',
+'π':'0464/242a/545969','α':'766841242606082a4964757a','β':'0d02204062643566684a2a09','γ':'04263d64','δ':'6020123757693a18062647','ε':'6414063516082a6a','ζ':'00601408284a4c2d','η':'04191a/162444666d','θ':'204062684a2a080220/0565','ι':'141929','κ':'040a/6406/266a','λ':'10214a/347a/340a','μ':'040d/04082a4968646a','ν':'043a64','ξ':'60101355341668192a4b4d2d','ρ':'0d06244466684a2a08','σ':'742406082a49686544','ς':'64140608294b4d2d','τ':'0464/34394a','υ':'04082a496864','φ':'1406082a6a888664444d','χ':'046c/0c64','ψ':'04082a6a8884/404d','ω':'1407092a4935485a798784',
+'Γ':'0a0080','Θ':'206082886a2a080220/2565','Λ':'0a408a','Ξ':'0080/1565/0a8a','Φ':'236385876929070523/404b','Ψ':'000427678480/404a','Ω':'0a3828070310608288785a9a',
+'[':'40000a4a',']':'00404a0a','{':'502012130524293a5a','}':'002032335524291a0a','|':'101a','\\':'006a','_':'0a8a','^':'044084','~':'0624456584','*':'4048/0286/0682','#':'302a/706a/0393/0797','@':'776464252847666374988b2b09032070729287',
+'€':'82502002082a5a88/0464/0767','$':'725010021465786a1a08/404c','£':'82603024290a8a/0555','¥':'004580/454a/1565/1868','¢':'73431406184a79/414c','₹':'0080/0383/3052543515086a',
+'§':'714011134556381a/0325466779581b0a','¶':'808140021435404a/707a','†':'303a/0363','‡':'303a/0363/0767',
+'‹':'430647','›':'034607','«':'430649/834689','»':'034609/438649','‘':'210103','’':'2113','‚':'291b','“':'200103/604143','”':'2013/6053','„':'291b/695b','′':'2013','″':'2013/6053',
+'♡':'4503123042608294484a050312','♥':'420221405082844a0202/1238487182/2347335164/344653/3145','♪':'2a0a08282063','♫':'2a0a082821817969677781','☽':'602002082a6a886848443260',
+'¦':'1014/171b','ℕ':'0a008a80/2088','ℤ':'00800a8a/906a','ℝ':'0a005072745505/358a/202a',
+'ℚ':'206082886a2a080220/578b/220826','ℂ':'82602002082a6a88/3023384a',
+'¤':'246466682a0824/0123/8163/0978/8967'
+});
+function ring67(x,y,r){return Array.from({length:17},(_,j)=>[x+r*Math.cos(j*Math.PI/8),y+r*Math.sin(j*Math.PI/8)])}
+function disk67(x,y,r){return [ring67(x,y,r),...Array.from({length:Math.ceil(r*2)},(_,i)=>{let b=i+.5-r,a=Math.sqrt(Math.max(0,r*r-b*b));return [[x-a,y+b],[x+a,y+b]]})]}
+symbol67('•',5,disk67(2.4,5.8,1.55));symbol67('●',9,disk67(4.5,5,4));symbol67('○',9,[ring67(4.5,5,4)]);symbol67('◦',5,[ring67(2.5,5.7,1.8)]);
+symbol67('°',5,[ring67(2.3,1.4,1.65)]);symbol67('∞',12,[Array.from({length:41},(_,i)=>[6+5.7*Math.sin(i*Math.PI/20),5.4+2.9*Math.sin(i*Math.PI/10)])]);
+symbol67('■',8,Array.from({length:9},(_,i)=>[[0,i+1],[8,i+1]]));
+symbol67('∉',9,[...glyphs['∈'].s,[[1,11],[7,-1]]]);symbol67('∄',8,[...glyphs['∃'].s,[[1,11],[7,-1]]]);
+for(let [ch,src] of Object.entries({'⋅':'·','∣':'|','∖':'\\','☐':'□','✔':'✓','✘':'✗','‒':'–','‣':'▶','♦':'◆','♢':'◇','µ':'μ','Ω':'Ω','⌀':'Ø','Δ':'∆','Σ':'∑','Π':'∏','ο':'o','Α':'A','Β':'B','Ε':'E','Ζ':'Z','Η':'H','Ι':'I','Κ':'K','Μ':'M','Ν':'N','Ο':'O','Ρ':'P','Τ':'T','Υ':'Y','Χ':'X'}))glyphs[ch]=glyphs[src];
+function scaled67(c,k,x,y){return glyphs[c].s.map(l=>l.map(([u,v])=>[x+u*k,y+v*k]))}
+for(let [c,src] of [['▪','■'],['▫','□'],['◯','○']])symbol67(c,c==='◯'?11:6,scaled67(src,c==='◯'?1.15:.57,0,c==='◯'?0:2.5));
+for(let [c,src] of [['⊕','+'],['⊗','×'],['©','C'],['®','R']])symbol67(c,12,[ring67(5.8,5,5.7),...scaled67(src,.65,3,1.8)]);
+for(let [c,src] of [['℃','C'],['℉','F']])symbol67(c,14,[...glyphs['°'].s,...scaled67(src,1,6,0)]);
+symbol67('™',12,[...scaled67('T',.54,0,-1),...scaled67('M',.54,5.5,-1)]);
+symbol67('№',15,[...glyphs.N.s,...scaled67('o',.72,10,-1),[[10,8],[15,8]]]);
+symbol67('‰',12,[...glyphs['%'].s,ring67(10,8,1.5)]);
+symbol67('☀',12,[ring67(6,5,3),...Array.from({length:8},(_,i)=>[4.6,6].map(r=>[6+r*Math.cos(i*Math.PI/4),5+r*Math.sin(i*Math.PI/4)]))]);
+symbol67('♣',11,[...disk67(5,2,2),...disk67(2,5,2),...disk67(8,5,2),[[5,4],[5,10]],[[3,10],[7,10]]]);
+symbol67('♠',10,[[[5,0],[0,6],[1,8],[5,6],[9,8],[10,6],[5,0]],[[5,5],[5,10]],[[3,10],[7,10]]]);
+for(let c of ['★','☆']){let star=Array.from({length:11},(_,i)=>[6+(i%2?2.45:5.8)*Math.sin(i*Math.PI/5),5-(i%2?2.45:5.8)*Math.cos(i*Math.PI/5)]);symbol67(c,12,[star,...(c==='★'?disk67(6,5,2.4):[])])}
+for(let [ch,num] of [['∛','3'],['∜','4']])symbol67(ch,9,[...glyphs['√'].s,...scaled67(num,.43,0,-2)]);
+for(let group of [sup67,sub67])for(let [i,c] of [...group].entries()){let a=plain67[i];symbol67(c,glyphs[a].w*.65+.3,scaled67(a,.63,0,group===sup67?-3.2:6.7))}
+for(let [c,[a,b]] of Object.entries(fractions67))symbol67(c,11,[...scaled67(a,.57,0,-1),[[1,11],[9,0]],...scaled67(b,.57,7,5)]);
 
 function fallback(ch){
  if(glyphs[ch])return glyphs[ch];
@@ -608,6 +697,123 @@ for(let b of document.querySelectorAll('[data-tone]'))b.onclick=()=>{
 };
 $('blankPdf').onclick=()=>pdf([{...current(),text:'',contentMode:'text'}]);
 
+// Kleine Formelsprache. Eingaben werden als Text gelesen, nie als Programm ausgeführt.
+function parseBoxes(text,choose,scale){
+ const src=[...text],box=(w,s=[])=>({w,s});
+ let i=0;
+ const move=(b,x,y,k=1)=>b.s.map(l=>l.map(([u,v])=>[x+u*k,y+v*k]));
+ function char(c){
+  let a=choose(c);return box(a.w/scale,a.lines.map(l=>l.map(([x,y])=>[x/scale,y/scale])))
+ }
+ function join(list){
+  let w=0,s=[];
+  for(let b of list){for(let l of b.s)s.push(l.map(([x,y])=>[x+w,y]));w+=b.w}
+  return box(w,s)
+ }
+ function bounds(b){
+  let lo=-10,hi=0;
+  for(let l of b.s)for(let [,v] of l){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  return [lo,hi]
+ }
+ function frac(a,b){
+  let k=.78,w=Math.max(a.w,b.w)*k+2;
+  return box(w+1.6,[...move(a,(w-a.w*k)/2,-7-k*bounds(a)[1],k),[[0,-5],[w,-5]],...move(b,(w-b.w*k)/2,-3-k*bounds(b)[0],k)])
+ }
+ function group(end,depth){
+  if(depth>10)throw Error('Zu viele Klammern ineinander.');
+  let list=[];
+  while(i<src.length&&src[i]!==end){
+   let c=src[i++],key=src.slice(i-1,i+5).join('');
+   if(c===' '){list.push(box(4));continue}
+   if(key.startsWith('frac(')||key.startsWith('bruch(')){
+    i+=key.startsWith('frac(')?4:5;
+    let a=group(';',depth+1),b=group(')',depth+1);list.push(frac(a,b));continue
+   }
+   if(key.startsWith('sqrt(')||('√∛∜'.includes(c)&&src[i]==='(')){
+    i+=c==='s'?4:1;let b=group(')',depth+1),[lo,hi]=bounds(b);
+    let s=[[[0,-4],[2,-5],[4,hi+.6],[7,lo-1.6],[8+b.w,lo-1.6]],...move(b,8,0)];
+    if(c==='∛'||c==='∜')s.push(...move(char(c==='∛'?'3':'4'),0,-7,.46));
+    list.push(box(9+b.w,s));continue
+   }
+   if(c==='^'||c==='_'){
+    let b;
+    if(src[i]==='('||src[i]==='{'){let start=src[i++];b=group(start==='('?')':'}',depth+1)}
+    else if(/[0-9]/.test(src[i]||'')){let digits=[];while(/[0-9]/.test(src[i]||''))digits.push(char(src[i++]));b=join(digits)}
+    else if(i<src.length)b=char(src[i++]);else throw Error('Nach ^ oder _ fehlt eine Zahl.');
+    list.push(box(b.w*.65+.55,move(b,0,c==='^'?-7:3.2,.65)));continue
+   }
+   if(c==='('||c==='{'){
+    let end=c==='('?')':'}',b=group(end,depth+1);
+    list.push(char(c),b,char(end));continue
+   }
+   if(/[0-9]/.test(c)&&!/[0-9.,]/.test(src[i-2]||'')){
+    let m=src.slice(i-1,i+60).join('').match(/^(\d+)\/(\d+)(?![\d.,/])/);
+    if(m){i+=m[0].length-1;list.push(frac(join([...m[1]].map(char)),join([...m[2]].map(char))));continue}
+   }
+   list.push(char(c))
+  }
+  if(end){if(src[i]!==end||!list.length)throw Error('Klammern oder Bruch prüfen.');i++}
+  return join(list)
+ }
+ return group(null,0)
+}
+function mathRows(text,choose,scale,maxW){
+ let rows=[];
+ for(let raw of text.replace(/\r/g,'').split('\n')){
+  let parts=[],part='',level=0;
+  for(let c of raw){
+   if('({'.includes(c))level++;if(')}'.includes(c))level=Math.max(0,level-1);
+   if(/\s/u.test(c)&&!level){if(part)parts.push(part);part=''}
+   else part+=c
+  }
+  if(part)parts.push(part);
+  let row=[],used=0;
+  for(let token of parts){
+   let b;
+   try{b=parseBoxes(token,choose,scale)}catch{
+    let w=0,s=[];for(let c of token){let a=choose(c);for(let l of a.lines)s.push(l.map(([x,y])=>[x/scale+w,y/scale]));w+=a.w/scale}b={w,s}
+   }
+   let k=Math.min(scale,maxW/Math.max(1,b.w));
+   if(k<scale*.6&&[...token].length>5){
+    // Sehr lange Terme bevorzugt am Rechenzeichen umbrechen.
+    let chunks=token.split(/(?=[+−=×÷])/u);
+    if(chunks.length<2)chunks=Array.from(token).reduce((a,c,j)=>{if(j%Math.max(4,Math.floor(maxW/(scale*9)))===0)a.push('');a[a.length-1]+=c;return a},[]);
+    if(chunks.length>1){
+     if(row.length)rows.push(row);
+     for(let v of chunks)rows.push(...mathRows(v,choose,scale,maxW));
+     row=[];used=0;continue
+    }
+   }
+   if(row.length&&used+4*scale+b.w*k>maxW){rows.push(row);row=[];used=0}
+   if(row.length)used+=4*scale;
+   let shape=b.s.map(l=>l.map(([u,v])=>[u*k,v*k]));
+   row.push({shape,x:used});used+=b.w*k
+  }
+  if(row.length||!parts.length)rows.push(row)
+ }
+ return rows
+}
+function calculate67(input){
+ let s=input.trim().replace(/=\s*$/,'').replace(/,/g,'.').replace(/[×·⋅]/g,'*').replace(/[÷:]/g,'/').replace(/−/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3');
+ if(!s||s.length>350||/\d\s+\d/.test(s))throw Error('Bitte eine kurze Zahlenrechnung markieren.');
+ s=s.replace(/\s+/g,'');let i=0;
+ function need(c){if(s[i++]!==c)throw Error('Klammern und Rechenzeichen prüfen.')}
+ function atom(){
+  if(s[i]==='('){i++;let n=sum();need(')');return n}
+  if(s.startsWith('pi',i)){i+=2;return Math.PI}
+  if(s.startsWith('sqrt',i)){i+=4;return Math.sqrt(atom())}
+  if(s.startsWith('frac(',i)||s.startsWith('bruch(',i)){i+=s[i]==='f'?5:6;let a=sum();need(';');let b=sum();need(')');if(!b)throw Error('Division durch null.');return a/b}
+  let m=s.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);if(!m)throw Error('Nur Zahlen, π und Rechenzeichen verwenden.');i+=m[0].length;return +m[0]
+ }
+ function power(){if(s[i]==='-'){i++;return -power()}if(s[i]==='+'){i++;return power()}let n=atom();if(s[i]==='^'){i++;n=n**power()}return n}
+ function product(){let n=power();while(s[i]==='*'||s[i]==='/'){let op=s[i++],m=power();if(op==='/'&&!m)throw Error('Division durch null.');n=op==='*'?n*m:n/m}return n}
+ function sum(){let n=product();while(s[i]==='+'||s[i]==='-'){let op=s[i++],m=product();n+=op==='+'?m:-m}return n}
+ let n=sum();if(i!==s.length||!Number.isFinite(n))throw Error('Kein reelles Ergebnis. Bitte prüfe die Rechnung.');
+ if(Math.abs(n)>1e13||n!==0&&Math.abs(n)<1e-10)throw Error('Ergebnis außerhalb des Anzeigebereichs.');
+ let rounded=Number(n.toFixed(10));
+ return {sign:Math.abs(rounded-n)<=Number.EPSILON*Math.abs(n)*2?'=':'≈',value:rounded.toFixed(10).replace(/\.?0+$/,'').replace('.',',')}
+}
+
 function layout(p){
  let shapes=new Map(),row=1;
 
@@ -621,7 +827,7 @@ function layout(p){
  if(a.length){custom++;g=a[Math.floor(state/4294967296*a.length)]}else{other.add(c);g=fallback(c);
  if(!g){missing.add(c);g=glyphs['?']}}
  return {c,g,w:(g.w+(cursive?.4:1.5*spacing))*scale}}
- function draw({g,c,w}){
+ function shapeFor(g,c){
  if(!shapes.has(g)){
   let sharp=!g.raw&&'AEFHKLMNTVWXYZkvwxz147'.includes(c);
   let base=10;
@@ -630,9 +836,11 @@ function layout(p){
    for(let line of g.s)for(let point of line)bottom=Math.max(bottom,point[1]);
    if(bottom>0&&bottom<11.5)base=bottom
   }
-  shapes.set(g,g.s.map(l=>roundLine(l.map(([u,v])=>[u*scale,(v-base)*scale]),o.curve,size,sharp)))
+  shapes.set(g,g.s.map(l=>roundLine(l.map(([u,v])=>[u*scale,(v-base)*scale]),g.symbol?'original':o.curve,size,sharp)))
  }
- let shape=shapes.get(g),lower=/^\p{Ll}$/u.test(c),body=shape.find(l=>l.length>1);
+ return shapes.get(g)}
+ function draw({g,c,w}){
+ let shape=shapeFor(g,c),lower=/^\p{Ll}$/u.test(c),body=shape.find(l=>l.length>1);
  let absolute=([u,v])=>[x+u,y+v];
  if(cursive&&lower&&exit&&body){
   let entry=absolute(body[0]);
@@ -643,7 +851,21 @@ function layout(p){
  }
 
  let hy={g:glyphs['-'],c:'-',w:6*scale};
- for(let token of format(p).normalize('NFC').replace(/\r/g,'').match(/\n|[^\S\n]+|\S+/gu)||[]){
+ if(p.contentMode==='math'){
+  let bottom=-Infinity,previous=0,num=0;
+  for(let entries of mathRows(format(p).normalize('NFC').replace(/[\uFE0E\uFE0F]/g,''),c=>{let a=choose(c);return {...a,lines:shapeFor(a.g,c)}},scale,right-left)){
+   let up=size,down=.35*size;
+   for(let item of entries)for(let l of item.shape)for(let [,v] of l){up=Math.max(up,-v);down=Math.max(down,v)}
+   let fit=Math.min(1,(H-55)/(up+down+pitch));
+   up*=fit;down*=fit;
+   let start=first+pitch*Math.max(0,Math.ceil((up+8-first)/pitch));
+   if(start+down>H-12)start=Math.max(up+8,H-down-15);
+   let pos=num?previous+Math.max(gap,Math.ceil((bottom-previous+up+lw+size*.15)/pitch)*pitch):start;
+   if(num&&(pos+down>H-12||num>=(parseInt(o.rowsLimit.slice(1))||Infinity))){sheets.push([]);num=0;pos=start}
+   for(let item of entries)sheets.at(-1).push({x:left+item.x*fit,y:pos,shape:fit===1?item.shape:item.shape.map(l=>l.map(([u,v])=>[u*fit,v*fit]))});
+   previous=pos;bottom=pos+down;num++
+  }
+ }else for(let token of format(p).normalize('NFC').replace(/[\r\uFE0E\uFE0F]/g,'').match(/\n|[^\S\n]+|\S+/gu)||[]){
  if(token==='\n'){next();continue}
  if(!token.trim()){exit=null;
  if(x>left)x+=scale*5.2*token.length;continue}
@@ -669,6 +891,8 @@ function editorState(){
  const val=$('text').value;
  $('counter').textContent=val.length.toLocaleString('de-DE')+' Zeichen';
  $('resetText').textContent=val===exampleText?'Beispiel entfernen':val?'Text leeren':previousText?'Text zurückholen':'Beispiel einfügen';
+ $('math').className=mode==='math'?'on':'';
+ $('math').setAttribute('aria-pressed',mode==='math');$('mathTools').hidden=mode!=='math';
  $('normal').setAttribute('aria-pressed',mode==='text');
  $('vocab').setAttribute('aria-pressed',mode==='vocab');
  $('customInfo').textContent=doc.custom?doc.custom+' von '+doc.total+' Zeichen stammen aus deiner Handschrift.':'Du verwendest die eingebaute Schrift.';
@@ -744,7 +968,60 @@ $('prev').onclick=()=>{index--;render(true)};
  $('next').onclick=()=>{index++;render(true)};
  $('roll').onclick=()=>{seed=Date.now()>>>0;render()};
 let timer;
- $('editor').oninput=ev=>{$('after').hidden=true;if(['text','orientation','format','paperStyle'].includes(ev.target.id)){index=0;$('viewport').scrollTop=0;$('from').value=$('to').value=''}clearTimeout(timer);timer=setTimeout(render,120)};
+const field67=$('text');
+function put67(str,a=field67.selectionStart,b=field67.selectionEnd,offset=str.length,len=0){
+ field67.setRangeText(str,a,b,'end');field67.focus();field67.setSelectionRange(a+offset,a+offset+len);
+ $('after').hidden=true;$('from').value=$('to').value='';$('result67').hidden=true;clearTimeout(timer);render()
+}
+function list67(prefix){
+ let t=field67.value,s=field67.selectionStart,b=field67.selectionEnd,a=t.lastIndexOf('\n',s-1)+1;
+ if(s===0)a=0;
+ let end=b>s&&t[b-1]==='\n'?b-1:t.indexOf('\n',b);if(end<0)end=t.length;
+ let lines=t.slice(a,end).split('\n'),strip=/^(?:[•☐☑✓▪]|\d+\.) /u;
+ let off=lines.every(l=>prefix==='1'?/^\d+\. /.test(l):l.startsWith(prefix+' '));
+ let result=lines.map((l,i)=>(off?'':prefix==='1'?(i+1)+'. ':prefix+' ')+l.replace(strip,'')).join('\n');
+ put67(result,a,end,lines.length>1?0:result.length,lines.length>1?result.length:0)
+}
+$('bullets').onclick=()=>list67('•');$('ordered').onclick=()=>list67('1');$('checklist').onclick=()=>list67('☐');
+field67.onkeydown=e=>{
+ if(e.key!=='Enter'||e.shiftKey||e.isComposing||field67.selectionStart!==field67.selectionEnd)return;
+ let pos=field67.selectionStart,line=field67.value.slice(0,pos).split('\n').at(-1),m=line.match(/^([•☐☑✓▪]|(\d+)\.) (.*)$/);
+ if(!m)return;e.preventDefault();
+ if(!m[3].trim())put67('',pos-line.length,pos);
+ else put67('\n'+(m[2]?String(+m[2]+1)+'.':m[1]==='☑'?'☐':m[1])+' ')
+};
+function palette67(){
+ let panel=$('keys67');panel.replaceChildren();
+ for(let c of (sets67[$('cat67').value]||Object.values(sets67)[0]).replace(/ /g,'')){
+ let b=btn(c,()=>put67(c));b.title='Einfügen '+c;panel.append(b)
+ }}
+for(let name of Object.keys(sets67))$('cat67').add(new Option(name,name));
+$('cat67').onchange=palette67;
+function open67(v){$('panel67').hidden=!v;$('toggle67').setAttribute('aria-expanded',String(v));if(v)palette67()}
+$('toggle67').onclick=()=>open67($('panel67').hidden);
+$('math').onclick=()=>{mode='math';index=0;$('cat67').value='Rechnen';open67(true);render()};
+function template67(start,end,example){
+ let a=field67.selectionStart,b=field67.selectionEnd,sel=field67.value.slice(a,b);
+ if(sel&&start==='frac('){put67(start+sel+end,a,b,start.length+sel.length+1,1);return}
+ let part=sel||example;put67(start+part+end,a,b,start.length+(sel?sel.length:0),sel?0:part.length)
+}
+$('fraction').onclick=()=>template67('frac(',';2)','1');
+$('root').onclick=()=>template67('√(',')','25');
+$('power').onclick=()=>template67('^(',')','2');
+$('sub').onclick=()=>template67('_(',')','1');
+$('demoMath').onclick=()=>{
+ let s='a² + b² = c²\nA = π · r²\nv = frac(s;t)\n√(81) + 1/2';
+ if(field67.value===exampleText)put67(s,0,field67.value.length);else put67((field67.selectionStart?'\n':'')+s+'\n')
+};
+$('solve').onclick=()=>{
+ let a=field67.selectionStart,b=field67.selectionEnd,t=field67.value;
+ if(a===b){a=t.slice(0,a).lastIndexOf('\n')+1;b=t.indexOf('\n',b);if(b<0)b=t.length}
+ try{let raw=t.slice(a,b).trim(),r=calculate67(raw);
+  put67(raw.replace(/=\s*$/,'').trim()+' '+r.sign+' '+r.value,a,b)
+ }catch(err){$('result67').hidden=false;$('result67').textContent=err.message}
+};
+
+ $('editor').oninput=ev=>{$('after').hidden=true;if(ev.target===$('text'))$('result67').hidden=true;if(['text','orientation','format','paperStyle'].includes(ev.target.id)){index=0;$('viewport').scrollTop=0;$('from').value=$('to').value=''}clearTimeout(timer);timer=setTimeout(render,120)};
 $('preset').onchange=()=>{$('font').value=$('preset').value;render()};
 // PDF mit denselben Pfaden wie in der Vorschau
 
@@ -765,7 +1042,7 @@ function pdf(list){
  objects[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
  let data='%PDF-1.4\n',xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
  objects.forEach((s,i)=>{xref+=String(data.length).padStart(10,'0')+' 00000 n \n';data+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});
- download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0066.pdf','application/pdf')
+ download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0067.pdf','application/pdf')
 }
 
 function record(action,p){hist=[{...p,id:uid(),timestamp:new Date().toLocaleString('de-DE'),action},...hist].slice(0,60);put('hist',hist)}
