@@ -1,2229 +1,614 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Qlymph — Grid Handwriting</title>
-  <style>
-    :root {
-      --bg: #f5f5f7;
-      --surface: #ffffff;
-      --surface-subtle: #fbfbfd;
-      --ink: #1d1d1f;
-      --ink-secondary: #6e6e73;
-      --border: #d2d2d7;
-      --border-soft: #e5e5ea;
-      --accent: #0071e3;
-      --accent-hover: #0077ed;
-      --danger: #bf2626;
-      --danger-bg: #fff5f5;
-      --danger-border: #f3c6c6;
-      --radius-card: 12px;
-      --radius-control: 8px;
-      --radius-pill: 8px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 0 20px 64px;
-      min-height: 100vh;
-      color: var(--ink);
-      background: var(--bg);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: saturate(180%) blur(18px);
-      -webkit-backdrop-filter: saturate(180%) blur(18px);
-      border-bottom: 1px solid var(--border-soft);
-      margin: 0 -20px 24px;
-      padding: 0 20px;
-    }
-
-    .site-header-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      overflow-x: auto;
-    }
-
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      background: transparent;
-      border: none;
-      color: var(--ink);
-      padding: 4px 6px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-
-    .brand-link:hover { background: transparent; color: var(--accent); }
-
-    .brand-tag {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      background: var(--bg);
-      border: 1px solid var(--border-soft);
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-
-    .site-nav { display: flex; align-items: center; gap: 4px; }
-
-    .nav-tab {
-      background: transparent;
-      color: var(--ink-secondary);
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      white-space: nowrap;
-    }
-
-    .nav-tab:hover { background: var(--bg); color: var(--ink); border-color: transparent; }
-
-    .nav-tab.active {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--border);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    }
-
-    .site-main { max-width: 1060px; margin: 0 auto; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-card);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .panel { padding: 24px 28px; margin-bottom: 18px; }
-    .home-box { max-width: 920px; margin: 12px auto 24px; padding: 36px; }
-    .home-header { text-align: left; margin-bottom: 18px; }
-
-    h1 {
-      font-size: clamp(1.5rem, 2.5vw, 2rem);
-      margin: 0;
-      letter-spacing: -0.025em;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .summary-strip {
-      margin: 0 0 24px;
-      padding: 10px 16px;
-      background: var(--bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      font-size: 0.8rem;
-      color: var(--ink-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .home-actions {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .home-card {
-      padding: 20px;
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .home-card-title { font-weight: 600; font-size: 1.05rem; letter-spacing: -0.015em; margin-bottom: 6px; }
-    .home-card-desc { font-size: 0.88rem; color: var(--ink-secondary); line-height: 1.5; }
-    .home-tutorial { padding-top: 20px; border-top: 1px solid var(--border-soft); }
-
-    h2 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 14px; color: var(--ink); }
-
-    button {
-      border: 1px solid var(--accent);
-      border-radius: var(--radius-pill);
-      background: var(--accent);
-      color: #ffffff;
-      padding: 8px 16px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.secondary { background: var(--surface); color: var(--accent); border-color: var(--accent); }
-    button.secondary:hover { background: rgba(0, 113, 227, 0.06); }
-    button.ghost { background: var(--bg); color: var(--ink); border-color: var(--border-soft); }
-    button.ghost:hover { background: #e8e8ed; }
-    button.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
-
-    .mini-btn {
-      padding: 6px 11px;
-      font-size: 0.76rem;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-    }
-
-    .mini-btn:hover { background: var(--bg); border-color: var(--border); }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 12px 0; }
-
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--ink-secondary);
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-soft);
-    }
-
-    .optional-box { border-color: var(--border-soft); background: var(--surface-subtle); }
-    input[type="color"] { height: 38px; padding: 2px 4px; cursor: pointer; }
-
-    textarea, input, select {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-control);
-      background: var(--surface);
-      color: var(--ink);
-      padding: 8px 11px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      width: 100%;
-    }
-
-    textarea:focus, input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
-    }
-
-    textarea { min-height: 116px; resize: vertical; line-height: 1.5; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-
-    .color-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
-    .swatch-btn { width: 28px; height: 28px; padding: 0; border-radius: 6px; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); }
-    .swatch-btn.active { box-shadow: 0 0 0 2px var(--accent); }
-
-    .mode-switch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 12px 14px;
-      margin: 12px 0;
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-soft);
-    }
-
-    .mode-switch-label { font-size: 0.84rem; font-weight: 500; color: var(--ink); }
-
-    .segmented-switch {
-      display: inline-grid;
-      grid-template-columns: repeat(2, 1fr);
-      background: #e9e9ee;
-      border-radius: 8px;
-      padding: 2px;
-      min-width: 220px;
-    }
-
-    .segmented-switch button {
-      background: transparent;
-      color: var(--ink);
-      border: none;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 0.82rem;
-      font-weight: 500;
-    }
-
-    .segmented-switch button.active {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-    }
-
-    .saved-pages-list, .history-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    .saved-page-card, .history-card {
-      padding: 14px 16px;
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-soft);
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .saved-page-top { display: flex; align-items: center; gap: 8px; }
-    .saved-page-top input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); }
-    .saved-page-title { font-weight: 600; font-size: 0.92rem; }
-    .saved-page-meta { font-size: 0.74rem; color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
-    .saved-page-preview { font-size: 0.83rem; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .preview-wrap {
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-soft);
-    }
-
-    .preview-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-      font-size: 0.8rem;
-      color: var(--ink-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    canvas#previewCanvas {
-      display: block;
-      width: 100%;
-      max-width: 850px;
-      height: auto;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-    }
-
-    .status {
-      margin-top: 14px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      background: var(--bg);
-      color: var(--ink);
-      border: 1px solid var(--border-soft);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.79rem;
-      white-space: pre-wrap;
-    }
-
-    .download-link {
-      display: inline-block;
-      margin-top: 8px;
-      color: var(--accent);
-      font-weight: 600;
-      text-decoration: underline;
-    }
-
-    .char-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      padding: 14px;
-      margin-bottom: 10px;
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-soft);
-    }
-
-    .char-label {
-      min-width: 62px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      text-align: center;
-      font-weight: 600;
-      font-size: 1.15rem;
-      color: #ffffff;
-      background: var(--ink);
-    }
-
-    .blocks-wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-    .block-box { display: flex; flex-direction: column; gap: 5px; }
-
-    .block-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.72rem;
-      color: var(--ink-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    canvas.block-pad {
-      display: block;
-      width: 128px;
-      height: 128px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      touch-action: none;
-      cursor: crosshair;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .scroll-list { max-height: 560px; overflow-y: auto; padding-right: 6px; }
-    ol.tutorial-list { margin: 6px 0 0; padding-left: 20px; font-size: 0.89rem; line-height: 1.65; color: var(--ink-secondary); }
-
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.28);
-      z-index: 60;
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    .drawer-panel {
-      width: min(420px, 100%);
-      height: 100%;
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      padding: 24px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .drawer-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-soft);
-    }
-
-    .drawer-note {
-      font-size: 0.8rem;
-      color: var(--ink-secondary);
-      line-height: 1.5;
-      padding: 12px;
-      border-radius: 8px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-soft);
-    }
-
-    .hidden { display: none !important; }
-  </style>
-</head>
-<body>
-  <header class="site-header">
-    <div class="site-header-inner">
-      <button type="button" class="brand-link" id="brandHomeBtn">
-        <span>Qlymph</span>
-        <span class="brand-tag">v. 0.059</span>
-      </button>
-      <nav class="site-nav" aria-label="Hauptnavigation">
-        <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
-        <button type="button" class="nav-tab" data-nav="page">Neue Seite erstellen</button>
-        <button type="button" class="nav-tab" data-nav="trainer">Eigene Handschrift</button>
-        <button type="button" class="nav-tab" data-nav="history">Verlauf</button>
-        <button type="button" class="nav-tab" id="openSettingsBtn">Einstellungen</button>
-      </nav>
-    </div>
-  </header>
-
-  <main class="site-main">
-    <section id="homeScreen" class="home-box card">
-      <div class="home-header">
-        <h1><span>Qlymph</span><span class="brand-tag">Text → Goodnotes</span></h1>
-      </div>
-      <div id="homeSummary" class="summary-strip">Lade Status...</div>
-      <div class="home-actions">
-        <div class="home-card">
-          <div>
-            <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Mehrseitiges Vektor-PDF mit weichen Kurven auf der Linie und kalibriertem Container-Patch.</div>
-          </div>
-          <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
-        </div>
-        <div class="home-card">
-          <div>
-            <div class="home-card-title">Eigene Handschrift (4×4)</div>
-            <div class="home-card-desc">Buchstaben als durchgehende Kurven zeichnen und lokal speichern.</div>
-          </div>
-          <button type="button" class="secondary" id="goTrainerBtn">Handschrift öffnen</button>
-        </div>
-        <div class="home-card">
-          <div>
-            <div class="home-card-title">Verlauf</div>
-            <div class="home-card-desc">Zuletzt gespeicherte oder exportierte Blätter einsehen und direkt wieder öffnen.</div>
-          </div>
-          <button type="button" class="ghost" id="goHistoryBtn">Verlauf öffnen</button>
-        </div>
-      </div>
-
-      <div class="home-tutorial">
-        <h2>So funktioniert Qlymph (Text → Goodnotes)</h2>
-        <ol class="tutorial-list">
-          <li><b>Handschrift zeichnen:</b> Unter <em>Eigene Handschrift</em> Zeichen glatt im 4×4-Raster anlegen.</li>
-          <li><b>Text eingeben:</b> Unter <em>Neue Seite erstellen</em> Text, Papier, Stift und Größe wählen.</li>
-          <li><b>Exportieren:</b> Für kalibrierten Slot-Patch die Vorlage nutzen oder für vollständige Mehrseiter <em>Vektor-PDF für Goodnotes</em> wählen.</li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="pageView" class="hidden">
-      <div class="panel card">
-        <h2>Text zu Goodnotes (Vektor-PDF &amp; kalibrierter Container-Patch)</h2>
-
-        <div class="grid-3">
-          <label>
-            1. Papierart
-            <select id="paperStyle">
-              <option value="lined" selected>Liniert (mittig auf Linie)</option>
-              <option value="grid">Kariert (4×4 / Raster)</option>
-              <option value="blank">Blanko</option>
-            </select>
-          </label>
-          <label>
-            2. Linienabstand (pt)
-            <input id="lineSpacing" type="number" value="44" min="24" max="80" step="1" />
-          </label>
-          <label>
-            3. Vorlage (Zeichen)
-            <select id="templatePresetSelect">
-              <option value="de_print">Deutsch Druckschrift</option>
-              <option value="de_cursive">Deutsch Schreibschrift</option>
-              <option value="en_print">Englisch Druckschrift</option>
-              <option value="fr_print">Französisch Druckschrift</option>
-              <option value="es_print">Spanisch Druckschrift</option>
-              <option value="ru_print">Russisch Druckschrift</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="grid-3">
-          <label>
-            4. Schreibfeder
-            <select id="penStyle">
-              <option value="fountain">Füller (glatt, klassisch)</option>
-              <option value="fineliner">Fineliner (präzise, gleichmäßig)</option>
-              <option value="ballpoint">Kugelschreiber (leicht, alltagsnah)</option>
-              <option value="calligraphy">Pinsel / Kalligrafie (glatt)</option>
-              <option value="marker">Breitfeder / Textmarker (breit)</option>
-            </select>
-          </label>
-          <label>
-            5. Stiftfarbe
-            <input id="penColor" type="color" value="#1d1d1f" />
-          </label>
-          <label>
-            6. Linienfarbe
-            <input id="lineColor" type="color" value="#9cb3d9" />
-          </label>
-        </div>
-
-        <div class="color-swatches" aria-label="Schnellauswahl Stiftfarbe">
-          <span style="font-size:0.78rem; color:var(--ink-secondary); margin-right:4px;">Stift-Schnellwahl:</span>
-          <button type="button" class="swatch-btn active" data-color="#1d1d1f" style="background:#1d1d1f;" title="Schwarz"></button>
-          <button type="button" class="swatch-btn" data-color="#0f3d91" style="background:#0f3d91;" title="Königsblau"></button>
-          <button type="button" class="swatch-btn" data-color="#1e6091" style="background:#1e6091;" title="Füllerblau"></button>
-          <button type="button" class="swatch-btn" data-color="#b42318" style="background:#b42318;" title="Rot"></button>
-          <button type="button" class="swatch-btn" data-color="#1b5e20" style="background:#1b5e20;" title="Grün"></button>
-          <button type="button" class="swatch-btn" data-color="#4b5563" style="background:#4b5563;" title="Grau"></button>
-        </div>
-
-        <div class="grid-2">
-          <label>
-            7. Schriftgröße (pt)
-            <input id="penSize" type="number" value="26" min="10" max="90" step="0.5" />
-          </label>
-          <label>
-            8. Stiftdicke (pt)
-            <input id="strokeWidth" type="number" value="2.6" min="0.8" max="10" step="0.2" />
-          </label>
-        </div>
-
-        <div class="mode-switch-row">
-          <span class="mode-switch-label">9. Eingabe-Modus</span>
-          <div class="segmented-switch" role="group" aria-label="Text oder Vokabeln">
-            <button type="button" id="modeTextBtn" class="active">Text</button>
-            <button type="button" id="modeVocabBtn">Vokabeln</button>
-          </div>
-        </div>
-
-        <label style="margin-top:6px;">
-          10. Titel des Blattes (optional für Speichern)
-          <input id="pageTitleInput" type="text" placeholder="z. B. Englisch Unit 2 oder Aufsatz" />
-        </label>
-
-        <label id="textInputLabel" style="margin-top:10px;">
-          11. Inhalt eingeben (sitzt auf der Linie, Trennstrich bei Wortumbruch)
-          <textarea id="textInput">Der Hund läuft schnell über den Hof.
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qlymph 0.060 · Schreibstudio</title>
+<style>
+*{box-sizing:border-box}
+
+body{margin:0;background:#f3f5fa;color:#192945;font:16px/1.5 system-ui,sans-serif}
+header{background:#152949;color:white}
+nav,main{max-width:1080px;margin:auto;padding:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+main{display:block}
+strong{font-size:23px;margin-right:auto;letter-spacing:-1px}
+small,p,label{color:#51617b}
+header small{color:#bbd1ff;letter-spacing:0;font:14px system-ui}
+button,input,textarea,select,.file{font:inherit;border:1px solid #ccd5e4;border-radius:10px;padding:9px 12px;background:white;color:inherit;max-width:100%;min-width:0}
+button,.file{cursor:pointer;font-size:14px;font-weight:600}
+button:hover,.file:hover{border-color:#2370ed}
+nav button{background:transparent;color:white;border:0}
+nav button:hover,nav .on{background:#314b76}
+button:disabled{opacity:.45;cursor:default}
+.primary,.on{background:#175dd6;color:white;border-color:transparent}
+.danger{color:#ae2936}
+input,select,textarea{display:block;width:100%;margin-top:5px;color:#192945}
+input[type=color]{height:44px;padding:4px}
+input[type=checkbox]{display:inline;width:auto}
+textarea{resize:vertical}
+label{font-size:14px}
+article,details{padding:clamp(14px,3vw,26px);border:1px solid #dfe5ef;border-radius:17px;margin:14px 0;background:white;min-width:0}
+summary{cursor:pointer;font-weight:bold}
+h1,h2,p{margin:0 0 12px}
+h1{font-size:clamp(26px,4vw,39px);letter-spacing:-1px}
+h2{font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:13px;margin:12px 0}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.row>*{max-width:100%}
+#sheet{width:100%;display:block;max-width:730px;margin:auto;border:1px solid #ccd5e4}
+output,pre{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3ff;padding:12px;border-radius:10px;margin:10px 0;font-size:14px}
+pre{background:#152949;color:#eff6ff}
+a{color:#1555c2}
+#pads{max-height:62vh;overflow:auto}
+.pad{border-bottom:1px solid #dfe5ef;padding:9px 0}
+.pad canvas{width:138px;height:138px;touch-action:none;display:block;border:1px solid #aebdd6;border-radius:8px;cursor:crosshair}
+.pad button{padding:6px;margin:3px;font-size:12px}
+.pad b{width:40px;font-size:26px}
+#msg{position:sticky;bottom:5px;background:#193865;color:white;z-index:4}
+#msg a{color:white}
+#msg:empty,[hidden]{display:none!important}
+.tile{overflow-wrap:anywhere;background:#f5f8fc;padding:14px;border-radius:12px}
+.hero{background:repeating-linear-gradient(white 0 33px,#e6effc 33px 34px);padding:36px 22px}
+.hero p{max-width:600px}
+.dot{width:34px;height:34px;border-radius:50%}
+button:focus-visible{outline:3px solid orange}
+
+</style>
+<header>
+<nav>
+<strong>Qlymph <small>0.060</small>
+</strong>
+<button data-go="home">Start</button>
+<button data-go="page">Blatt erstellen</button>
+<button data-go="trainer">Handschrift</button>
+<button data-go="history">Verlauf</button>
+<button data-go="settings">Einstellungen</button>
+</nav>
+</header>
+<main>
+<section id="home">
+<article class="hero">
+<h1>Dein Text in deiner Handschrift</h1>
+<p>Zeichne deine Buchstaben oder probiere die mitgelieferte Schrift aus. Die Bearbeitung läuft lokal in diesem Browser.</p>
+<div class="row">
+<button class="primary" data-go="page">Neues Blatt</button>
+<button data-go="trainer">Handschrift anlegen</button>
+</div>
+</article>
+<article>
+<h2>Dein Schreibstudio</h2>
+<output id="summary">
+</output>
+<ol>
+<li>Zeichne im Raster auf der blauen Grundlinie. Eine Variante pro Zeichen genügt.</li>
+<li>Wähle im Editor dieselbe Schriftvorlage. Fehlende Zeichen werden ergänzt.</li>
+<li>Nutze das Vektor-PDF für vollständige Blätter. Für Versuche mit Stiftstrichen in Goodnotes öffne die Vorlagenprüfung.</li>
+</ol>
+<button data-go="history">Verlauf öffnen</button>
+</article>
+</section>
+<section id="page" hidden>
+<article id="editor">
+<h2>Blatt gestalten</h2>
+<div class="grid" id="fields">
+</div>
+<div class="row" id="colors">Stiftfarbe</div>
+<label>Titel<input id="title" placeholder="Mein Blatt">
+</label>
+<div class="row">
+<button id="normal">Text</button>
+<button id="vocab">Vokabeln</button>
+</div>
+<label>Inhalt<textarea id="text" rows="5">Der Hund läuft schnell über den Hof.
 Wie geht es dir heute?</textarea>
-        </label>
-
-        <div class="toolbar" style="margin-top:12px;">
-          <button type="button" class="secondary hidden" id="formatVocabBtn">Vokabeln jetzt anordnen (Wort + --- + Satz)</button>
-          <button type="button" class="ghost" id="savePageBtn">Blatt speichern &amp; in Verlauf</button>
-          <button type="button" class="ghost" id="rerollPreviewBtn">Zufallsvarianten neu würfeln</button>
-        </div>
-
-        <div class="preview-wrap">
-          <div class="preview-header">
-            <span id="previewMeta">Qlymph Vorschau: Seite 1 von 1</span>
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <button type="button" class="mini-btn" id="prevPreviewPageBtn">Vorherige Seite</button>
-              <button type="button" class="mini-btn" id="nextPreviewPageBtn">Nächste Seite</button>
-            </div>
-          </div>
-          <canvas id="previewCanvas" width="850" height="1050"></canvas>
-        </div>
-
-        <label class="optional-box" style="margin-top:14px;">
-          .goodnotes-Container-Vorlage (kalibrierter Slot-Patch: X 24.79–751.34, Y 28.50–1056.16)
-          <input id="tplFile" type="file" accept=".goodnotes,.zip" />
-        </label>
-        <div class="toolbar" style="margin-top:8px;">
-          <button id="pdfBtn" type="button">Vektor-PDF für Goodnotes (v. 0.059)</button>
-          <button id="inspectTplBtn" type="button" class="ghost">Vorlage prüfen</button>
-          <button id="singleStrokeBtn" type="button" class="ghost">Ein-Strich-Test .goodnotes</button>
-          <button id="buildBtn" type="button" class="secondary">Container-Patch .goodnotes (kalibriert)</button>
-        </div>
-
-        <div class="status" id="status">Bereit.</div>
-        <div id="downloadLinkSlot"></div>
-      </div>
-
-      <div class="panel card">
-        <h2>Gespeicherte Blätter</h2>
-        <div class="toolbar">
-          <button type="button" class="mini-btn" id="selectAllPagesBtn">Alle auswählen</button>
-          <button type="button" class="mini-btn" id="deselectAllPagesBtn">Auswahl aufheben</button>
-          <button type="button" class="mini-btn" id="exportPagesBackupBtn">Blätter sichern</button>
-          <label style="flex-direction:row; align-items:center; padding:6px 12px; cursor:pointer; margin:0; border-radius:7px; font-size:0.76rem; background:var(--surface); border-color:var(--border);">
-            <span>Blätter wiederherstellen</span>
-            <input id="importPagesBackupFile" type="file" accept=".json,.qlymphpages" style="display:none;" />
-          </label>
-          <span id="selectedPagesCount" style="font-size:0.8rem; color:var(--ink-secondary); font-variant-numeric:tabular-nums;">0 ausgewählt</span>
-        </div>
-        <div id="savedPagesList" class="saved-pages-list">Noch keine Blätter gespeichert.</div>
-      </div>
-    </section>
-
-    <section id="trainerView" class="hidden">
-      <div class="panel card">
-        <h2>Handschrift anlegen</h2>
-        <div class="toolbar">
-          <input id="profileNameInput" type="text" placeholder="Name (z. B. Lucas)" style="width:185px; border-radius:8px; padding:8px 12px;" />
-          <button type="button" class="mini-btn" id="applyProfileNameBtn">Profil übernehmen</button>
-          <select id="trainerPresetSelect" style="width:auto; border-radius:8px; padding:8px 12px;">
-            <option value="de_print">Deutsch Druckschrift</option>
-            <option value="de_cursive">Deutsch Schreibschrift</option>
-            <option value="en_print">Englisch Druckschrift</option>
-            <option value="fr_print">Französisch Druckschrift</option>
-            <option value="es_print">Spanisch Druckschrift</option>
-            <option value="ru_print">Russisch Druckschrift</option>
-          </select>
-          <select id="filterGroup" style="width:auto; border-radius:8px; padding:8px 12px;">
-            <option value="ALL">Passende Zeichen anzeigen</option>
-            <option value="UPPER">Großbuchstaben (2 Blöcke)</option>
-            <option value="LOWER">Kleinbuchstaben (3 Blöcke)</option>
-            <option value="EXTRA">Zahlen &amp; Sonderzeichen</option>
-          </select>
-          <button type="button" id="saveNowBtn">Jetzt speichern</button>
-          <button type="button" class="secondary" id="exportHandwritingBtn">Handschrift sichern</button>
-          <label style="flex-direction:row; align-items:center; padding:8px 12px; cursor:pointer; margin:0; border-radius:8px; background:var(--bg); border-color:var(--border-soft);">
-            <span>Handschrift wiederherstellen</span>
-            <input id="importHandwritingFile" type="file" accept=".json,.qlymphhand" style="display:none;" />
-          </label>
-          <button type="button" class="ghost" id="clearAllBtn">Vorlage löschen</button>
-        </div>
-        <div id="saveInfo" style="font-size:0.8rem; color:var(--ink-secondary); margin-bottom:12px; font-variant-numeric:tabular-nums;">
-          Automatisch im Browser gespeichert.
-        </div>
-        <div class="scroll-list" id="rowsContainer"></div>
-      </div>
-    </section>
-
-    <section id="historyView" class="hidden">
-      <div class="panel card">
-        <h2>Blätter-Verlauf (automatisch gemerkt)</h2>
-        <div class="toolbar">
-          <button type="button" class="mini-btn" id="exportHistoryBtn">Verlauf sichern</button>
-          <label style="flex-direction:row; align-items:center; padding:6px 12px; cursor:pointer; margin:0; border-radius:7px; font-size:0.76rem; background:var(--surface); border-color:var(--border);">
-            <span>Verlauf wiederherstellen</span>
-            <input id="importHistoryFile" type="file" accept=".json,.qlymphhistory" style="display:none;" />
-          </label>
-          <button type="button" class="mini-btn danger" id="clearHistoryBtn">Verlauf leeren</button>
-        </div>
-        <div id="historyList" class="history-list">Noch kein Verlauf vorhanden.</div>
-      </div>
-    </section>
-  </main>
-
-  <aside id="settingsDrawer" class="drawer-backdrop hidden" aria-label="Einstellungen">
-    <div class="drawer-panel">
-      <div class="drawer-head">
-        <h2 style="margin:0;">Einstellungen</h2>
-        <button type="button" class="mini-btn" id="closeSettingsBtn">Schließen</button>
-      </div>
-      <label>
-        Standard-Papierart
-        <select id="defaultPaperStyleInput">
-          <option value="lined">Liniert</option>
-          <option value="grid">Kariert</option>
-          <option value="blank">Blanko</option>
-        </select>
-      </label>
-      <label>
-        Standard-Stiftfarbe
-        <input id="defaultPenColorInput" type="color" value="#1d1d1f" />
-      </label>
-      <label>
-        Standard-Schriftgröße (pt)
-        <input id="defaultPenSizeInput" type="number" min="10" max="90" step="0.5" value="26" />
-      </label>
-      <label>
-        Standard-Stiftdicke (pt)
-        <input id="defaultStrokeWidthInput" type="number" min="0.8" max="10" step="0.2" value="2.6" />
-      </label>
-      <label>
-        Standard-Schreibfeder
-        <select id="defaultPenStyleInput">
-          <option value="fountain">Füller</option>
-          <option value="fineliner">Fineliner</option>
-          <option value="ballpoint">Kugelschreiber</option>
-          <option value="calligraphy">Kalligrafie</option>
-          <option value="marker">Breitfeder</option>
-        </select>
-      </label>
-      <button type="button" id="saveSettingsBtn">Standards übernehmen</button>
-      <div class="drawer-note">
-        <b>Lokaler Speicher:</b> Handschriften, Blätter und Verlauf bleiben im Browser (<code>localStorage</code>).
-      </div>
-    </div>
-  </aside>
-
-  <script>
-    const STORAGE_KEY_V3 = 'qlymph_template_presets_v1';
-    const STORAGE_KEY_V2 = 'qlymph_blocks_styles_v1';
-    const LEGACY_PRINT_KEY = 'gn_4x4_blocks_v13';
-    const SAVED_PAGES_KEY = 'qlymph_saved_pages_v1';
-    const HISTORY_KEY = 'qlymph_pages_history_v1';
-    const PROFILE_KEY = 'qlymph_handwriting_profile_v1';
-    const SETTINGS_KEY = 'qlymph_settings_v1';
-    const COORD_SIG = [0x4a, 0x23, 0x0a, 0x18, 0x0a, 0x0a, 0x0d];
-
-    const GOODNOTES_BOX = {
-      minX: 24.79,
-      maxX: 751.34,
-      minY: 28.50,
-      maxY: 1056.16
-    };
-
-    const PRESET_KEYS = ['de_print', 'de_cursive', 'en_print', 'fr_print', 'es_print', 'ru_print'];
-    const PRESET_LABELS = {
-      de_print: 'Deutsch Druckschrift',
-      de_cursive: 'Deutsch Schreibschrift',
-      en_print: 'Englisch Druckschrift',
-      fr_print: 'Französisch Druckschrift',
-      es_print: 'Spanisch Druckschrift',
-      ru_print: 'Russisch Druckschrift'
-    };
-
-    const PRESET_SAMPLES = {
-      de_print: 'Der Hund läuft schnell über den Hof.\nWie geht es dir heute?',
-      de_cursive: 'Der Hund läuft schnell über den Hof.\nWie geht es dir heute?',
-      en_print: 'The dog runs fast across the yard.\nHow are you doing today?',
-      fr_print: 'Bonjour! Ça va très bien?\nL’élève étudie à la bibliothèque.',
-      es_print: '¡Hola! ¿Cómo estás hoy?\nEl niño mañana aprende español.',
-      ru_print: 'Привет! Как дела?\nЯ учу русский язык каждый день.'
-    };
-
-    const FIXED_START_X = 58.8;
-    const FIXED_START_Y = 58.8;
-    const FIXED_MAX_WIDTH = 720;
-    const FIXED_PAGE_HEIGHT = 1050;
-
-    let currentView = 'home';
-    let contentMode = 'text';
-    let previewPageIndex = 0;
-    let cachedPreviewData = null;
-    let previewTimer = null;
-
-    const DE_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ'.split('');
-    const DE_LOWER = 'abcdefghijklmnopqrstuvwxyzäöüß'.split('');
-    const EN_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-    const EN_LOWER = 'abcdefghijklmnopqrstuvwxyz'.split('');
-    const FR_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÊËÀÂÇÎÏÔÙÛÜŒÆ'.split('');
-    const FR_LOWER = 'abcdefghijklmnopqrstuvwxyzéèêëàâçîïôùûüœæ'.split('');
-    const ES_UPPER = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZÁÉÍÓÚÜ'.split('');
-    const ES_LOWER = 'abcdefghijklmnñopqrstuvwxyzáéíóúü'.split('');
-    const RU_UPPER = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('');
-    const RU_LOWER = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'.split('');
-    const EXTRA = '0123456789.,!?-:;()/+=?"¿¡'.split('');
-    const ALL_LOWER_SET = new Set([...DE_LOWER, ...EN_LOWER, ...FR_LOWER, ...ES_LOWER, ...RU_LOWER]);
-
-    function getCharsetForPreset(presetKey) {
-      let upper = DE_UPPER, lower = DE_LOWER;
-      if (presetKey === 'en_print') { upper = EN_UPPER; lower = EN_LOWER; }
-      else if (presetKey === 'fr_print') { upper = FR_UPPER; lower = FR_LOWER; }
-      else if (presetKey === 'es_print') { upper = ES_UPPER; lower = ES_LOWER; }
-      else if (presetKey === 'ru_print') { upper = RU_UPPER; lower = RU_LOWER; }
-      return {
-        UPPER: upper.map(ch => ({ ch, count: 2 })),
-        LOWER: lower.map(ch => ({ ch, count: presetKey === 'de_cursive' ? 3 : 2 })),
-        EXTRA: EXTRA.map(ch => ({ ch, count: 2 }))
-      };
-    }
-
-    const PEN_PRESETS = {
-      fountain: { label: 'Füller', widthMult: 1.0, alpha: 0.96, spacingMult: 1.0, cap: 'round' },
-      fineliner: { label: 'Fineliner', widthMult: 0.72, alpha: 1.0, spacingMult: 1.05, cap: 'round' },
-      ballpoint: { label: 'Kugelschreiber', widthMult: 0.85, alpha: 0.86, spacingMult: 1.0, cap: 'round' },
-      calligraphy: { label: 'Pinsel / Kalligrafie', widthMult: 1.28, alpha: 0.96, spacingMult: 1.08, cap: 'round' },
-      marker: { label: 'Breitfeder', widthMult: 1.85, alpha: 0.62, spacingMult: 1.12, cap: 'square' }
-    };
-
-    const FALLBACK_GLYPHS = {
-      'A': { w: 9, s: [[[0,10],[4.5,0],[9,10]], [[1.8,6.5],[7.2,6.5]]] },
-      'B': { w: 8, s: [[[0,0],[0,10]], [[0,0],[5.5,0],[7.5,1.5],[7.5,3.5],[5.5,5],[0,5]], [[5.5,5],[8,6.5],[8,8.5],[5.5,10],[0,10]]] },
-      'C': { w: 8, s: [[[8,2],[6,0],[2.5,0],[0.5,2.5],[0.5,7.5],[2.5,10],[6,10],[8,8]]] },
-      'D': { w: 8, s: [[[0,0],[0,10]], [[0,0],[4.5,0],[7.5,2.5],[7.5,7.5],[4.5,10],[0,10]]] },
-      'E': { w: 7, s: [[[7,0],[0,0],[0,10],[7,10]], [[0,5],[5.5,5]]] },
-      'F': { w: 7, s: [[[7,0],[0,0],[0,10]], [[0,5],[5.5,5]]] },
-      'G': { w: 8, s: [[[8,2],[6,0],[2.5,0],[0.5,2.5],[0.5,7.5],[2.5,10],[6.5,10],[8,8],[8,5.5],[4.5,5.5]]] },
-      'H': { w: 8, s: [[[0,0],[0,10]], [[8,0],[8,10]], [[0,5],[8,5]]] },
-      'I': { w: 4, s: [[[2,0],[2,10]], [[0.5,0],[3.5,0]], [[0.5,10],[3.5,10]]] },
-      'J': { w: 7, s: [[[6,0],[6,7.5],[4.5,10],[2,10],[0.5,8]]] },
-      'K': { w: 8, s: [[[0,0],[0,10]], [[7.5,0],[0,5.5]], [[2,4],[8,10]]] },
-      'L': { w: 7, s: [[[0,0],[0,10],[7,10]]] },
-      'M': { w: 10, s: [[[0,10],[0,0],[5,6.5],[10,0],[10,10]]] },
-      'N': { w: 8, s: [[[0,10],[0,0],[8,10],[8,0]]] },
-      'O': { w: 9, s: [[[2.5,0],[6.5,0],[8.5,2.5],[8.5,7.5],[6.5,10],[2.5,10],[0.5,7.5],[0.5,2.5],[2.5,0]]] },
-      'P': { w: 8, s: [[[0,10],[0,0],[5.5,0],[7.5,1.5],[7.5,4],[5.5,5.5],[0,5.5]]] },
-      'Q': { w: 9, s: [[[2.5,0],[6.5,0],[8.5,2.5],[8.5,7.5],[6.5,10],[2.5,10],[0.5,7.5],[0.5,2.5],[2.5,0]], [[5.5,7.5],[9,10.5]]] },
-      'R': { w: 8, s: [[[0,10],[0,0],[5.5,0],[7.5,1.5],[7.5,4],[5.5,5.5],[0,5.5]], [[4.5,5.5],[8,10]]] },
-      'S': { w: 8, s: [[[7.5,1.8],[5.5,0],[2,0],[0.5,1.8],[1.5,4],[6.5,5.8],[7.5,8],[5.5,10],[2,10],[0.5,8.2]]] },
-      'T': { w: 8, s: [[[0,0],[8,0]], [[4,0],[4,10]]] },
-      'U': { w: 8, s: [[[0.5,0],[0.5,7.5],[2.5,10],[5.5,10],[7.5,7.5],[7.5,0]]] },
-      'V': { w: 8, s: [[[0,0],[4,10],[8,0]]] },
-      'W': { w: 11, s: [[[0,0],[2.5,10],[5.5,3],[8.5,10],[11,0]]] },
-      'X': { w: 8, s: [[[0,0],[8,10]], [[8,0],[0,10]]] },
-      'Y': { w: 8, s: [[[0,0],[4,5],[8,0]], [[4,5],[4,10]]] },
-      'Z': { w: 8, s: [[[0,0],[8,0],[0,10],[8,10]]] },
-      'a': { w: 7, s: [[[6,4.5],[4.5,3.5],[2,3.5],[0.5,5.5],[0.5,8.5],[2,10],[4.5,10],[6,8.5]], [[6,3.5],[6.3,10]]] },
-      'b': { w: 7, s: [[[0.5,0],[0.5,10]], [[0.5,5],[2.2,3.5],[4.8,3.5],[6.5,5.5],[6.5,8.5],[4.8,10],[2.2,10],[0.5,8.5]]] },
-      'c': { w: 6, s: [[[5.8,4.8],[4.2,3.5],[2,3.5],[0.5,5.5],[0.5,8.2],[2,10],[4.5,10],[5.8,8.8]]] },
-      'd': { w: 7, s: [[[6,0],[6,10]], [[6,5],[4.3,3.5],[2,3.5],[0.5,5.5],[0.5,8.2],[2,10],[4.3,10],[6,8.5]]] },
-      'e': { w: 7, s: [[[0.6,6.6],[6.2,6.6],[6.2,5],[4.5,3.5],[2,3.5],[0.5,5.5],[0.5,8.2],[2.2,10],[5.2,10]]] },
-      'f': { w: 5, s: [[[4.8,1],[3.5,0],[2.2,1],[2.2,10]], [[0.5,4],[4.5,4]]] },
-      'g': { w: 7, s: [[[6,4.5],[4.3,3.5],[2,3.5],[0.5,5.5],[0.5,8.2],[2,10],[4.3,10],[6,8.5]], [[6,3.5],[6,11.5],[4.5,13.5],[2,13.5],[0.8,12.2]]] },
-      'h': { w: 7, s: [[[0.5,0],[0.5,10]], [[0.5,5.5],[2.3,3.5],[4.5,3.5],[6,5],[6,10]]] },
-      'i': { w: 3, s: [[[1.5,3.8],[1.5,10]], [[1.5,1.2]]] },
-      'j': { w: 4, s: [[[2.5,3.8],[2.5,11.5],[1.3,13.5],[0.2,12.8]], [[2.5,1.2]]] },
-      'k': { w: 6, s: [[[0.5,0],[0.5,10]], [[5.5,3.5],[0.8,7]], [[2.4,5.8],[5.8,10]]] },
-      'l': { w: 3, s: [[[1.5,0],[1.5,9],[2.4,10]]] },
-      'm': { w: 10, s: [[[0.5,3.5],[0.5,10]], [[0.5,5],[2,3.5],[3.8,3.5],[5,5],[5,10]], [[5,5],[6.5,3.5],[8.2,3.5],[9.5,5],[9.5,10]]] },
-      'n': { w: 7, s: [[[0.5,3.5],[0.5,10]], [[0.5,5.2],[2.2,3.5],[4.5,3.5],[6,5],[6,10]]] },
-      'o': { w: 7, s: [[[2.2,3.5],[4.8,3.5],[6.3,5.3],[6.3,8.2],[4.8,10],[2.2,10],[0.6,8.2],[0.6,5.3],[2.2,3.5]]] },
-      'p': { w: 7, s: [[[0.5,3.5],[0.5,13.5]], [[0.5,5],[2.2,3.5],[4.8,3.5],[6.3,5.3],[6.3,8.2],[4.8,10],[2.2,10],[0.5,8.5]]] },
-      'q': { w: 7, s: [[[6,3.5],[6,13.5]], [[6,5],[4.3,3.5],[2,3.5],[0.5,5.3],[0.5,8.2],[2,10],[4.3,10],[6,8.5]]] },
-      'r': { w: 5, s: [[[0.5,3.5],[0.5,10]], [[0.5,5.5],[2,3.8],[3.8,3.5],[4.8,4.3]]] },
-      's': { w: 6, s: [[[5.4,4.5],[3.8,3.5],[1.6,3.5],[0.6,4.7],[1.5,6.2],[4.8,7.2],[5.5,8.7],[4,10],[1.5,10],[0.5,9]]] },
-      't': { w: 5, s: [[[2.2,1],[2.2,8.8],[3.2,10],[4.5,9.6]], [[0.5,3.8],[4.2,3.8]]] },
-      'u': { w: 7, s: [[[0.6,3.5],[0.6,8.2],[2,10],[4.3,10],[6,8.2]], [[6,3.5],[6,10]]] },
-      'v': { w: 6, s: [[[0.4,3.5],[3,10],[5.6,3.5]]] },
-      'w': { w: 9, s: [[[0.4,3.5],[2.2,10],[4.5,5],[6.8,10],[8.6,3.5]]] },
-      'x': { w: 6, s: [[[0.5,3.5],[5.5,10]], [[5.5,3.5],[0.5,10]]] },
-      'y': { w: 6, s: [[[0.5,3.5],[3.2,9.8]], [[5.6,3.5],[1.8,13.2],[0.5,13.5]]] },
-      'z': { w: 6, s: [[[0.5,3.5],[5.5,3.5],[0.5,10],[5.5,10]]] },
-      '0': { w: 7, s: [[[2.2,0],[4.8,0],[6.3,2.5],[6.3,7.5],[4.8,10],[2.2,10],[0.7,7.5],[0.7,2.5],[2.2,0]]] },
-      '1': { w: 5, s: [[[0.8,2.2],[2.8,0],[2.8,10]], [[1,10],[4.5,10]]] },
-      '2': { w: 7, s: [[[0.8,2.2],[2.2,0],[4.8,0],[6.2,2],[6,4.2],[0.6,10],[6.4,10]]] },
-      '3': { w: 7, s: [[[0.8,1.5],[2.5,0],[4.8,0],[6.2,1.8],[5.8,4],[3.2,4.8]], [[3.2,4.8],[6,5.8],[6.2,8.2],[4.6,10],[2.2,10],[0.6,8.5]]] },
-      '4': { w: 7, s: [[[5,10],[5,0],[0.5,6.8],[6.6,6.8]]] },
-      '5': { w: 7, s: [[[6,0],[1.2,0],[1,4.4],[4.5,4.2],[6.2,6],[6.2,8.2],[4.5,10],[2,10],[0.6,8.6]]] },
-      '6': { w: 7, s: [[[5.5,1],[3.8,0],[2,0],[0.7,2.5],[0.7,7.8],[2.2,10],[4.8,10],[6.2,8],[6,5.8],[4.2,4.6],[1,5.4]]] },
-      '7': { w: 7, s: [[[0.6,0],[6.4,0],[2.4,10]]] },
-      '8': { w: 7, s: [[[3.5,4.6],[1.4,3.6],[1.2,1.6],[2.6,0],[4.4,0],[5.8,1.6],[5.6,3.6],[3.5,4.6],[1.2,6],[1,8.3],[2.4,10],[4.6,10],[6,8.3],[5.8,6],[3.5,4.6]]] },
-      '9': { w: 7, s: [[[6,4.6],[4.2,5.4],[2,5],[0.7,3.2],[1,1.2],[2.6,0],[4.8,0],[6.2,2],[6.2,7.5],[4.6,10],[2.2,10],[1,9]]] },
-      '.': { w: 3, s: [[[1.5,9.5]]] },
-      ',': { w: 3, s: [[[1.7,9],[1.2,11.5]]] },
-      '!': { w: 3, s: [[[1.5,0],[1.5,7.2]], [[1.5,9.5]]] },
-      '?': { w: 6, s: [[[0.8,2],[2.2,0],[4.5,0],[5.6,1.8],[5.2,3.8],[3,5.4],[3,7.2]], [[3,9.5]]] },
-      '-': { w: 5, s: [[[0.8,5.5],[4.2,5.5]]] },
-      ' ': { w: 4.5, s: [] }
-    };
-
-    const CHAR_FALLBACK_MAP = {
-      'ä': 'a', 'ö': 'o', 'ü': 'u', 'Ä': 'A', 'Ö': 'O', 'Ü': 'U', 'ß': 's',
-      'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'à': 'a', 'â': 'a', 'ç': 'c',
-      'î': 'i', 'ï': 'i', 'ô': 'o', 'ù': 'u', 'û': 'u', 'ñ': 'n', 'á': 'a',
-      'í': 'i', 'ó': 'o', 'ú': 'u', '¿': '?', '¡': '!'
-    };
-
-    let presetStore = { de_print: {}, de_cursive: {}, en_print: {}, fr_print: {}, es_print: {}, ru_print: {} };
-    let savedPages = [];
-    let historyItems = [];
-    let selectedPageIds = new Set();
-    let handwritingProfile = 'Eigene Handschrift';
-
-    function cloneRawStrokes(raw) {
-      if (!Array.isArray(raw)) return [];
-      return raw.map(st => Array.isArray(st) ? st.map(p => ({ x: Number(p.x), y: Number(p.y) })) : []);
-    }
-
-    function dedupeRawStroke(st) {
-      if (!Array.isArray(st) || st.length <= 1) return st || [];
-      const out = [st[0]];
-      for (let i = 1; i < st.length; i++) {
-        const prev = out[out.length - 1];
-        if (Math.hypot(st[i].x - prev.x, st[i].y - prev.y) >= 0.7) out.push(st[i]);
-      }
-      return out;
-    }
-
-    function normalizeBlock(rawStrokes, w = 128, h = 128) {
-      if (!Array.isArray(rawStrokes) || rawStrokes.length === 0) return null;
-      const clonedRaw = cloneRawStrokes(rawStrokes).map(dedupeRawStroke).filter(st => st.length > 0);
-      if (!clonedRaw.length) return null;
-
-      let minX = Infinity, maxX = -Infinity;
-      for (const st of clonedRaw) for (const p of st) {
-        if (Number.isFinite(p.x)) { if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; }
-      }
-      if (!Number.isFinite(minX)) return null;
-
-      const spanX = Math.max(w * 0.22, maxX - minX);
-      const glyphW = Math.max(3.2, Math.min(11, (spanX / w) * 10));
-      const s = clonedRaw.map(st => {
-        if (st.length === 1) {
-          const px = Number((((st[0].x - minX) / w) * 10).toFixed(2));
-          const py = Number(((st[0].y / h) * 13.33).toFixed(2));
-          return [[px, py]];
-        }
-        return st.map(p => [Number((((p.x - minX) / w) * 10).toFixed(2)), Number(((p.y / h) * 13.33).toFixed(2))]);
-      }).filter(st => st.length >= 1);
-
-      if (!s.length) return null;
-      return { w: Number(glyphW.toFixed(2)), s, raw: clonedRaw };
-    }
-
-    function normalizeEntry(entry) {
-      if (!entry || typeof entry !== 'object') return null;
-      if (Array.isArray(entry.s) && entry.s.length > 0) {
-        const cleanS = entry.s
-          .filter(poly => Array.isArray(poly) && poly.length >= 1)
-          .map(poly => poly.filter(pt => Array.isArray(pt) && pt.length >= 2 && Number.isFinite(pt[0]) && Number.isFinite(pt[1])))
-          .filter(poly => poly.length >= 1);
-        if (cleanS.length > 0) {
-          const w = typeof entry.w === 'number' && Number.isFinite(entry.w) ? entry.w : 7;
-          return { w, s: cleanS, raw: cloneRawStrokes(entry.raw) };
-        }
-      }
-      if (Array.isArray(entry.raw) && entry.raw.length > 0) return normalizeBlock(entry.raw, 128, 128);
-      return null;
-    }
-
-    function isValidGlyphEntry(entry) { return Boolean(normalizeEntry(entry)); }
-
-    function mergeMaps(primary, secondary) {
-      const out = {};
-      const keys = new Set([...Object.keys(secondary || {}), ...Object.keys(primary || {})]);
-      for (const k of keys) {
-        const pNorm = normalizeEntry(primary?.[k]);
-        const sNorm = normalizeEntry(secondary?.[k]);
-        if (pNorm) out[k] = pNorm;
-        else if (sNorm) out[k] = sNorm;
-      }
-      return out;
-    }
-
-    function syncSwatchActive(color) {
-      document.querySelectorAll('.swatch-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.color.toLowerCase() === color.toLowerCase());
-      });
-    }
-
-    function loadSettings() {
-      try {
-        const raw = localStorage.getItem(SETTINGS_KEY);
-        if (!raw) return;
-        const s = JSON.parse(raw);
-        if (s.paperStyle) document.getElementById('paperStyle').value = s.paperStyle;
-        if (s.penColor) { document.getElementById('penColor').value = s.penColor; syncSwatchActive(s.penColor); }
-        if (Number.isFinite(Number(s.penSize))) document.getElementById('penSize').value = Number(s.penSize);
-        if (Number.isFinite(Number(s.strokeWidth))) document.getElementById('strokeWidth').value = Number(s.strokeWidth);
-        if (s.penStyle && PEN_PRESETS[s.penStyle]) document.getElementById('penStyle').value = s.penStyle;
-      } catch (_) {}
-    }
-
-    function loadPresetStore() {
-      presetStore = { de_print: {}, de_cursive: {}, en_print: {}, fr_print: {}, es_print: {}, ru_print: {} };
-      try {
-        const rawV3 = localStorage.getItem(STORAGE_KEY_V3) || localStorage.getItem('ttw_template_presets_v1');
-        if (rawV3) {
-          const parsed = JSON.parse(rawV3);
-          for (const k of PRESET_KEYS) if (parsed && parsed[k]) presetStore[k] = mergeMaps(parsed[k], {});
-        }
-      } catch (_) {}
-      try {
-        const rawV2 = localStorage.getItem(STORAGE_KEY_V2) || localStorage.getItem('ttw_blocks_styles_v1');
-        if (rawV2) {
-          const parsed = JSON.parse(rawV2);
-          if (parsed?.print) presetStore.de_print = mergeMaps(presetStore.de_print, parsed.print);
-          if (parsed?.cursive) presetStore.de_cursive = mergeMaps(presetStore.de_cursive, parsed.cursive);
-        }
-      } catch (_) {}
-      try {
-        const rawLegacy = localStorage.getItem(LEGACY_PRINT_KEY);
-        if (rawLegacy) presetStore.de_print = mergeMaps(presetStore.de_print, JSON.parse(rawLegacy));
-      } catch (_) {}
-      try {
-        const prof = localStorage.getItem(PROFILE_KEY) || localStorage.getItem('ttw_handwriting_profile_v1');
-        if (prof) handwritingProfile = prof;
-      } catch (_) {}
-    }
-
-    function loadSavedPages() {
-      try {
-        const raw = localStorage.getItem(SAVED_PAGES_KEY) || localStorage.getItem('ttw_saved_pages_v1');
-        const parsed = raw ? JSON.parse(raw) : [];
-        savedPages = Array.isArray(parsed) ? parsed.filter(p => p && typeof p === 'object') : [];
-      } catch (_) { savedPages = []; }
-    }
-
-    function loadHistory() {
-      try {
-        const raw = localStorage.getItem(HISTORY_KEY) || localStorage.getItem('ttw_pages_history_v1');
-        const parsed = raw ? JSON.parse(raw) : [];
-        historyItems = Array.isArray(parsed) ? parsed.filter(h => h && typeof h === 'object') : [];
-      } catch (_) { historyItems = []; }
-    }
-
-    function persistSavedPages() {
-      try { localStorage.setItem(SAVED_PAGES_KEY, JSON.stringify(savedPages)); }
-      catch (err) { document.getElementById('status').textContent = 'Speicherfehler: ' + err.message; }
-      renderSavedPages(); updateHomeSummary();
-    }
-
-    function persistHistory() {
-      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems.slice(0, 60))); } catch (_) {}
-      renderHistory(); updateHomeSummary();
-    }
-
-    function recordHistory(action, pageObj) {
-      historyItems.unshift({
-        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
-        action,
-        title: pageObj.title || 'Unbenanntes Blatt',
-        preset: pageObj.preset || 'de_print',
-        paperStyle: pageObj.paperStyle || 'lined',
-        lineSpacing: pageObj.lineSpacing || 44,
-        penColor: pageObj.penColor || '#1d1d1f',
-        lineColor: pageObj.lineColor || '#9cb3d9',
-        penStyle: pageObj.penStyle || 'fountain',
-        contentMode: pageObj.contentMode || 'text',
-        penSize: pageObj.penSize || 26,
-        strokeWidth: pageObj.strokeWidth || 2.6,
-        text: pageObj.text || '',
-        timestamp: new Date().toLocaleString('de-DE')
-      });
-      persistHistory();
-    }
-
-    loadPresetStore(); loadSavedPages(); loadHistory(); loadSettings();
-
-    document.querySelectorAll('.swatch-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const color = btn.dataset.color;
-        document.getElementById('penColor').value = color;
-        syncSwatchActive(color);
-        renderPreview(false);
-      });
-    });
-
-    document.getElementById('penColor').addEventListener('input', e => syncSwatchActive(e.target.value));
-
-    function getActivePagePreset() { return document.getElementById('templatePresetSelect').value || 'de_print'; }
-    function getActiveTrainerPreset() { return document.getElementById('trainerPresetSelect').value || 'de_print'; }
-    function isCursivePreset(presetKey) { return presetKey === 'de_cursive'; }
-
-    function setContentMode(mode) {
-      contentMode = mode === 'vocab' ? 'vocab' : 'text';
-      document.getElementById('modeTextBtn').classList.toggle('active', contentMode === 'text');
-      document.getElementById('modeVocabBtn').classList.toggle('active', contentMode === 'vocab');
-      document.getElementById('formatVocabBtn').classList.toggle('hidden', contentMode !== 'vocab');
-      previewPageIndex = 0; renderPreview(true);
-    }
-
-    document.getElementById('modeTextBtn').addEventListener('click', () => setContentMode('text'));
-    document.getElementById('modeVocabBtn').addEventListener('click', () => setContentMode('vocab'));
-
-    document.getElementById('templatePresetSelect').addEventListener('change', () => {
-      const preset = getActivePagePreset();
-      const ta = document.getElementById('textInput');
-      if (!ta.value.trim() || Object.values(PRESET_SAMPLES).includes(ta.value.trim())) {
-        ta.value = PRESET_SAMPLES[preset] || PRESET_SAMPLES.de_print;
-      }
-      previewPageIndex = 0; renderPreview(true);
-    });
-
-    function savePresetsToStorage(msg = 'Gespeichert') {
-      const presetKey = getActiveTrainerPreset();
-      const count = Object.values(presetStore[presetKey] || {}).filter(isValidGlyphEntry).length;
-      try {
-        localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(presetStore));
-        localStorage.setItem(STORAGE_KEY_V2, JSON.stringify({ print: presetStore.de_print || {}, cursive: presetStore.de_cursive || {} }));
-        localStorage.setItem(LEGACY_PRINT_KEY, JSON.stringify(presetStore.de_print || {}));
-        localStorage.setItem(PROFILE_KEY, handwritingProfile);
-        document.getElementById('saveInfo').textContent =
-          `${msg} (${new Date().toLocaleTimeString('de-DE')}) · Profil: ${handwritingProfile} · ${PRESET_LABELS[presetKey]}: ${count} Blöcke`;
-        updateHomeSummary();
-      } catch (err) {
-        document.getElementById('saveInfo').textContent = `Speicher voll (${err.message}) · ${PRESET_LABELS[presetKey]}: ${count} Blöcke`;
-      }
-    }
-
-    function updateHomeSummary() {
-      const totalBlocks = PRESET_KEYS.reduce((sum, k) => sum + Object.values(presetStore[k] || {}).filter(isValidGlyphEntry).length, 0);
-      document.getElementById('homeSummary').textContent =
-        `Profil: ${handwritingProfile} · Blöcke: ${totalBlocks} · Blätter: ${savedPages.length} · Verlauf: ${historyItems.length}`;
-    }
-
-    function navigateTo(view, updateHash = true) {
-      const valid = ['home', 'page', 'trainer', 'history'];
-      currentView = valid.includes(view) ? view : 'home';
-      document.getElementById('homeScreen').classList.toggle('hidden', currentView !== 'home');
-      document.getElementById('pageView').classList.toggle('hidden', currentView !== 'page');
-      document.getElementById('trainerView').classList.toggle('hidden', currentView !== 'trainer');
-      document.getElementById('historyView').classList.toggle('hidden', currentView !== 'history');
-
-      document.querySelectorAll('.nav-tab[data-nav]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.nav === currentView);
-      });
-
-      if (updateHash) {
-        const nextHash = '#' + currentView;
-        if (window.location.hash !== nextHash) history.replaceState(null, '', nextHash);
-      }
-
-      if (currentView === 'home') updateHomeSummary();
-      if (currentView === 'trainer') { document.getElementById('profileNameInput').value = handwritingProfile; renderRows(); savePresetsToStorage('Bereit'); }
-      if (currentView === 'page') { renderSavedPages(); renderPreview(true); }
-      if (currentView === 'history') renderHistory();
-    }
-
-    document.getElementById('brandHomeBtn').addEventListener('click', () => navigateTo('home'));
-    document.querySelectorAll('.nav-tab[data-nav]').forEach(btn => btn.addEventListener('click', () => navigateTo(btn.dataset.nav)));
-    document.getElementById('goNewPageBtn').addEventListener('click', () => navigateTo('page'));
-    document.getElementById('goTrainerBtn').addEventListener('click', () => navigateTo('trainer'));
-    document.getElementById('goHistoryBtn').addEventListener('click', () => navigateTo('history'));
-
-    const drawer = document.getElementById('settingsDrawer');
-    document.getElementById('openSettingsBtn').addEventListener('click', () => {
-      document.getElementById('defaultPaperStyleInput').value = document.getElementById('paperStyle').value;
-      document.getElementById('defaultPenColorInput').value = document.getElementById('penColor').value;
-      document.getElementById('defaultPenSizeInput').value = document.getElementById('penSize').value;
-      document.getElementById('defaultStrokeWidthInput').value = document.getElementById('strokeWidth').value;
-      document.getElementById('defaultPenStyleInput').value = document.getElementById('penStyle').value;
-      drawer.classList.remove('hidden');
-    });
-    document.getElementById('closeSettingsBtn').addEventListener('click', () => drawer.classList.add('hidden'));
-    drawer.addEventListener('click', e => { if (e.target === drawer) drawer.classList.add('hidden'); });
-    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-      const paperStyle = document.getElementById('defaultPaperStyleInput').value || 'lined';
-      const penColor = document.getElementById('defaultPenColorInput').value || '#1d1d1f';
-      const penSize = Math.max(10, Math.min(90, Number(document.getElementById('defaultPenSizeInput').value) || 26));
-      const strokeWidth = Math.max(0.8, Math.min(10, Number(document.getElementById('defaultStrokeWidthInput').value) || 2.6));
-      const penStyle = document.getElementById('defaultPenStyleInput').value || 'fountain';
-      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ paperStyle, penColor, penSize, strokeWidth, penStyle })); } catch (_) {}
-      document.getElementById('paperStyle').value = paperStyle;
-      document.getElementById('penColor').value = penColor;
-      syncSwatchActive(penColor);
-      document.getElementById('penSize').value = penSize;
-      document.getElementById('strokeWidth').value = strokeWidth;
-      document.getElementById('penStyle').value = penStyle;
-      drawer.classList.add('hidden');
-      renderPreview(true);
-    });
-
-    function updateSelectedCountLabel() { document.getElementById('selectedPagesCount').textContent = `${selectedPageIds.size} ausgewählt`; }
-    document.getElementById('selectAllPagesBtn').addEventListener('click', () => { selectedPageIds = new Set(savedPages.map(p => p.id)); renderSavedPages(); });
-    document.getElementById('deselectAllPagesBtn').addEventListener('click', () => { selectedPageIds.clear(); renderSavedPages(); });
-
-    function applyPageToEditor(page, statusText = '') {
-      const preset = PRESET_KEYS.includes(page.preset) ? page.preset : 'de_print';
-      document.getElementById('pageTitleInput').value = page.title || '';
-      document.getElementById('templatePresetSelect').value = preset;
-      document.getElementById('paperStyle').value = page.paperStyle || 'lined';
-      document.getElementById('lineSpacing').value = page.lineSpacing || 44;
-      document.getElementById('penColor').value = page.penColor || '#1d1d1f';
-      syncSwatchActive(page.penColor || '#1d1d1f');
-      document.getElementById('lineColor').value = page.lineColor || '#9cb3d9';
-      document.getElementById('penStyle').value = page.penStyle || 'fountain';
-      document.getElementById('penSize').value = page.penSize || 26;
-      document.getElementById('strokeWidth').value = page.strokeWidth || 2.6;
-      document.getElementById('textInput').value = page.text || '';
-      setContentMode(page.contentMode || 'text');
-      navigateTo('page');
-      if (statusText) document.getElementById('status').textContent = statusText;
-    }
-
-    document.getElementById('savePageBtn').addEventListener('click', () => {
-      const text = document.getElementById('textInput').value;
-      const title = document.getElementById('pageTitleInput').value.trim() || `Blatt ${savedPages.length + 1}`;
-      const newId = String(Date.now());
-      const pageObj = {
-        id: newId, title, preset: getActivePagePreset(),
-        paperStyle: document.getElementById('paperStyle').value || 'lined',
-        lineSpacing: Number(document.getElementById('lineSpacing').value) || 44,
-        penColor: document.getElementById('penColor').value || '#1d1d1f',
-        lineColor: document.getElementById('lineColor').value || '#9cb3d9',
-        penStyle: document.getElementById('penStyle').value || 'fountain',
-        contentMode, penSize: Number(document.getElementById('penSize').value) || 26,
-        strokeWidth: Number(document.getElementById('strokeWidth').value) || 2.6, text, savedAt: new Date().toLocaleString('de-DE')
-      };
-      savedPages.unshift(pageObj); selectedPageIds.add(newId);
-      persistSavedPages(); recordHistory('Gespeichert', pageObj);
-      document.getElementById('status').textContent = `Blatt "${title}" gespeichert und im Verlauf abgelegt.`;
-    });
-
-    function renderSavedPages() {
-      const list = document.getElementById('savedPagesList');
-      updateSelectedCountLabel();
-      if (!savedPages.length) { list.textContent = 'Noch keine Blätter gespeichert.'; return; }
-      list.innerHTML = '';
-      for (const page of savedPages) {
-        const card = document.createElement('div'); card.className = 'saved-page-card';
-        const top = document.createElement('div'); top.className = 'saved-page-top';
-        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = selectedPageIds.has(page.id);
-        cb.addEventListener('change', () => { cb.checked ? selectedPageIds.add(page.id) : selectedPageIds.delete(page.id); updateSelectedCountLabel(); });
-        const titleEl = document.createElement('div'); titleEl.className = 'saved-page-title'; titleEl.textContent = page.title;
-        top.append(cb, titleEl);
-
-        const presetLabel = PRESET_LABELS[page.preset] || 'Deutsch Druckschrift';
-        const penLabel = (PEN_PRESETS[page.penStyle] || PEN_PRESETS.fountain).label;
-        const paperLabel = page.paperStyle === 'grid' ? 'Kariert' : (page.paperStyle === 'blank' ? 'Blanko' : 'Liniert');
-        const metaEl = document.createElement('div'); metaEl.className = 'saved-page-meta'; metaEl.textContent = `${paperLabel} · ${presetLabel} · ${penLabel} · ${page.savedAt}`;
-        const prevEl = document.createElement('div'); prevEl.className = 'saved-page-preview'; prevEl.textContent = page.text || '(Leer)';
-
-        const actions = document.createElement('div'); actions.style.display = 'flex'; actions.style.gap = '6px';
-        const loadBtn = document.createElement('button'); loadBtn.type = 'button'; loadBtn.className = 'mini-btn'; loadBtn.textContent = 'Laden';
-        loadBtn.addEventListener('click', () => applyPageToEditor(page, `Blatt "${page.title}" geladen.`));
-        const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.className = 'mini-btn danger'; delBtn.textContent = 'Löschen';
-        delBtn.addEventListener('click', () => {
-          savedPages = savedPages.filter(p => p.id !== page.id); selectedPageIds.delete(page.id);
-          persistSavedPages();
-        });
-        actions.append(loadBtn, delBtn);
-        card.append(top, metaEl, prevEl, actions); list.appendChild(card);
-      }
-    }
-
-    function renderHistory() {
-      const list = document.getElementById('historyList');
-      if (!historyItems.length) { list.textContent = 'Noch kein Verlauf vorhanden.'; return; }
-      list.innerHTML = '';
-      for (const item of historyItems.slice(0, 24)) {
-        const card = document.createElement('div'); card.className = 'history-card';
-        const title = document.createElement('div'); title.className = 'saved-page-title'; title.textContent = `${item.action}: ${item.title}`;
-        const presetLabel = PRESET_LABELS[item.preset] || 'Deutsch Druckschrift';
-        const meta = document.createElement('div'); meta.className = 'saved-page-meta'; meta.textContent = `${presetLabel} · ${item.timestamp}`;
-        const prev = document.createElement('div'); prev.className = 'saved-page-preview'; prev.textContent = item.text || '(Leer)';
-        const restoreBtn = document.createElement('button'); restoreBtn.type = 'button'; restoreBtn.className = 'mini-btn'; restoreBtn.textContent = 'Aus Verlauf öffnen';
-        restoreBtn.addEventListener('click', () => applyPageToEditor(item, `Verlauf-Eintrag "${item.title}" geöffnet.`));
-        card.append(title, meta, prev, restoreBtn); list.appendChild(card);
-      }
-    }
-
-    function downloadJsonFile(data, filename) {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
-    }
-
-    document.getElementById('exportPagesBackupBtn').addEventListener('click', () => downloadJsonFile({ type: 'qlymph_pages_backup', pages: savedPages }, 'qlymph_blaetter_sicherung.json'));
-    document.getElementById('importPagesBackupFile').addEventListener('change', async e => {
-      const f = e.target.files[0]; if (!f) return;
-      const parsed = JSON.parse(await f.text());
-      const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.pages) ? parsed.pages : []);
-      const incoming = rawList.filter(p => p && typeof p === 'object');
-      if (!incoming.length) return;
-      const byId = new Map(savedPages.map(p => [p.id, p]));
-      for (const p of incoming) byId.set(p.id || String(Math.random()), p);
-      savedPages = Array.from(byId.values()); selectedPageIds = new Set(savedPages.map(p => p.id));
-      persistSavedPages();
-    });
-    document.getElementById('exportHistoryBtn').addEventListener('click', () => downloadJsonFile({ type: 'qlymph_history_backup', history: historyItems }, 'qlymph_verlauf_sicherung.json'));
-    document.getElementById('importHistoryFile').addEventListener('change', async e => {
-      const f = e.target.files[0]; if (!f) return;
-      const parsed = JSON.parse(await f.text());
-      const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.history) ? parsed.history : []);
-      const incoming = rawList.filter(h => h && typeof h === 'object');
-      if (!incoming.length) return;
-      historyItems = [...incoming, ...historyItems].slice(0, 60);
-      persistHistory();
-    });
-    document.getElementById('clearHistoryBtn').addEventListener('click', () => { historyItems = []; persistHistory(); });
-
-    const canvasRefs = {};
-    function drawSmoothPolyline(ctx, pts) {
-      if (!pts || pts.length === 0) return;
-      if (pts.length === 1) {
-        ctx.beginPath();
-        ctx.arc(pts[0][0], pts[0][1], Math.max(1.4, ctx.lineWidth * 0.55), 0, Math.PI * 2);
-        ctx.fill();
-        return;
-      }
-      if (pts.length === 2) {
-        ctx.beginPath();
-        ctx.moveTo(pts[0][0], pts[0][1]);
-        ctx.lineTo(pts[1][0], pts[1][1]);
-        ctx.stroke();
-        return;
-      }
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length - 1; i++) {
-        const midX = (pts[i][0] + pts[i + 1][0]) * 0.5;
-        const midY = (pts[i][1] + pts[i + 1][1]) * 0.5;
-        ctx.quadraticCurveTo(pts[i][0], pts[i][1], midX, midY);
-      }
-      const last = pts[pts.length - 1];
-      ctx.lineTo(last[0], last[1]);
-      ctx.stroke();
-    }
-
-    function drawStyledStroke(ctx, pts, baseWidth, penPreset, penColor = '#1d1d1f') {
-      if (!pts || pts.length === 0) return;
-      ctx.save();
-      ctx.globalAlpha = penPreset.alpha ?? 0.96;
-      ctx.lineCap = penPreset.cap || 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = penColor;
-      ctx.fillStyle = penColor;
-      ctx.lineWidth = Math.max(0.9, baseWidth * (penPreset.widthMult ?? 1));
-      drawSmoothPolyline(ctx, pts);
-      ctx.restore();
-    }
-
-    function drawPaperBackground(ctx, width, height, opts) {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
-      if (opts.paperStyle === 'blank') return;
-
-      ctx.save();
-      ctx.strokeStyle = opts.lineColor || '#9cb3d9';
-
-      if (opts.paperStyle === 'grid') {
-        const step = Math.max(20, opts.lineSpacing || 32);
-        ctx.globalAlpha = 0.35;
-        ctx.lineWidth = 1;
-        for (let x = 0; x <= width; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
-        for (let y = 0; y <= height; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
-      } else {
-        const gap = opts.lineGap;
-        const firstBaselineY = opts.startY + opts.fontSize;
-        ctx.globalAlpha = 0.58;
-        ctx.lineWidth = 1.1;
-        for (let y = firstBaselineY; y < height - 16; y += gap) {
-          ctx.beginPath(); ctx.moveTo(28, y); ctx.lineTo(width - 28, y); ctx.stroke();
-        }
-        ctx.globalAlpha = 0.45;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(FIXED_START_X - 14, 0); ctx.lineTo(FIXED_START_X - 14, height); ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function draw4x4Block(presetKey, key) {
-      const ref = canvasRefs[key]; if (!ref) return;
-      const { canvas, ctx } = ref, w = canvas.width, h = canvas.height;
-      ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(29, 29, 31, 0.12)'; ctx.lineWidth = 1;
-      for (let i = 1; i < 4; i++) {
-        const p = (w / 4) * i;
-        ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, h); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(w, p); ctx.stroke();
-      }
-      const entry = (presetStore[presetKey] || {})[key];
-      if (entry && Array.isArray(entry.raw)) {
-        ctx.strokeStyle = '#1d1d1f'; ctx.fillStyle = '#1d1d1f'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        for (const st of entry.raw) {
-          if (!Array.isArray(st) || !st.length) continue;
-          drawSmoothPolyline(ctx, st.map(p => [p.x, p.y]));
-        }
-      }
-    }
-
-    function renderRows() {
-      const presetKey = getActiveTrainerPreset();
-      const filter = document.getElementById('filterGroup').value;
-      const container = document.getElementById('rowsContainer'); container.innerHTML = '';
-      const charset = getCharsetForPreset(presetKey);
-      const items = filter === 'ALL' ? [...charset.UPPER, ...charset.LOWER, ...charset.EXTRA] : (charset[filter] || charset.UPPER);
-
-      for (const { ch, count } of items) {
-        const row = document.createElement('div'); row.className = 'char-row';
-        const badge = document.createElement('div'); badge.className = 'char-label';
-        if (isCursivePreset(presetKey)) badge.style.background = '#0071e3';
-        badge.textContent = ch; row.appendChild(badge);
-
-        const wrap = document.createElement('div'); wrap.className = 'blocks-wrap';
-        for (let b = 1; b <= count; b++) {
-          const key = `${ch}_${b}`;
-          const box = document.createElement('div'); box.className = 'block-box';
-          const meta = document.createElement('div'); meta.className = 'block-meta'; meta.innerHTML = `<span>${b}/${count}</span>`;
-
-          const undoBtn = document.createElement('button'); undoBtn.type = 'button'; undoBtn.className = 'mini-btn'; undoBtn.textContent = 'Zurück';
-          undoBtn.addEventListener('click', () => {
-            const entry = presetStore[presetKey][key];
-            if (entry?.raw?.length) { entry.raw.pop(); const norm = normalizeBlock(entry.raw, 128, 128); if (norm) presetStore[presetKey][key] = norm; else delete presetStore[presetKey][key]; draw4x4Block(presetKey, key); savePresetsToStorage(`Letzter Strich bei ${ch} #${b} rückgängig`); }
-          });
-          const clrBtn = document.createElement('button'); clrBtn.type = 'button'; clrBtn.className = 'mini-btn'; clrBtn.textContent = 'Leeren';
-          clrBtn.addEventListener('click', () => { delete presetStore[presetKey][key]; draw4x4Block(presetKey, key); savePresetsToStorage(`Block ${ch} #${b} geleert`); });
-          meta.append(undoBtn, clrBtn);
-
-          const c = document.createElement('canvas'); c.className = 'block-pad'; c.width = 128; c.height = 128;
-          let activePointerId = null, drawingStroke = null;
-          const getPt = e => { const r = c.getBoundingClientRect(); return { x: Math.max(0, Math.min(c.width, (e.clientX - r.left) * (c.width / r.width))), y: Math.max(0, Math.min(c.height, (e.clientY - r.top) * (c.height / r.height))) }; };
-          c.addEventListener('pointerdown', e => {
-            if (activePointerId !== null) return; e.preventDefault(); activePointerId = e.pointerId;
-            if (!Array.isArray(presetStore[presetKey][key]?.raw)) presetStore[presetKey][key] = { w: 7, s: [], raw: [] };
-            drawingStroke = [getPt(e)]; presetStore[presetKey][key].raw.push(drawingStroke); draw4x4Block(presetKey, key);
-          });
-          c.addEventListener('pointermove', e => {
-            if (e.pointerId !== activePointerId || !drawingStroke) return; e.preventDefault();
-            const pt = getPt(e), last = drawingStroke[drawingStroke.length - 1];
-            if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 1.2) { drawingStroke.push(pt); draw4x4Block(presetKey, key); }
-          });
-          const finishStroke = e => {
-            if (e.pointerId !== activePointerId) return; activePointerId = null; drawingStroke = null;
-            const norm = normalizeBlock(presetStore[presetKey][key]?.raw, c.width, c.height);
-            if (norm) { presetStore[presetKey][key] = norm; savePresetsToStorage(`Gespeichert: ${ch} (Block ${b})`); }
-          };
-          c.addEventListener('pointerup', finishStroke); c.addEventListener('pointercancel', finishStroke);
-
-          canvasRefs[key] = { canvas: c, ctx: c.getContext('2d') };
-          box.append(meta, c); wrap.appendChild(box); draw4x4Block(presetKey, key);
-        }
-        row.appendChild(wrap); container.appendChild(row);
-      }
-    }
-
-    document.getElementById('applyProfileNameBtn').addEventListener('click', () => { handwritingProfile = document.getElementById('profileNameInput').value.trim() || 'Eigene Handschrift'; savePresetsToStorage('Profil aktualisiert'); });
-    document.getElementById('trainerPresetSelect').addEventListener('change', () => { renderRows(); savePresetsToStorage('Vorlage gewechselt'); });
-    document.getElementById('filterGroup').addEventListener('change', renderRows);
-    document.getElementById('saveNowBtn').addEventListener('click', () => savePresetsToStorage('Manuell gespeichert'));
-
-    document.getElementById('exportHandwritingBtn').addEventListener('click', () => {
-      const presetKey = getActiveTrainerPreset();
-      const safeName = (handwritingProfile || 'handschrift').toLowerCase().replace(/[^a-z0-9_-]+/gi, '_');
-      downloadJsonFile({ profile: handwritingProfile, preset: presetKey, blocks: presetStore[presetKey] }, `qlymph_${safeName}_${presetKey}.json`);
-    });
-
-    document.getElementById('importHandwritingFile').addEventListener('change', async e => {
-      const f = e.target.files[0]; if (!f) return;
-      const parsed = JSON.parse(await f.text()), presetKey = getActiveTrainerPreset();
-      if (parsed?.profile?.trim()) { handwritingProfile = parsed.profile.trim(); document.getElementById('profileNameInput').value = handwritingProfile; }
-      if (parsed?.blocks && typeof parsed.blocks === 'object') presetStore[presetKey] = mergeMaps(parsed.blocks, presetStore[presetKey]);
-      else if (parsed && typeof parsed === 'object') for (const k of PRESET_KEYS) if (parsed[k]) presetStore[k] = mergeMaps(parsed[k], presetStore[k]);
-      savePresetsToStorage('Handschrift wiederhergestellt'); renderRows();
-    });
-
-    document.getElementById('clearAllBtn').addEventListener('click', () => { presetStore[getActiveTrainerPreset()] = {}; savePresetsToStorage('Vorlage geleert'); renderRows(); });
-
-    function arrangeVocabularyText(rawText) {
-      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (!lines.length) return '';
-      return lines.map(line => {
-        let sentence = '', pairPart = line;
-        const dashSplit = line.split(/\s+-\s+/);
-        if (dashSplit.length >= 2) { pairPart = dashSplit[0].trim(); sentence = dashSplit.slice(1).join(' - ').trim(); }
-        let targetPart = pairPart;
-        if (pairPart.includes('/')) { const sides = pairPart.split('/').map(s => s.trim()).filter(Boolean); targetPart = sides[0] || pairPart; }
-        return sentence ? `${targetPart}\n---\n${sentence}` : targetPart;
-      }).join('\n\n');
-    }
-
-    document.getElementById('formatVocabBtn').addEventListener('click', () => {
-      const ta = document.getElementById('textInput'); ta.value = arrangeVocabularyText(ta.value);
-      previewPageIndex = 0; renderPreview(true); document.getElementById('status').textContent = 'Vokabeln angeordnet (Wort + --- + Satz).';
-    });
-
-    function getEffectiveInputText(rawText = null, mode = null) {
-      const raw = rawText !== null ? rawText : document.getElementById('textInput').value;
-      return (mode || contentMode) === 'vocab' ? arrangeVocabularyText(raw) : raw;
-    }
-
-    function pickRandomGlyph(ch, presetKey = null) {
-      const activePreset = presetKey || getActivePagePreset();
-      const mapped = CHAR_FALLBACK_MAP[ch] || ch;
-      const charsToTry = [ch, mapped];
-      const alt = ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase();
-      if (!charsToTry.includes(alt)) charsToTry.push(alt);
-      const mappedAlt = mapped === mapped.toUpperCase() ? mapped.toLowerCase() : mapped.toUpperCase();
-      if (!charsToTry.includes(mappedAlt)) charsToTry.push(mappedAlt);
-
-      for (const pKey of [activePreset, 'de_print', 'en_print']) {
-        const map = presetStore[pKey] || {}, maxB = isCursivePreset(pKey) ? 3 : 2;
-        for (const candidateCh of charsToTry) {
-          const candidates = [];
-          for (let b = 1; b <= maxB; b++) { const n = normalizeEntry(map[`${candidateCh}_${b}`]); if (n) candidates.push(n); }
-          if (candidates.length) return candidates[Math.floor(Math.random() * candidates.length)];
-        }
-      }
-      for (const c of charsToTry) {
-        if (FALLBACK_GLYPHS[c]) return FALLBACK_GLYPHS[c];
-      }
-      return { w: 4.5, s: [] };
-    }
-
-    function countCustomMatches(text, presetKey) {
-      let custom = 0, total = 0;
-      const map = presetStore[presetKey] || {}, maxB = isCursivePreset(presetKey) ? 3 : 2;
-      for (const ch of text) {
-        if (ch === ' ' || ch === '\n' || ch === '\r') continue;
-        total++;
-        const charsToTry = [ch, CHAR_FALLBACK_MAP[ch] || ch];
-        if (charsToTry.some(c => { for (let b = 1; b <= maxB; b++) if (isValidGlyphEntry(map[`${c}_${b}`])) return true; return false; })) custom++;
-      }
-      return { custom, total };
-    }
-
-    function sampleQuadraticCurve(p0, p1, p2, steps = 5) {
-      const out = [];
-      for (let i = 0; i <= steps; i++) { const t = i / steps, inv = 1 - t; out.push([inv * inv * p0[0] + 2 * inv * t * p1[0] + t * t * p2[0], inv * inv * p0[1] + 2 * inv * t * p1[1] + t * t * p2[1]]); }
-      return out;
-    }
-
-    function chaikinSmooth(pts, iterations = 3) {
-      if (!Array.isArray(pts) || pts.length < 3) return pts || [];
-      let cur = pts;
-      for (let it = 0; it < iterations; it++) {
-        const next = [cur[0]];
-        for (let i = 0; i < cur.length - 1; i++) {
-          const p0 = cur[i], p1 = cur[i + 1];
-          next.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
-          next.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
-        }
-        next.push(cur[cur.length - 1]);
-        cur = next;
-      }
-      return cur;
-    }
-
-    function densifyStrokeForExport(pts, stepPx = 6.0, maxPts = 64) {
-      if (!Array.isArray(pts) || pts.length <= 1) return pts || [];
-      const out = [pts[0]];
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i], b = pts[i + 1];
-        const dist = Math.hypot(b.x - a.x, b.absY - a.absY);
-        const subs = Math.min(4, Math.max(1, Math.floor(dist / stepPx)));
-        for (let s = 1; s <= subs; s++) {
-          const t = s / subs;
-          out.push({
-            page: a.page,
-            x: a.x + (b.x - a.x) * t,
-            y: a.y + (b.y - a.y) * t,
-            absY: a.absY + (b.absY - a.absY) * t
-          });
-          if (out.length >= maxPts) return out;
-        }
-      }
-      return out;
-    }
-
-    function polylineToSmoothPoints(poly, scale, curX, curY) {
-      const pts = poly.map(p => [curX + p[0] * scale, curY + p[1] * scale]);
-      if (pts.length <= 2) return pts;
-      return chaikinSmooth(pts, 3);
-    }
-
-    function getCurrentLayoutOpts(override = null) {
-      const fontSize = Math.max(10, Number(override?.penSize ?? document.getElementById('penSize').value) || 26);
-      const strokeWidth = Math.max(0.8, Number(override?.strokeWidth ?? document.getElementById('strokeWidth').value) || 2.6);
-      const penPreset = PEN_PRESETS[override?.penStyle ?? document.getElementById('penStyle').value] || PEN_PRESETS.fountain;
-      const paperStyle = override?.paperStyle ?? document.getElementById('paperStyle').value ?? 'lined';
-      const rawSpacing = Math.max(24, Number(override?.lineSpacing ?? document.getElementById('lineSpacing').value) || 44);
-      const lineGap = Math.max(rawSpacing, fontSize * 1.45);
-      const penColor = override?.penColor ?? document.getElementById('penColor').value ?? '#1d1d1f';
-      const lineColor = override?.lineColor ?? document.getElementById('lineColor').value ?? '#9cb3d9';
-      return { fontSize, strokeWidth, penPreset, paperStyle, lineSpacing: rawSpacing, penColor, lineColor, lineGap, startX: FIXED_START_X, startY: FIXED_START_Y, maxWidth: FIXED_MAX_WIDTH, pageHeight: FIXED_PAGE_HEIGHT };
-    }
-
-    function measureWordWidth(word, scale, isCursive, presetKey, spacingMult = 1) {
-      let total = 0;
-      for (const ch of word) total += (pickRandomGlyph(ch, presetKey).w + (isCursive ? 0.4 : 1.5 * spacingMult)) * scale;
-      return total;
-    }
-
-    function tokenizeTextWithHyphens(text, scale, maxWidth, isCursive, presetKey, spacingMult = 1) {
-      const tokens = [], lines = text.split(/\r?\n/);
-      lines.forEach((line, lineIdx) => {
-        for (const part of line.split(/(\s+)/)) {
-          if (!part) continue;
-          if (/^\s+$/.test(part)) { tokens.push({ type: 'space' }); continue; }
-          const wordW = measureWordWidth(part, scale, isCursive, presetKey, spacingMult);
-          if (wordW <= maxWidth || part.length <= 4) tokens.push({ type: 'word', text: part, width: wordW });
-          else {
-            let chunk = '';
-            for (const ch of part) {
-              const cand = chunk + ch;
-              if (measureWordWidth(cand + '-', scale, isCursive, presetKey, spacingMult) > maxWidth && chunk.length >= 2) {
-                tokens.push({ type: 'word', text: chunk + '-', width: measureWordWidth(chunk + '-', scale, isCursive, presetKey, spacingMult) });
-                chunk = ch;
-              } else chunk = cand;
-            }
-            if (chunk) tokens.push({ type: 'word', text: chunk, width: measureWordWidth(chunk, scale, isCursive, presetKey, spacingMult) });
-          }
-        }
-        if (lineIdx < lines.length - 1) tokens.push({ type: 'newline' });
-      });
-      return tokens;
-    }
-
-    function textToPagedStrokes(text, opts, presetKey = null, startPageOffset = 0, modeOverride = null) {
-      const activePreset = presetKey || getActivePagePreset(), activeMode = modeOverride || contentMode;
-      const effectiveText = activeMode === 'vocab' ? arrangeVocabularyText(text) : text;
-      const cursive = isCursivePreset(activePreset), scale = opts.fontSize / 10, spacingMult = opts.penPreset?.spacingMult || 1;
-      const bottomLimit = Math.max(220, opts.pageHeight - 36), strokes = [];
-      let page = startPageOffset, curX = opts.startX, curY = opts.startY, prevExit = null;
-
-      function advanceLine() { curX = opts.startX; curY += opts.lineGap; prevExit = null; if (curY + opts.fontSize > bottomLimit) { page++; curY = opts.startY; } }
-
-      const tokens = tokenizeTextWithHyphens(effectiveText, scale, opts.maxWidth, cursive, activePreset, spacingMult);
-      for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
-        const tok = tokens[tIdx];
-        if (tok.type === 'newline') { advanceLine(); continue; }
-        if (tok.type === 'space') { curX += 5.2 * scale; prevExit = null; if (curX > opts.startX + opts.maxWidth) advanceLine(); continue; }
-
-        if (curX > opts.startX && curX + tok.width > opts.startX + opts.maxWidth) {
-          const remaining = opts.startX + opts.maxWidth - curX, minChunkW = measureWordWidth('ab-', scale, cursive, activePreset, spacingMult);
-          if (tok.text.length >= 5 && remaining >= minChunkW) {
-            let cut = 0, acc = '';
-            for (let i = 0; i < tok.text.length - 1; i++) { const next = acc + tok.text[i]; if (measureWordWidth(next + '-', scale, cursive, activePreset, spacingMult) <= remaining) { acc = next; cut = i + 1; } else break; }
-            if (cut >= 2) {
-              const rightPart = tok.text.slice(cut);
-              tokens.splice(tIdx + 1, 0, { type: 'word', text: rightPart, width: measureWordWidth(rightPart, scale, cursive, activePreset, spacingMult) });
-              tok.text = acc + '-';
-            } else advanceLine();
-          } else advanceLine();
-        }
-
-        for (const ch of tok.text) {
-          const g = pickRandomGlyph(ch, activePreset), adv = (g.w + (cursive ? 0.4 : 1.5 * spacingMult)) * scale;
-          const yPageOffset = page * opts.pageHeight, baseLineY = curY + 10 * scale;
-          if (cursive && prevExit && prevExit.page === page && ALL_LOWER_SET.has(ch)) {
-            const entryX = curX + 0.5 * scale, entryY = curY + 7.2 * scale;
-            const connPts = sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 5).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
-            strokes.push(connPts);
-          }
-          let lastPt = null;
-          for (const poly of g.s) {
-            if (!poly.length) continue;
-            const pts = polylineToSmoothPoints(poly, scale, curX, curY).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
-            strokes.push(pts);
-            lastPt = pts[pts.length - 1];
-          }
-          prevExit = (cursive && ALL_LOWER_SET.has(ch) && lastPt) ? { page, x: lastPt.x, y: lastPt.y } : null;
-          curX += adv;
-        }
-      }
-      return { strokes, totalPages: page - startPageOffset + 1, nextPageOffset: page + 1 };
-    }
-
-    function renderPreview(recompute = true) {
-      const pCanvas = document.getElementById('previewCanvas'), pCtx = pCanvas.getContext('2d');
-      const text = getEffectiveInputText();
-      const opts = getCurrentLayoutOpts();
-      if (recompute || !cachedPreviewData) cachedPreviewData = textToPagedStrokes(text, opts);
-      const { strokes, totalPages } = cachedPreviewData;
-      if (previewPageIndex >= totalPages) previewPageIndex = Math.max(0, totalPages - 1);
-
-      pCanvas.width = 850; pCanvas.height = Math.round(opts.pageHeight);
-      drawPaperBackground(pCtx, pCanvas.width, pCanvas.height, opts);
-
-      for (const st of strokes) {
-        if (st.length && st[0].page === previewPageIndex) drawStyledStroke(pCtx, st.map(p => [p.x, p.y]), opts.strokeWidth, opts.penPreset, opts.penColor);
-      }
-
-      const presetKey = getActivePagePreset(), match = countCustomMatches(text, presetKey);
-      const paperLabel = opts.paperStyle === 'grid' ? 'Kariert' : (opts.paperStyle === 'blank' ? 'Blanko' : 'Liniert');
-      document.getElementById('previewMeta').textContent =
-        `Qlymph Vorschau (${paperLabel}, ${PRESET_LABELS[presetKey]}, Eigene: ${match.custom}/${match.total}) · Seite ${previewPageIndex + 1} von ${totalPages}`;
-    }
-
-    function schedulePreviewUpdate() {
-      clearTimeout(previewTimer);
-      previewTimer = setTimeout(() => renderPreview(true), 140);
-    }
-
-    ['textInput', 'penSize', 'strokeWidth', 'templatePresetSelect', 'penStyle', 'paperStyle', 'lineSpacing', 'penColor', 'lineColor'].forEach(id => {
-      document.getElementById(id).addEventListener('input', schedulePreviewUpdate);
-      document.getElementById(id).addEventListener('change', () => renderPreview(true));
-    });
-    document.getElementById('prevPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.max(0, previewPageIndex - 1); renderPreview(false); });
-    document.getElementById('nextPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.min((cachedPreviewData?.totalPages || 1) - 1, previewPageIndex + 1); renderPreview(false); });
-    document.getElementById('rerollPreviewBtn').addEventListener('click', () => renderPreview(true));
-
-    function downloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const slot = document.getElementById('downloadLinkSlot');
-      if (slot) {
-        slot.innerHTML = `<a class="download-link" href="${url}" download="${filename}">${filename} manuell speichern (${(blob.size / 1024).toFixed(1)} KB)</a>`;
-      }
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }
-
-    function concatBytes(arrays) { const out = new Uint8Array(arrays.reduce((s, a) => s + a.length, 0)); let off = 0; for (const a of arrays) { out.set(a, off); off += a.length; } return out; }
-    function genUUID() { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16).toUpperCase(); }); }
-    function isPlausibleCoord(v) { return Number.isFinite(v) && Math.abs(v) <= 20000; }
-    function clampCoord(v, min, max) { return Math.max(min, Math.min(max, v)); }
-
-    function findCoordOffset(rec) {
-      for (let i = 0; i <= rec.length - 28; i++) {
-        let match = true;
-        for (let k = 0; k < COORD_SIG.length; k++) if (rec[i + k] !== COORD_SIG[k]) { match = false; break; }
-        if (match) return i;
-      }
-      return -1;
-    }
-
-    function readSegmentCoords(rec, coordOff) {
-      const dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
-      return { x1: dv.getFloat32(coordOff + 7, true), y1: dv.getFloat32(coordOff + 12, true), x2: dv.getFloat32(coordOff + 19, true), y2: dv.getFloat32(coordOff + 24, true) };
-    }
-
-    function mapSegToCalibratedBox(seg) {
-      const x1 = clampCoord(seg.x1, GOODNOTES_BOX.minX, GOODNOTES_BOX.maxX);
-      const x2 = clampCoord(seg.x2, GOODNOTES_BOX.minX, GOODNOTES_BOX.maxX);
-      const y1 = clampCoord(seg.absY1, GOODNOTES_BOX.minY, GOODNOTES_BOX.maxY);
-      const y2 = clampCoord(seg.absY2, GOODNOTES_BOX.minY, GOODNOTES_BOX.maxY);
-      return { x1, y1, x2, y2 };
-    }
-
-    function patchRecordInPlace(templateRec, coordOff, seg) {
-      const mapped = mapSegToCalibratedBox(seg);
-      if (![mapped.x1, mapped.y1, mapped.x2, mapped.y2].every(isPlausibleCoord)) throw new Error('Ungültige Segment-Koordinaten.');
-      if (!templateRec || coordOff < 0 || coordOff + 28 > templateRec.length) {
-        throw new Error(`Record-Fenster zu klein (len=${templateRec?.length}, off=${coordOff}).`);
-      }
-      const rec = new Uint8Array(templateRec);
-      const dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
-      dv.setFloat32(coordOff + 7, mapped.x1, true);
-      dv.setFloat32(coordOff + 12, mapped.y1, true);
-      dv.setFloat32(coordOff + 19, mapped.x2, true);
-      dv.setFloat32(coordOff + 24, mapped.y2, true);
-      return rec;
-    }
-
-    async function inflateRaw(uint8) {
-      const ds = new DecompressionStream('deflate-raw');
-      const w = ds.writable.getWriter();
-      w.write(uint8);
-      w.close();
-      return new Uint8Array(await new Response(ds.readable).arrayBuffer());
-    }
-
-    async function inflateEntry(entry) {
-      if (entry.compMethod === 0) return entry.compressedData;
-      try {
-        return await inflateRaw(entry.compressedData);
-      } catch (_) {
-        const ds = new DecompressionStream('deflate');
-        const w = ds.writable.getWriter();
-        w.write(entry.compressedData);
-        w.close();
-        return new Uint8Array(await new Response(ds.readable).arrayBuffer());
-      }
-    }
-
-    async function deflateRaw(uint8) {
-      const cs = new CompressionStream('deflate-raw');
-      const w = cs.writable.getWriter();
-      w.write(uint8);
-      w.close();
-      return new Uint8Array(await new Response(cs.readable).arrayBuffer());
-    }
-
-    const CRC_TABLE = (() => {
-      const t = new Uint32Array(256);
-      for (let n = 0; n < 256; n++) {
-        let c = n;
-        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-        t[n] = c >>> 0;
-      }
-      return t;
-    })();
-
-    function crc32(bytes) {
-      let crc = 0xFFFFFFFF;
-      for (let i = 0; i < bytes.length; i++) {
-        crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
-      }
-      return (crc ^ 0xFFFFFFFF) >>> 0;
-    }
-
-    function parseZip(arrayBuffer) {
-      const view = new DataView(arrayBuffer), bytes = new Uint8Array(arrayBuffer), dec = new TextDecoder('utf-8');
-      let eocd = -1;
-      for (let i = bytes.length - 22; i >= 0; i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-      if (eocd === -1) throw new Error('Kein ZIP-Archiv.');
-      const total = view.getUint16(eocd + 10, true);
-      let cdOff = view.getUint32(eocd + 16, true);
-      const entries = [];
-      for (let i = 0; i < total; i++) {
-        const versionMade = view.getUint16(cdOff + 4, true);
-        const versionNeeded = view.getUint16(cdOff + 6, true);
-        const flags = view.getUint16(cdOff + 8, true);
-        const compMethod = view.getUint16(cdOff + 10, true);
-        const modTime = view.getUint16(cdOff + 12, true);
-        const modDate = view.getUint16(cdOff + 14, true);
-        const crc = view.getUint32(cdOff + 16, true);
-        const compSize = view.getUint32(cdOff + 20, true);
-        const uncompSize = view.getUint32(cdOff + 24, true);
-        const nameLen = view.getUint16(cdOff + 28, true);
-        const extraLen = view.getUint16(cdOff + 30, true);
-        const commentLen = view.getUint16(cdOff + 32, true);
-        const localOff = view.getUint32(cdOff + 42, true);
-
-        const nameBytes = bytes.slice(cdOff + 46, cdOff + 46 + nameLen);
-        const name = dec.decode(nameBytes);
-        const extraBytes = bytes.slice(cdOff + 46 + nameLen, cdOff + 46 + nameLen + extraLen);
-        const commentBytes = bytes.slice(cdOff + 46 + nameLen + extraLen, cdOff + 46 + nameLen + extraLen + commentLen);
-
-        const localNameLen = view.getUint16(localOff + 26, true);
-        const localExtraLen = view.getUint16(localOff + 28, true);
-        const localExtraBytes = bytes.slice(localOff + 30 + localNameLen, localOff + 30 + localNameLen + localExtraLen);
-        const dataStart = localOff + 30 + localNameLen + localExtraLen;
-        const compressedData = bytes.slice(dataStart, dataStart + compSize);
-
-        entries.push({
-          name,
-          nameBytes,
-          versionMade,
-          versionNeeded,
-          flags,
-          compMethod,
-          modTime,
-          modDate,
-          crc,
-          compSize,
-          uncompSize,
-          extraBytes,
-          localExtraBytes,
-          commentBytes,
-          compressedData
-        });
-        cdOff += 46 + nameLen + extraLen + commentLen;
-      }
-      return entries;
-    }
-
-    function buildZip(entries) {
-      const enc = new TextEncoder(), localParts = [], cdParts = [];
-      let off = 0;
-      for (const e of entries) {
-        const nb = e.nameBytes || enc.encode(e.name);
-        const localExtra = e.localExtraBytes || new Uint8Array(0);
-        const cdExtra = e.extraBytes || new Uint8Array(0);
-        const comment = e.commentBytes || new Uint8Array(0);
-        const flags = (e.flags || 0) | 0x0800;
-
-        const lh = new Uint8Array(30 + nb.length + localExtra.length);
-        const lv = new DataView(lh.buffer);
-        lv.setUint32(0, 0x04034b50, true);
-        lv.setUint16(4, e.versionNeeded || 20, true);
-        lv.setUint16(6, flags, true);
-        lv.setUint16(8, e.compMethod, true);
-        lv.setUint16(10, e.modTime || 0, true);
-        lv.setUint16(12, e.modDate || 0x0021, true);
-        lv.setUint32(14, e.crc >>> 0, true);
-        lv.setUint32(18, e.compressedData.length, true);
-        lv.setUint32(22, e.uncompSize >>> 0, true);
-        lv.setUint16(26, nb.length, true);
-        lv.setUint16(28, localExtra.length, true);
-        lh.set(nb, 30);
-        lh.set(localExtra, 30 + nb.length);
-        localParts.push(lh, e.compressedData);
-
-        const ch = new Uint8Array(46 + nb.length + cdExtra.length + comment.length);
-        const cv = new DataView(ch.buffer);
-        cv.setUint32(0, 0x02014b50, true);
-        cv.setUint16(4, e.versionMade || 20, true);
-        cv.setUint16(6, e.versionNeeded || 20, true);
-        cv.setUint16(8, flags, true);
-        cv.setUint16(10, e.compMethod, true);
-        cv.setUint16(12, e.modTime || 0, true);
-        cv.setUint16(14, e.modDate || 0x0021, true);
-        cv.setUint32(16, e.crc >>> 0, true);
-        cv.setUint32(20, e.compressedData.length, true);
-        cv.setUint32(24, e.uncompSize >>> 0, true);
-        cv.setUint16(28, nb.length, true);
-        cv.setUint16(30, cdExtra.length, true);
-        cv.setUint16(32, comment.length, true);
-        cv.setUint32(42, off, true);
-        ch.set(nb, 46);
-        ch.set(cdExtra, 46 + nb.length);
-        ch.set(comment, 46 + nb.length + cdExtra.length);
-        cdParts.push(ch);
-
-        off += lh.length + e.compressedData.length;
-      }
-      const cd = concatBytes(cdParts);
-      const eocd = new Uint8Array(22);
-      const ev = new DataView(eocd.buffer);
-      ev.setUint32(0, 0x06054b50, true);
-      ev.setUint16(8, entries.length, true);
-      ev.setUint16(10, entries.length, true);
-      ev.setUint32(12, cd.length, true);
-      ev.setUint32(16, off, true);
-      return concatBytes([...localParts, cd, eocd]);
-    }
-
-    async function inspectTemplateContainer(file) {
-      const entries = parseZip(await file.arrayBuffer());
-      if (!entries.length) throw new Error('Leeres ZIP-Archiv.');
-      const noteEntries = entries.filter(e => e.name.startsWith('notes/'));
-      if (!noteEntries.length) throw new Error('Kein notes/-Eintrag in der Vorlage gefunden.');
-
-      const preferred = noteEntries.find(e => e.name.includes('C96A201B-0887-535A-B34E-FA1B11E1752D'));
-      const orderedNotes = preferred ? [preferred, ...noteEntries.filter(e => e !== preferred)] : noteEntries;
-
-      let chosen = null;
-      for (const ne of orderedNotes) {
-        const raw = await inflateEntry(ne);
-        const recStarts = [];
-        for (let i = 0; i < raw.length - 3; i++) if (raw[i] === 0x45 && raw[i + 1] === 0x0a && raw[i + 2] === 0x24) recStarts.push(i);
-        const slots = [];
-        const validSamples = [];
-        for (let idx = 0; idx < recStarts.length; idx++) {
-          const start = recStarts[idx];
-          const end = idx + 1 < recStarts.length ? recStarts[idx + 1] : raw.length;
-          const rec = raw.slice(start, end);
-          const off = findCoordOffset(rec);
-          if (off === -1) continue;
-          const coords = readSegmentCoords(rec, off);
-          if ([coords.x1, coords.y1, coords.x2, coords.y2].every(isPlausibleCoord)) {
-            slots.push({ start, end, off, coords });
-            if (validSamples.length < 3) validSamples.push(coords);
-          }
-        }
-        if (slots.length > 0) {
-          chosen = { noteEntry: ne, raw, totalRecords: recStarts.length, slots, validSamples };
-          break;
-        }
-      }
-
-      if (!chosen) throw new Error('Kein gültiger COORD_SIG-Slot in den notes/-Einträgen gefunden.');
-
-      return {
-        entries,
-        noteEntry: chosen.noteEntry,
-        raw: chosen.raw,
-        totalRecords: chosen.totalRecords,
-        slots: chosen.slots,
-        templateRec: chosen.raw.slice(chosen.slots[0].start, chosen.slots[0].end),
-        coordOff: chosen.slots[0].off,
-        validSamples: chosen.validSamples
-      };
-    }
-
-    async function writeSegmentsToContainer(info, segs, filename, statusEl) {
-      if (!Array.isArray(segs) || segs.length === 0) {
-        throw new Error('Keine gültigen Segmente zum Exportieren vorhanden (segs=0).');
-      }
-      const outRaw = info.raw.slice();
-      const writeCount = Math.min(info.slots.length, segs.length);
-      for (let i = 0; i < writeCount; i++) {
-        const slot = info.slots[i];
-        const seg = segs[i];
-        const recSlice = outRaw.subarray(slot.start, slot.end);
-        const patchedRec = patchRecordInPlace(recSlice, slot.off, seg);
-        outRaw.set(patchedRec, slot.start);
-      }
-
-      const comp = info.noteEntry.compMethod === 0 ? outRaw : await deflateRaw(outRaw);
-      const newCrc = crc32(outRaw);
-      info.noteEntry.uncompSize = outRaw.length;
-      info.noteEntry.compSize = comp.length;
-      info.noteEntry.crc = newCrc;
-      info.noteEntry.compressedData = comp;
-
-      const zipBytes = buildZip(info.entries);
-      const blob = new Blob([zipBytes], { type: 'application/octet-stream' });
-      downloadBlob(blob, filename);
-      if (statusEl) {
-        statusEl.textContent = `Gepatcht: ${info.noteEntry.name} | Slots: ${info.slots.length} | Geschrieben: ${writeCount}/${segs.length} | CRC32: 0x${newCrc.toString(16).padStart(8, '0')}`;
-      }
-      return { noteBytes: outRaw.length, zipBytes: blob.size, entriesCount: info.entries.length, slots: info.slots.length, written: writeCount, crc: newCrc };
-    }
-
-    function hexToPdfRgb(hex) {
-      const m = /^#?([0-9a-f]{6})$/i.exec(hex || '#1d1d1f');
-      if (!m) return '0.11 0.11 0.12';
-      const n = parseInt(m[1], 16);
-      return `${((n >> 16) & 255) / 255} ${((n >> 8) & 255) / 255} ${(n & 255) / 255}`;
-    }
-
-    function smoothPolylineToCubicBezier(pts, h) {
-      if (!pts || pts.length === 0) return [];
-      if (pts.length === 1) {
-        const x = pts[0].x.toFixed(2);
-        const y = (h - pts[0].y).toFixed(2);
-        return [`${x} ${y} m ${(Number(x) + 0.01).toFixed(2)} ${y} l S`];
-      }
-      if (pts.length === 2) {
-        return [
-          `${pts[0].x.toFixed(2)} ${(h - pts[0].y).toFixed(2)} m`,
-          `${pts[1].x.toFixed(2)} ${(h - pts[1].y).toFixed(2)} l S`
-        ];
-      }
-
-      const cmds = [`${pts[0].x.toFixed(2)} ${(h - pts[0].y).toFixed(2)} m`];
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[Math.max(0, i - 1)];
-        const p1 = pts[i];
-        const p2 = pts[i + 1];
-        const p3 = pts[Math.min(pts.length - 1, i + 2)];
-
-        const cp1x = p1.x + (p2.x - p0.x) / 6;
-        const cp1y = p1.y + (p2.y - p0.y) / 6;
-        const cp2x = p2.x - (p3.x - p1.x) / 6;
-        const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-        cmds.push(
-          `${cp1x.toFixed(2)} ${(h - cp1y).toFixed(2)} ` +
-          `${cp2x.toFixed(2)} ${(h - cp2y).toFixed(2)} ` +
-          `${p2.x.toFixed(2)} ${(h - p2.y).toFixed(2)} c`
-        );
-      }
-      cmds.push('S');
-      return cmds;
-    }
-
-    function buildVectorPdf(strokes, opts, filename) {
-      const pages = new Map();
-      for (const st of strokes) {
-        if (!st.length) continue;
-        const p = st[0].page || 0;
-        if (!pages.has(p)) pages.set(p, []);
-        pages.get(p).push(st);
-      }
-      if (!pages.size) pages.set(0, []);
-      const pageKeys = Array.from(pages.keys()).sort((a, b) => a - b);
-      const w = 850, h = opts.pageHeight;
-      const strokeRgb = hexToPdfRgb(opts.penColor);
-      const lineRgb = hexToPdfRgb(opts.lineColor);
-      const lw = Math.max(0.8, opts.strokeWidth * (opts.penPreset?.widthMult || 1));
-
-      const objects = [];
-      const addObj = body => { objects.push(body); return objects.length; };
-      const catalogId = addObj('');
-      const pagesId = addObj('');
-      const pageIds = [];
-
-      for (const pIdx of pageKeys) {
-        const cmds = ['q'];
-        if (opts.paperStyle === 'lined') {
-          cmds.push(`${lineRgb} RG`, '0.8 w');
-          const firstBaselineY = opts.startY + opts.fontSize;
-          for (let y = firstBaselineY; y < h - 16; y += opts.lineGap) {
-            const py = (h - y).toFixed(2);
-            cmds.push(`28 ${py} m ${(w - 28).toFixed(2)} ${py} l S`);
-          }
-        } else if (opts.paperStyle === 'grid') {
-          cmds.push(`${lineRgb} RG`, '0.6 w');
-          const step = Math.max(20, opts.lineSpacing || 32);
-          for (let x = 0; x <= w; x += step) cmds.push(`${x.toFixed(2)} 0 m ${x.toFixed(2)} ${h.toFixed(2)} l S`);
-          for (let y = 0; y <= h; y += step) cmds.push(`0 ${y.toFixed(2)} m ${w.toFixed(2)} ${y.toFixed(2)} l S`);
-        }
-
-        cmds.push(`${strokeRgb} RG`, `${lw.toFixed(2)} w`, '1 J', '1 j');
-        for (const st of pages.get(pIdx)) {
-          if (!st.length) continue;
-          if (st.length === 1) {
-            const x = st[0].x.toFixed(2), y = (h - st[0].y).toFixed(2);
-            cmds.push(`${strokeRgb} rg`, `${x} ${y} ${(lw * 0.55).toFixed(2)} 0 360 arc f`);
-            cmds.push(`${strokeRgb} RG`);
-            continue;
-          }
-          cmds.push(...smoothPolylineToCubicBezier(st, h));
-        }
-        cmds.push('Q');
-
-        const stream = cmds.join('\n');
-        const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
-        const pageId = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${w} ${h}] /Contents ${contentId} 0 R >>`);
-        pageIds.push(pageId);
-      }
-
-      objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
-      objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
-
-      let pdf = '%PDF-1.4\n';
-      const offsets = [0];
-      for (let i = 0; i < objects.length; i++) {
-        offsets.push(pdf.length);
-        pdf += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`;
-      }
-      const xrefStart = pdf.length;
-      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-      for (let i = 1; i <= objects.length; i++) pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-      pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
-
-      const blob = new Blob([pdf], { type: 'application/pdf' });
-      downloadBlob(blob, filename);
-      return { pages: pageIds.length, bytes: blob.size };
-    }
-
-    document.getElementById('inspectTplBtn').addEventListener('click', async () => {
-      const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
-      if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage wählen.'; return; }
-      try {
-        const info = await inspectTemplateContainer(file);
-        const sampleStr = info.validSamples.map(s => `(${s.x1.toFixed(1)},${s.y1.toFixed(1)}→${s.x2.toFixed(1)},${s.y2.toFixed(1)})`).join(', ');
-        status.textContent = `Vorlage OK · ${info.noteEntry.name} · 45-Records: ${info.totalRecords} · Slots: ${info.slots.length} · Offset: +${info.coordOff} · Samples: ${sampleStr}`;
-      } catch (err) { status.textContent = 'Diagnose fehlgeschlagen: ' + err.message; }
-    });
-
-    document.getElementById('singleStrokeBtn').addEventListener('click', async () => {
-      const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
-      if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage wählen.'; return; }
-      status.textContent = 'Starte Ein-Strich-Test...';
-      try {
-        const info = await inspectTemplateContainer(file);
-        await writeSegmentsToContainer(
-          info,
-          [{ x1: GOODNOTES_BOX.minX + 10, absY1: GOODNOTES_BOX.minY + 12, x2: GOODNOTES_BOX.minX + 180, absY2: GOODNOTES_BOX.minY + 12 }],
-          'qlymph_single_stroke_test_v0059.goodnotes',
-          status
-        );
-      } catch (err) { status.textContent = 'Ein-Strich-Test abgebrochen: ' + err.message; }
-    });
-
-    document.getElementById('buildBtn').addEventListener('click', async () => {
-      const btn = document.getElementById('buildBtn');
-      const status = document.getElementById('status');
-      const file = document.getElementById('tplFile').files[0];
-      if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage wählen.'; return; }
-      btn.disabled = true;
-      status.textContent = 'Analysiere Vorlage...';
-      try {
-        const info = await inspectTemplateContainer(file);
-        let rawText = getEffectiveInputText();
-        if (!rawText || !rawText.trim()) rawText = 'Test';
-        const opts = getCurrentLayoutOpts();
-        const presetKey = getActivePagePreset();
-        const { strokes, totalPages } = textToPagedStrokes(rawText, opts, presetKey, 0);
-
-        const segs = [];
-        for (const st of strokes) {
-          if (!Array.isArray(st) || st.length === 0) continue;
-          if (st.length === 1) {
-            const p = st[0];
-            segs.push({ x1: p.x, absY1: p.absY, x2: p.x + 2.0, absY2: p.absY });
-            continue;
-          }
-          const dense = densifyStrokeForExport(st, 6.0, 64);
-          let addedForStroke = 0;
-          for (let i = 0; i + 1 < dense.length; i++) {
-            const a = dense[i], b = dense[i + 1];
-            if (Math.hypot(b.x - a.x, b.absY - a.absY) < 0.35) continue;
-            segs.push({ x1: a.x, absY1: a.absY, x2: b.x, absY2: b.absY });
-            addedForStroke++;
-          }
-          if (addedForStroke === 0) {
-            const a = dense[0], b = dense[dense.length - 1];
-            segs.push({ x1: a.x, absY1: a.absY, x2: b.x + 1.5, absY2: b.absY });
-          }
-        }
-
-        if (segs.length === 0) {
-          throw new Error(`strokes=${strokes.length}, textLen=${rawText.length}, preset=${presetKey}`);
-        }
-
-        const filename = `qlymph_${presetKey}_v0059_patch.goodnotes`;
-        const res = await writeSegmentsToContainer(info, segs, filename, status);
-        recordHistory('.goodnotes Patch (kalibriert)', {
-          title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey],
-          preset: presetKey,
-          paperStyle: opts.paperStyle,
-          lineSpacing: opts.lineSpacing,
-          penColor: opts.penColor,
-          lineColor: opts.lineColor,
-          penStyle: document.getElementById('penStyle').value,
-          contentMode,
-          penSize: opts.fontSize,
-          strokeWidth: opts.strokeWidth,
-          text: document.getElementById('textInput').value
-        });
-        const pageWarn = totalPages > 1 ? ` · ${totalPages} Seiten ohne Seiten-Mapping` : '';
-        status.textContent += ` · ZIP: ${(res.zipBytes / 1024).toFixed(1)} KB${pageWarn}`;
-      } catch (err) {
-        status.textContent = 'Fehler: ' + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    document.getElementById('pdfBtn').addEventListener('click', () => {
-      const status = document.getElementById('status');
-      try {
-        const text = getEffectiveInputText();
-        const opts = getCurrentLayoutOpts();
-        const presetKey = getActivePagePreset();
-        const { strokes } = textToPagedStrokes(text, opts, presetKey, 0);
-        const filename = `qlymph_${presetKey}_v0059.pdf`;
-        const res = buildVectorPdf(strokes, opts, filename);
-        recordHistory('PDF Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: document.getElementById('textInput').value });
-        status.textContent = `Vektor-PDF exportiert (${res.pages} Seiten, ${(res.bytes / 1024).toFixed(1)} KB).`;
-      } catch (err) { status.textContent = 'PDF-Fehler: ' + err.message; }
-    });
-
-    window.addEventListener('hashchange', () => navigateTo(window.location.hash.replace(/^#/, '') || 'home', false));
-    navigateTo(window.location.hash.replace(/^#/, '') || 'home', false);
-  </script>
-</body>
-</html>
+</label>
+<p id="hint" hidden>Pro Zeile „Wort / Übersetzung - Beispielsatz“. Auf dem Blatt stehen Wort, Trennlinie und Satz. Die Eingabe bleibt erhalten.</p>
+<div class="row">
+<button id="save">Blatt speichern</button>
+<button id="roll">Varianten neu würfeln</button>
+<button id="pdf" class="primary">Vektor-PDF speichern</button>
+</div>
+<div class="row">
+<button id="prev">←</button>
+<b id="meta">
+</b>
+<button id="next">→</button>
+</div>
+<small id="missing">
+</small>
+<canvas id="sheet" width="850" height="1050">
+</canvas>
+</article>
+<article>
+<h2>Goodnotes · Experimenteller Export</h2>
+<p>Ändert vorhandene Linien in einer Kopie. Ungenutzte Linien bleiben sichtbar. Farbe und Dicke stammen aus der Vorlage. Wähle eine separate Testvorlage.</p>
+<input type="file" id="tpl" accept=".goodnotes,.zip">
+<div class="row">
+<button id="inspect" class="primary">Vorlage prüfen</button>
+<button id="one">Ein-Strich-Test</button>
+<button id="four">Vier-Strich-Test „H“</button>
+</div>
+<label>Notizeintrag im Archiv (Reihenfolge kann von der Seitenfolge abweichen)<select id="note">
+</select>
+</label>
+<pre id="report">Wähle deine .goodnotes-Datei aus.</pre>
+<div class="row">
+<button id="patch">Aktuelle Vorschauseite als .goodnotes</button>
+<button id="diag">Diagnose als Text sichern</button>
+</div>
+<output id="status">Bereit.</output>
+</article>
+<article>
+<h2>Gespeicherte Blätter</h2>
+<div class="row" id="pageTools">
+<button id="all">Alle auswählen</button>
+<button id="none">Auswahl aufheben</button>
+<button id="multi">Auswahl als PDF</button>
+</div>
+<div class="grid" id="pages">
+</div>
+</article>
+</section>
+<section id="trainer" hidden>
+<article>
+<h2>Eigene Handschrift</h2>
+<div class="grid">
+<label>Profilname<input id="name">
+</label>
+<label>Vorlage<select id="font">
+</select>
+</label>
+<label>Zeichen<select id="group">
+<option>Alle</option>
+<option>Großbuchstaben</option>
+<option>Kleinbuchstaben</option>
+<option>Zahlen und Zeichen</option>
+</select>
+</label>
+</div>
+<div class="row" id="handTools">
+<button id="now" class="primary">Profil und Schrift speichern</button>
+<button class="danger" id="clear">Vorlage leeren</button>
+</div>
+<small>Die blaue Linie ist die Grundlinie. Zeichne mit Finger, Stift oder Maus. Striche werden automatisch gespeichert.</small>
+<output id="info">
+</output>
+<div id="pads">
+</div>
+</article>
+</section>
+<section id="history" hidden>
+<article>
+<h2>Verlauf</h2>
+<div class="row" id="histTools">
+<button id="wipe" class="danger">Verlauf leeren</button>
+</div>
+<div id="hist" class="grid">
+</div>
+</article>
+</section>
+<section id="settings" hidden>
+<article>
+<h2>Standardeinstellungen</h2>
+<div id="defaults" class="grid">
+</div>
+<button id="apply" class="primary">Speichern und anwenden</button>
+<p>Die Daten liegen im lokalen Browserspeicher. Sichere deine Handschrift vor einem Wechsel von Gerät, Browser oder Webadresse als JSON.</p>
+</article>
+</section>
+<output id="msg" role="status">
+</output>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),el=(tag,txt='')=>{let e=document.createElement(tag);e.textContent=txt;
+ return e},
+say=t=>$('msg').textContent=t,btn=(t,f)=>{let b=el('button',t);b.onclick=f;
+ return b},
+clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),uid=()=>Date.now()+'_'+Math.random().toString(36).slice(2);
+const keys={hand:'template_presets',pages:'saved_pages',hist:'pages_history',profile:'handwriting_profile',defaults:'settings'};
+
+function read(k,d){try{let v=localStorage.getItem('qlymph_'+keys[k]+'_v1')??localStorage.getItem('ttw_'+keys[k]+'_v1');
+ return v===null?d:k==='profile'?v:JSON.parse(v)}catch{return d}}
+
+function put(k,v){try{localStorage.setItem('qlymph_'+keys[k]+'_v1',k==='profile'?v:JSON.stringify(v));
+ return true}catch{say('Speichern fehlgeschlagen. Bitte sichere deine Daten als JSON.');
+ return false}}
+let url;
+
+function download(data,name,type){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([data],{type}));
+ let a=el('a',name+' erneut speichern');a.href=url;a.download=name;say('Download bereit · ');
+ $('msg').append(a);a.click()}
+const fonts={de_print:'Deutsch · Druckschrift',de_cursive:'Deutsch · Schreibschrift',en_print:'Englisch',fr_print:'Französisch',es_print:'Spanisch',ru_print:'Russisch'},
+pens={fountain:['Füller',1,.96,1],fineliner:['Fineliner',.72,1,1.05],ballpoint:['Kugelschreiber',.85,.86,1],calligraphy:['Kalligrafie',1.28,.96,1.08],marker:['Breitfeder',1.85,.62,1.12]},
+spec={preset:['Schriftvorlage',fonts,'de_print'],paperStyle:['Papier',{lined:'Liniert',grid:'Kariert',blank:'Blanko'},'lined'],lineSpacing:['Zeilenabstand (pt)',[24,80,1],44],penStyle:['Feder',Object.fromEntries(Object.entries(pens).map(([k,v])=>[k,v[0]])),'fountain'],penSize:['Schriftgröße (pt)',[10,90,.5],26],strokeWidth:['Stiftdicke (pt)',[.8,10,.2],2.6],penColor:['Stiftfarbe','color','#1d1d1f'],lineColor:['Linienfarbe','color','#9cb3d9']};
+
+function options(e,o){for(let [k,v] of Object.entries(o))e.add(new Option(v,k))}
+options($('font'),fonts);
+for(let prefix of ['','d'])for(let [k,[label,kind,def]] of Object.entries(spec)){
+ let l=el('label',label),n=el(kind==='color'||Array.isArray(kind)?'input':'select');n.id=prefix+k;
+ if(kind==='color')n.type=kind;else if(Array.isArray(kind)){n.type='number';[n.min,n.max,n.step]=kind}else options(n,kind);
+ l.append(n);
+ $(prefix?'defaults':'fields').append(l)
+}
+
+function clean(p){let o={};
+ for(let [k,[,kind,d]] of Object.entries(spec)){let v=p?.[k];o[k]=Array.isArray(kind)?clamp(+v||d,kind[0],kind[1]):(kind==='color'?/^#[a-f0-9]{6}$/i.test(v):Object.hasOwn(kind,v))?v:d}return o}
+
+function values(prefix=''){return clean(Object.fromEntries(Object.keys(spec).map(k=>[k,$(prefix+k).value])))}
+
+function fill(p,prefix=''){for(let [k,v] of Object.entries(clean(p)))$(prefix+k).value=v}
+fill(read('defaults',{}));fill(values(),'d');
+ $('font').value=$('preset').value;
+$('apply').onclick=()=>{let p=values('d');fill(p);
+ if(put('defaults',p))say('Standards übernommen.')};
+for(let c of ['#1d1d1f','#0f3d91','#1e6091','#b42318','#1b5e20','#4b5563']){let b=btn('',()=>{$('penColor').value=c;render()});b.className='dot';b.title=c;b.style.background=c;
+ $('colors').append(b)}
+let hand=read('hand',null),pages=read('pages',[]),hist=read('hist',[]),selected=new Set();
+if(!hand){hand={};try{let old=JSON.parse(localStorage.qlymph_blocks_styles_v1||localStorage.ttw_blocks_styles_v1||'{}');hand.de_print=old.print||JSON.parse(localStorage.gn_4x4_blocks_v13||'{}');hand.de_cursive=old.cursive}catch{}}
+for(let k in fonts)hand[k]??={};
+$('name').value=read('profile','Eigene Handschrift');
+
+function normalize(raw){
+ let min=128,max=0;
+ for(let line of raw)for(let {x} of line){min=Math.min(min,x);max=Math.max(max,x)}
+ return {raw,w:Math.max(3.2,(max-min)/12.8),s:raw.map(l=>l.map(p=>[(p.x-min)/12.8,p.y/9.6]))}
+}
+
+function saveHand(){let k=$('font').value;
+ if(put('hand',hand)&&put('profile',$('name').value.trim()||'Eigene Handschrift'))$('info').textContent=Object.keys(hand[k]).length+' Varianten gespeichert · '+new Date().toLocaleTimeString('de-DE')}
+$('now').onclick=saveHand;
+$('clear').onclick=()=>{if(confirm('Alle Zeichen dieser Vorlage löschen?')){hand[$('font').value]={};saveHand();pads()}};
+
+function path(line){let result=[['M',...line[0]]];
+ for(let i=1;i<line.length-1;i++){let a=line[i-1],b=line[i],c=line[i+1];
+ let d=(u,v,t)=>u.map((x,j)=>x+(v[j]-x)*t);result.push(['L',...d(b,a,.22)],['C',...d(b,a,.07),...d(b,c,.07),...d(b,c,.22)])}result.push(['L',...line.at(-1)]);
+ return result}
+
+function ink(ctx,line){ctx.beginPath();
+ if(line.length===1){ctx.arc(...line[0],ctx.lineWidth*.57,0,Math.PI*2);
+ ctx.fill();return}for(let [op,...a] of path(line))ctx[op==='M'?'moveTo':op==='L'?'lineTo':'bezierCurveTo'](...a);
+ ctx.stroke()}
+
+function pads(){
+ let k=$('font').value,store=hand[k],up=k==='ru_print'?'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ':'ABCDEFGHIJKLMNOPQRSTUVWXYZ'+({de:'ÄÖÜ',es:'ÑÁÉÍÓÚÜ',fr:'ÉÈÊËÀÂÇÎÏÔÙÛÜŒÆ'}[k.slice(0,2)]||''),sets=['',up,up.toLowerCase()+(k.startsWith('de')?'ß':''),'0123456789.,!?-:;()/+="¿¡’%&'];
+ $('pads').replaceChildren();
+ $('info').textContent=Object.keys(store).length+' Varianten · '+fonts[k];
+ for(let ch of sets[$('group').selectedIndex]||sets.join('')){
+ let r=el('div');r.className='row pad';r.append(el('b',ch));
+ $('pads').append(r);
+ for(let i=1;i<=(k==='de_cursive'&&sets[2].includes(ch)?3:2);i++){
+ let id=ch+'_'+i,e=store[id],raw=e?.raw?.length?structuredClone(e.raw):e?.s?.map(l=>l.map(([x,y])=>({x:x*12.8,y:y*9.6})))||[],box=el('div'),c=el('canvas'),ctx=c.getContext('2d'),active=null;
+ c.width=c.height=256;
+ ctx.scale(2,2);
+ function draw(){ctx.fillStyle='white';
+ ctx.fillRect(0,0,128,128);
+ for(let n of [32,64,96]){ctx.fillStyle='#e2e8f1';
+ ctx.fillRect(n,0,.7,128);
+ if(n===96)ctx.fillStyle='#719ae5';
+ ctx.fillRect(0,n,128,.8)}ctx.fillStyle=ctx.strokeStyle='#17263d';
+ ctx.lineWidth=3;
+ ctx.lineJoin=ctx.lineCap='round';
+ for(let l of raw)if(l.length)ink(ctx,l.map(p=>[p.x,p.y]))}
+ function commit(){if(raw.length)store[id]=normalize(raw);else delete store[id];draw();saveHand()}
+ function add(ev){let b=c.getBoundingClientRect(),x=clamp((ev.clientX-b.left)*128/b.width,0,128),y=clamp((ev.clientY-b.top)*128/b.height,0,128),l=raw.at(-1),p=l.at(-1);
+ if(!p||Math.hypot(x-p.x,y-p.y)>1){l.push({x,y});draw()}}
+ c.onpointerdown=ev=>{if(active!==null)return;ev.preventDefault();active=ev.pointerId;c.setPointerCapture(active);raw.push([]);add(ev)};
+ c.onpointermove=ev=>{if(ev.pointerId===active)add(ev)};
+ c.onpointerup=c.onpointercancel=c.onlostpointercapture=ev=>{if(active===ev.pointerId){if(ev.type==='pointerup')add(ev);active=null;commit()}};
+ box.append(c,btn('Zurück',()=>{raw.pop();commit()}),btn('Leeren',()=>{raw=[];commit()}));r.append(box);draw()
+ }}}
+$('font').onchange=()=>{$('preset').value=$('font').value;pads()};
+ $('group').onchange=pads;
+// Eingebaute Linienzeichen. Je zwei Hex-Ziffern ergeben einen Punkt.
+const glyphs={};
+
+function alphabet(chars,lines){[...chars].forEach((ch,i)=>{let s=lines.split(' ')[i].split('/').map(l=>l.match(/../g).map(pair=>[...pair].map(n=>parseInt(n,16))));glyphs[ch]={s,w:Math.max(3,...s.flat().map(p=>p[0]))+.4}})}
+alphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ','0a408a/1666'+' 0a005072735505/5576886a0a 82602002082a6a88 0a004083874a0a 70000a7a/0555 70000a/0555 82602002082a6a888545 000a/808a/0585 0040/202a/0a4a 60682a08 000a/8006/358a 000a7a 0a0056a0aa 0a008a80 206082886a2a080220 0a005072745505 206082886a2a080220/578b 0a005072745505/358a 725010021465786a1a08 0080/404a 00082a6a8880 004a80 002a538aa0 008a/800a 004580/454a 00800a8a')
+alphabet('abcdefghijklmnopqrstuvwxyz','652406082a4968/646a 000a/06144466684a2a09 55441406081a4a59 606a/652406082a4968 076765441406081a5a 4120122a/0444 652406082a4968/646b4d2d0c 000a/062444656a 141a/11 242c1d0d/21 000a/5408/275a 10192a 040a/0624444a/4674949a 040a/062444656a 244466684a2a080624 040d/06244466684a2a09 646d/652406082a4968 040a/06244455 554414051638594a0a 21293a49/0444 04082a4a68/646a 043a64 042a466a84 045a/540a 043a/641d0d 04540a5a')
+alphabet('0123456789','204062684a2a080220 02202a/0a4a 02204062640a6a 01204062643566684a2a09 505a/500767 6010054566684a1a08 51402002082a4a6865451506 00602a 351311204061633506082a4a686635 6535150301204062684a1a09')
+alphabet('.,!?-:;()/+="\'ß','1a 190c 1017/1a 02204062642527/2a 0545 14/19 14/190c 3003083b 0033380b 0a60 0565/3238 0363/0767 0002/3032 2002 0a012040523567594a2a')
+alphabet('АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ','0a408a/1666 70000a5a78755505 0a005072735505/5576886a0a 0a0070 0c09898c/19307079 70000a7a/0555 0055aa/a0550a/505a 01204062643566684a2a09 0a808a 000a/8006/358a 0a2030707a 0a0056a0aa 000a/808a/0585 206082886a2a080220 0a00808a 0a005072745505 82602002082a6a88 0080/404a 0047/801a 2228468668482222/505a 008a/800a 000a7a70/7a8c 00045570/757a 000aaaa0/505a'+' 000aaaa0/505a/aabc 00202a6a887525 000a4a685505/909a 000a4a685505 02205072785a2a08/2575 000a/0525/4080a2a88a4a282240 7a701003152575/3575/350a')
+for(let ch of 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'){let g=glyphs[ch];glyphs[ch.toLowerCase()]={w:g.w*.8,s:g.s.map(l=>l.map(([x,y])=>[x*.8,3.5+y*.65]))}}
+alphabet('%&','0a70/001021120200/5867796a5958 7a112040522406082a5a85')
+for(let [ch,a,b] of [['Œ','O','E'],['œ','o','e'],['Æ','A','E'],['æ','a','e']]){
+ let left=glyphs[a],right=glyphs[b],offset=left.w-.4;
+ glyphs[ch]={w:offset+right.w,s:[...left.s,...right.s.map(l=>l.map(([x,y])=>[x+offset,y]))]}
+}
+glyphs['’']=glyphs["'"];glyphs['–']=glyphs['-'];
+
+function fallback(ch){
+ if(glyphs[ch])return glyphs[ch];
+ if('¿¡'.includes(ch)){let g=glyphs[ch==='¿'?'?':'!'];
+ return {w:g.w,s:g.s.map(l=>l.map(([x,y])=>[g.w-x,11-y]))}}
+ let [b,m]=ch.normalize('NFD'),g=glyphs[b];
+ if(g&&m){let x=g.w/2,y=b===b.toLowerCase()?1:-2,s=b==='i'?g.s.slice(0,1):g.s;
+ let marks={'̈':[[[x-1.3,y]],[[x+1.3,y]]],'́':[[[x-1,y+1],[x+1,y-1]]],'̀':[[[x-1,y-1],[x+1,y+1]]],'̧':[[[x,10],[x+1,11],[x-1,12]]],'̂':[[[x-2,y+1],[x,y-1],[x+2,y+1]]],'̃':[[[x-2,y],[x-1,y-1],[x+1,y],[x+2,y-1]]],'̆':[[[x-2,y-1],[x,y],[x+2,y-1]]]};
+ if(marks[m])return {w:g.w,s:s.concat(marks[m])}}
+ return null
+}
+let mode='text',seed=42,index=0,doc;
+
+function current(){return {...values(),title:$('title').value.trim()||'Mein Blatt',text:$('text').value,contentMode:mode,seed}}
+
+function format(p){return p.contentMode!=='vocab'?p.text:p.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{let [a,...b]=line.split(/\s+-\s+/);
+ return a.split('/')[0].trim()+(b.length?'\n---\n'+b.join(' - '):'')}).join('\n\n')}
+
+function layout(p){
+ let o=clean(p),[label,width,alpha,spacing]=pens[o.penStyle],size=o.penSize,scale=size/10,gap=Math.max(o.lineSpacing,size*1.7),lw=width*o.strokeWidth,first=58.8+size,source=hand[o.preset],sheets=[[]],x=58.8,y=first,state=p.seed||42,missing=new Set(),other=new Set(),total=0,custom=0,exit=null,cursive=o.preset==='de_cursive';
+ function next(){x=58.8;y+=gap;exit=null;
+ if(y+.4*size>1014){sheets.push([]);y=first}}
+ function choose(c){let a=[1,2,3].map(n=>source[c+'_'+n]).filter(g=>g?.s?.length);total++;state=(Math.imul(state,1664525)+1013904223)>>>0;
+ let g;
+ if(a.length){custom++;g=a[Math.floor(state/4294967296*a.length)]}else{other.add(c);g=fallback(c);
+ if(!g){missing.add(c);g=glyphs['?']}}
+ return {c,g,w:(g.w+(cursive?.4:1.5*spacing))*scale}}
+ function draw({g,c,w}){
+ let lines=g.s.map(l=>l.map(([u,v])=>[x+u*scale,y+(v-10)*scale])),lower=/^\p{Ll}$/u.test(c),body=lines.find(l=>l.length>1);
+ if(cursive&&lower&&exit&&body)sheets.at(-1).push([exit,[(exit[0]+body[0][0])/2,y],body[0]]);
+ sheets.at(-1).push(...lines);exit=lower&&body?body.at(-1):null;x+=w
+ }
+ let hy={g:glyphs['-'],c:'-',w:6*scale};
+ for(let token of format(p).normalize('NFC').replace(/\r/g,'').match(/\n|[^\S\n]+|\S+/gu)||[]){
+ if(token==='\n'){next();continue}
+ if(!token.trim()){exit=null;
+ if(x>58.8)x+=scale*5.2*token.length;continue}
+ let word=[...token].map(choose),width=word.reduce((a,b)=>a+b.w,0);
+ if(x>58.8&&x+width>778.8)next();
+ for(let a of word){if(x+width>778.8&&x+a.w+hy.w>778.8){draw(hy);next()}draw(a);width-=a.w}
+ }
+ let paper=[];
+ if(o.paperStyle!=='blank'){
+ let grid=o.paperStyle==='grid',d=grid?0:28;
+ for(let t=grid?first%gap:first;t<1050;t+=gap)paper.push([[d,t],[850-d,t]]);
+ if(grid){for(let t=58.8%gap;t<=850;t+=gap)paper.push([[t,0],[t,1050]])}else paper.push([[44.8,0],[44.8,1050]])
+ }
+ return {o,sheets,paper,lw,alpha,custom,total,missing:[...missing].join(' '),other:[...other].join(' ')}
+}
+
+function styles(d){return [[d.paper,d.o.lineColor,1,d.o.paperStyle==='grid'?.35:.58,'butt'],[null,d.o.penColor,d.lw,d.alpha,d.o.penStyle==='marker'?'square':'round']]}
+
+function render(){
+ doc=layout(current());index=clamp(index,0,doc.sheets.length-1);
+ let ctx=$('sheet').getContext('2d');
+ ctx.globalAlpha=1;
+ ctx.fillStyle='white';
+ ctx.fillRect(0,0,850,1050);
+ for(let [lines,color,w,a,cap] of styles(doc)){ctx.lineWidth=w;
+ ctx.lineCap=cap;
+ ctx.lineJoin='round';
+ ctx.globalAlpha=a;
+ ctx.strokeStyle=ctx.fillStyle=color;
+ for(let l of lines||doc.sheets[index])ink(ctx,l)}
+ $('meta').textContent='Seite '+(index+1)+' / '+doc.sheets.length+' · Eigene Zeichen '+doc.custom+'/'+doc.total;
+ $('missing').textContent=(doc.other?'Ohne eigene Vorlage: '+doc.other:'')+(doc.missing?' · Als ? dargestellt: '+doc.missing:'');
+ $('prev').disabled=!index;
+ $('next').disabled=index===doc.sheets.length-1;
+ $('normal').className=mode==='text'?'on':'';
+ $('vocab').className=mode==='vocab'?'on':'';
+ $('hint').hidden=mode!=='vocab';
+ if(archive)report()
+}
+$('normal').onclick=()=>{mode='text';index=0;render()};
+ $('vocab').onclick=()=>{mode='vocab';index=0;render()};
+$('prev').onclick=()=>{index--;render()};
+ $('next').onclick=()=>{index++;render()};
+ $('roll').onclick=()=>{seed=Date.now()>>>0;render()};
+let timer;
+ $('editor').oninput=()=>{clearTimeout(timer);timer=setTimeout(render,120)};
+$('preset').onchange=()=>{$('font').value=$('preset').value;render()};
+// PDF mit denselben Pfaden wie in der Vorschau
+
+function pdf(list){
+ let objects=['<< /Type /Catalog /Pages 2 0 R >>',''],kids=[],num=x=>x.toFixed(3);
+ for(let page of list){let d=layout(page);
+ for(let lines of d.sheets){let cmds=[],gs='';
+ for(let [bg,color,w,a,cap] of styles(d)){let name=bg?'Paper':'Pen';gs+='/'+name+' << /Type /ExtGState /CA '+a+' >> ';
+ cmds.push('q /'+name+' gs '+color.slice(1).match(/../g).map(n=>num(parseInt(n,16)/255)).join(' ')+' RG '+num(w)+' w '+({round:1,square:2,butt:0}[cap])+' J 1 j');
+ for(let line of bg||lines){
+ if(line.length===1){let [[x,y]]=line;cmds.push('q 1 J '+num(w*1.14)+' w '+num(x)+' '+num(1050-y)+' m '+num(x+.001)+' '+num(1050-y)+' l S Q');continue}
+ for(let [op,...a] of path(line))cmds.push(a.map((x,i)=>num(i%2?1050-x:x)).join(' ')+' '+op.toLowerCase());cmds.push('S')
+ }cmds.push('Q')}
+ let stream=cmds.join('\n'),id=objects.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+ kids.push(objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 850 1050] /Resources << /ExtGState << '+gs+' >> >> /Contents '+id+' 0 R >>')+' 0 R')
+ }}
+ objects[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
+ let data='%PDF-1.4\n',xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+ objects.forEach((s,i)=>{xref+=String(data.length).padStart(10,'0')+' 00000 n \n';data+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});
+ download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0060.pdf','application/pdf')
+}
+
+function record(action,p){hist=[{...p,id:uid(),timestamp:new Date().toLocaleString('de-DE'),action},...hist].slice(0,60);put('hist',hist)}
+
+function lists(){
+ for(let [key,items] of [['pages',pages],['hist',hist]]){
+ let box=$(key);box.textContent=items.length?'':'Noch keine Einträge.';
+ for(let p of items){
+ let card=el('div');card.className='tile';box.append(card);
+ if(key==='pages'){let cb=el('input');cb.type='checkbox';cb.checked=selected.has(p.id);cb.onchange=()=>{if(cb.checked)selected.add(p.id);else selected.delete(p.id);count()};card.append(cb)}
+ card.append(el('b',' '+(p.action?p.action+' · ':'')+p.title),el('p',p.timestamp||p.savedAt),el('p',p.text.slice(0,80)),btn('Öffnen',()=>{fill(p);
+ $('title').value=p.title;
+ $('text').value=p.text;seed=p.seed||42;mode=p.contentMode||'text';index=0;go('page')}));
+ if(key==='pages')card.append(btn('Löschen',()=>{if(confirm('Blatt löschen?')){pages=pages.filter(a=>a!==p);selected.delete(p.id);put('pages',pages);lists()}}))
+ }}count()
+}
+
+function count(){$('multi').textContent='Auswahl als PDF ('+selected.size+')';
+ $('multi').disabled=!selected.size}
+$('all').onclick=()=>{selected=new Set(pages.map(p=>p.id));lists()};
+ $('none').onclick=()=>{selected.clear();lists()};
+$('multi').onclick=()=>{let a=pages.filter(p=>selected.has(p.id));pdf(a);a.forEach(p=>record('PDF',p))};
+$('wipe').onclick=()=>{if(confirm('Verlauf leeren?')){hist=[];put('hist',hist);lists()}};
+$('save').onclick=()=>{let p={...current(),id:uid(),savedAt:new Date().toLocaleString('de-DE')};pages.unshift(p);selected.add(p.id);
+ if(put('pages',pages)){say('Blatt gespeichert.');record('Gespeichert',p)}lists()};
+$('pdf').onclick=()=>{render();pdf([current()]);record('PDF',current())};
+for(let [id,k,label] of [['handTools','hand','Handschrift'],['pageTools','pages','Blätter'],['histTools','history','Verlauf']]){
+ let l=el('label',label+' wiederherstellen'),f=el('input');l.className='file';f.type='file';f.hidden=true;l.append(f);
+ $(id).append(btn(label+' sichern',()=>download(JSON.stringify(k==='hand'?{profile:$('name').value,...hand}:{[k]:k==='pages'?pages:hist}),'Qlymph-'+k+'.json','application/json')),l);
+ f.onchange=async()=>{try{let v=JSON.parse(await f.files[0].text());
+ if(k==='hand'){
+ let copy=structuredClone(hand),n=0;
+ if(v.blocks)v={profile:v.profile,[v.preset||$('font').value]:v.blocks};
+ for(let font in fonts)for(let [key,g] of Object.entries(v[font]||{})){
+ if(!/^._[123]$/u.test(key))continue;
+ let raw=g.raw?.length?g.raw:g.s.map(line=>line.map(([x,y])=>({x:x*12.8,y:y*9.6})));
+ if(!Array.isArray(raw)||!raw.length||!raw.every(line=>Array.isArray(line)&&line.length&&line.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=129&&p.y>=0&&p.y<=130)))throw Error('Ungültige Koordinaten');
+ copy[font][key]=normalize(raw);n++}
+ if(!n)throw Error('Keine Zeichen gefunden');
+ if(!confirm(n+' Varianten einlesen und gleiche Varianten ersetzen?'))return;
+ hand=copy;
+ if(typeof v.profile==='string')$('name').value=v.profile;saveHand();pads()
+ }else{
+ let a=(Array.isArray(v)?v:v[k]).filter(p=>typeof p?.text==='string').map(p=>({...p,...clean(p),id:p.id||uid()}));
+ if(!a.length)throw Error('Keine Einträge');
+ if(k==='pages'){pages=[...new Map([...pages,...a].map(p=>[p.id,p])).values()];put('pages',pages)}else{hist=[...a,...hist].slice(0,60);put('hist',hist)}lists()
+ }}catch(e){say('Import fehlgeschlagen · '+e.message)}finally{f.value=''}}
+}
+// ZIP32: Nur den gewählten lokalen Eintrag ersetzen. Original und übrige Daten unangetastet lassen.
+const view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength),check=(ok,msg='ZIP-Struktur nicht unterstützt.')=>{if(!ok)throw Error(msg)};
+
+function crc(b){let c=-1;
+ for(let x of b){c^=x;
+ for(let i=0;i<8;i++)c=c>>>1^(c&1?0xedb88320:0)}return (~c)>>>0}
+
+function zip(bytes){
+ let v=view(bytes),u=i=>v.getUint16(i,true),d=i=>v.getUint32(i,true),end=bytes.length-22;
+ while(end>=0&&(d(end)!==0x06054b50||end+22+u(end+20)!==bytes.length))end--;
+ check(end>=0&&!u(end+4)&&!u(end+6)&&u(end+10)<65535);
+ let start=d(end+16),i=start,entries=[];
+ check(start+d(end+12)===end);
+ for(let n=0;n<u(end+10);n++){
+ check(d(i)===0x02014b50);
+ let pos=d(i+42),flags=u(i+8),method=u(i+10),len=d(i+20),size=d(i+24);
+ check(d(pos)===0x04034b50&&!(flags&1)&&size<0xffffffff&&u(pos+8)===method);
+ let name=new TextDecoder().decode(bytes.subarray(i+46,i+46+u(i+28))),data=pos+30+u(pos+26)+u(pos+28),stop=data+len;
+ if(flags&8)stop+=d(stop)===0x08074b50?16:12;
+ check(stop<=start);entries.push({i,pos,flags,method,len,size,name,data,stop,sum:d(i+16)});
+ i+=46+u(i+28)+u(i+30)+u(i+32)
+ }check(i===end);
+ return {bytes,start,end,entries}
+}
+async function transform(b,stream){return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(stream)).arrayBuffer())}
+async function unpack(z,e){
+ check(e.method===0||e.method===8,'Unbekannte Kompressionsart');
+ let raw=z.bytes.slice(e.data,e.data+e.len);
+ if(e.method===8)raw=await transform(raw,new DecompressionStream('deflate-raw'));
+ check(raw.length===e.size&&crc(raw)===e.sum,'Prüfsumme oder Länge fehlerhaft');
+ return raw
+}
+async function rebuild(z,e,raw){
+ let pack=raw,method=0;
+ if(e.method===8){try{pack=await transform(raw,new CompressionStream('deflate-raw'));method=8}catch{pack=raw}}
+ let b=z.bytes,h=b.slice(e.pos,e.data),tail=b.slice(z.start),delta=e.data+pack.length-e.stop;
+ for(let [v,o] of [[view(h),0],[view(tail),e.i-z.start]]){
+ let local=o===0&&v.buffer===h.buffer;
+ v.setUint16(o+(local?8:10),method,true);
+ v.setUint16(o+(local?6:8),e.flags&~8,true);
+ let n=o+(local?14:16);
+ v.setUint32(n,crc(raw),true);v.setUint32(n+4,pack.length,true);v.setUint32(n+8,raw.length,true)
+ }
+ let t=view(tail);
+ for(let a of z.entries)if(a.pos>e.pos)t.setUint32(a.i-z.start+42,a.pos+delta,true);
+ t.setUint32(z.end-z.start+16,z.start+delta,true);
+ let out=new Uint8Array(await new Blob([b.subarray(0,e.pos),h,pack,b.subarray(e.stop,z.start),tail]).arrayBuffer()),test=zip(out);
+ await unpack(test,test.entries[z.entries.indexOf(e)]);
+ return out
+}
+
+function scan(raw){
+ let starts=[],slots=[],v=view(raw),sig=[74,35,10,24,10,10,13];
+ for(let i=0;i+3<=raw.length;i++)if(raw[i]===69&&raw[i+1]===10&&raw[i+2]===36)starts.push(i);
+ starts.forEach((start,j)=>{let end=starts[j+1]??raw.length;
+ for(let i=start;i+28<=end;i++){
+ if(raw[i]!==74||!sig.every((a,k)=>a===raw[i+k]))continue;
+ let coords=[7,12,19,24].map(n=>v.getFloat32(i+n,true));
+ if(coords.every(x=>Number.isFinite(x)&&Math.abs(x)<20000)&&raw[i+11]===21&&raw[i+16]===18&&raw[i+17]===10&&raw[i+18]===13&&raw[i+23]===21){slots.push({start,end,i,coords});break}
+ }});
+ return {starts,slots}
+}
+let archive=null,busy=false;
+
+function chosen(){return archive?.notes[$('note').selectedIndex]}
+async function inspect(){
+ let file=$('tpl').files[0];
+ check(file,'Bitte eine .goodnotes-Vorlage auswählen.');
+ if(archive?.file===file)return;
+ archive=null;
+ $('report').textContent='Prüfe Archiv …';
+ $('note').replaceChildren();
+ let z=zip(new Uint8Array(await file.arrayBuffer())),notes=[],total=0;
+ for(let e of z.entries.filter(x=>/(^|\/)notes\/[^/]+$/.test(x.name))){
+ total+=e.size;
+ check(total<128*1024*1024,'Notizen zu groß für diese Browserprüfung.');
+ let raw=await unpack(z,e),result=scan(raw);notes.push({e,raw,...result});
+ }
+ check(notes.length,'Kein notes/-Eintrag gefunden.');archive={z,notes,file};
+ notes.forEach((a,i)=>$('note').add(new Option((i+1)+' · '+a.slots.length+' Slots · '+a.e.name,i)));
+ $('note').selectedIndex=Math.max(0,notes.findIndex(a=>a.slots.length));report()
+}
+
+function segments(){
+ let s=[];
+ for(let l of doc.sheets[index]){
+ if(l.length===1){let [[x,y]]=l;s.push([x,y,x+1.5,y]);continue}
+ let [x,y]=l[0];
+ for(let j=1;j<l.length;j++){let [u,v]=l[j];
+ if(j<l.length-1&&Math.hypot(u-x,v-y)<.6)continue;
+ if(x!==u||y!==v)s.push([x,y,u,v]);x=u;y=v}
+ }return s
+}
+
+function report(){
+ let a=chosen();
+ if(!a)return;
+ let {e,raw,starts,slots}=a,n=segments().length;
+ let rows=['Qlymph 0.060 · ZIP-Einträge '+archive.z.entries.length+' · Notizen '+archive.notes.length,e.name,
+ 'Methode '+e.method+' · '+raw.length+' Bytes · CRC32 '+e.sum.toString(16).padStart(8,'0')+' geprüft',
+ '45-Records: '+starts.length+' · Slots: '+slots.length+' · Vorschauseite '+(index+1)+' benötigt '+n,
+ 'Nr. | Start | Fenster in Bytes | Offset | (x₁, y₁) → (x₂, y₂)'];
+ slots.slice(0,10).forEach(({start,end,i,coords},j)=>{let [x,y,u,v]=coords.map(c=>c.toFixed(2));rows.push((j+1)+' | '+start+' | '+(end-start)+' | +'+(i-start)+' | ('+x+', '+y+') → ('+u+', '+v+')')});
+ if(slots.length>10)rows.push('… weitere '+(slots.length-10)+' Slots');
+ rows.push('Fenstergrenzen aus Signaturen geschätzt. Keine bestätigten Objektlängen.');
+ $('report').textContent=rows.join('\n');
+ $('status').textContent=!n?'Kein Text auf dieser Seite.':n>slots.length?'Export gestoppt. Es fehlen '+(n-slots.length)+' Linien. Tests bleiben möglich.':'Die aktuelle Seite passt rechnerisch in die Vorlage. Übrige Linien bleiben erhalten.'
+}
+$('note').onchange=report;
+$('tpl').onchange=()=>{archive=null;
+ $('note').replaceChildren();
+ $('report').textContent='Neue Vorlage ausgewählt.';
+ $('status').textContent='Bitte Vorlage prüfen.';say('')};
+$('diag').onclick=()=>{if(chosen())download($('report').textContent,'Qlymph-Diagnose.txt','text/plain');else say('Bitte zuerst die Vorlage prüfen.')};
+async function run(kind){
+ if(busy)return;busy=true;say('');
+ $('tpl').disabled=$('note').disabled=true;
+ try{
+ render();await inspect();report();
+ if(kind==='inspect')return;
+ let {e,raw,slots}=chosen(),s=kind==='one'?[[34.79,40.5,204.79,40.5]]:kind==='four'?[[250,240,250,480],[450,240,450,480],[250,360,350,360],[350,360,450,360]]:segments();
+ check(s.length,'Die Seite ist leer.');
+ check(s.length<=slots.length,'Abbruch vor dem Schreiben · '+s.length+' Segmente benötigt, '+slots.length+' verfügbar. Keine Datei erzeugt.');
+ let copy=raw.slice(),v=view(copy);
+ s.forEach((line,j)=>line.forEach((x,k)=>{check(Number.isFinite(x)&&x>=0&&x<=20000,'Ungültige Koordinate');v.setFloat32(slots[j].i+[7,12,19,24][k],x,true)}));
+ let out=await rebuild(archive.z,e,copy);
+ download(out,'Qlymph-0060-'+({one:'Linie',four:'H',patch:'Seite-'+(index+1)}[kind])+'.goodnotes','application/octet-stream');
+ $('status').textContent=s.length+' von '+slots.length+' Linien ersetzt. Archiv geprüft. '+(kind==='four'?'Erwartet wird ein großes H im oberen Seitenbereich.':'')+' Bitte in Goodnotes kontrollieren.';
+ if(kind==='patch')record('Goodnotes · Seite '+(index+1),current())
+ }catch(err){$('status').textContent=err.message;
+ if(!archive)$('report').textContent='Prüfung abgebrochen.'}
+ finally{busy=false;
+ $('tpl').disabled=$('note').disabled=false}
+}
+for(let id of ['one','four','patch','inspect'])$(id).onclick=()=>run(id);
+
+function go(id){
+ if(!['home','page','trainer','history','settings'].includes(id))id='home';
+ document.querySelectorAll('section').forEach(e=>e.hidden=e.id!==id);
+ document.querySelectorAll('nav button').forEach(e=>e.classList.toggle('on',e.dataset.go===id));
+ say('');
+ $('summary').textContent=$('name').value+' · '+Object.values(hand).reduce((a,b)=>a+Object.keys(b).length,0)+' Varianten · '+pages.length+' Blätter · '+hist.length+' Verlaufseinträge';
+ if(id==='trainer')pads();
+ if(id==='page')render();
+ if(id==='page'||id==='history')lists();
+ try{window.history.replaceState(null,'','#'+id)}catch{}window.scrollTo(0,0)
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));window.onhashchange=()=>go(location.hash.slice(1));go(location.hash.slice(1));
+</script></html>
