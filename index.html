@@ -1780,29 +1780,24 @@ Wie geht es dir heute?</textarea>
       return `${((n >> 16 & 255) / 255).toFixed(3)} ${((n >> 8 & 255) / 255).toFixed(3)} ${((n & 255) / 255).toFixed(3)}`;
     }
 
-    function pdfCirclePath(cx, cy, r) {
-      const k = 0.5522847498 * r;
-      return [
-        `${(cx + r).toFixed(1)} ${cy.toFixed(1)} m`,
-        `${(cx + r).toFixed(1)} ${(cy + k).toFixed(1)} ${(cx + k).toFixed(1)} ${(cy + r).toFixed(1)} ${cx.toFixed(1)} ${(cy + r).toFixed(1)} c`,
-        `${(cx - k).toFixed(1)} ${(cy + r).toFixed(1)} ${(cx - r).toFixed(1)} ${(cy + k).toFixed(1)} ${(cx - r).toFixed(1)} ${cy.toFixed(1)} c`,
-        `${(cx - r).toFixed(1)} ${(cy - k).toFixed(1)} ${(cx - k).toFixed(1)} ${(cy - r).toFixed(1)} ${cx.toFixed(1)} ${(cy - r).toFixed(1)} c`,
-        `${(cx + k).toFixed(1)} ${(cy - r).toFixed(1)} ${(cx + r).toFixed(1)} ${(cy - k).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)} c`,
-        'f\n'
-      ].join('\n');
+    function pdfShortLine(x, y, lenPt = 0.6) {
+      const x1 = x.toFixed(1);
+      const y1 = y.toFixed(1);
+      const x2 = (x + lenPt).toFixed(1);
+      return `${x1} ${y1} m ${x2} ${y1} l S\n`;
     }
 
     function strokeToPdfCubicPath(pts, sx, sy, pageHeightPt, dotRadiusPt = 1.2) {
       if (!Array.isArray(pts) || pts.length === 0) return '';
       const mapped = pts.map(p => [p.x * sx, pageHeightPt - p.y * sy]);
-      if (mapped.length === 1) return pdfCirclePath(mapped[0][0], mapped[0][1], dotRadiusPt);
+      if (mapped.length === 1) return pdfShortLine(mapped[0][0], mapped[0][1], Math.max(0.5, dotRadiusPt * 0.6));
 
       let totalLen = 0;
       for (let i = 0; i < mapped.length - 1; i++) {
         totalLen += Math.hypot(mapped[i + 1][0] - mapped[i][0], mapped[i + 1][1] - mapped[i][1]);
       }
       if (totalLen < dotRadiusPt * 1.1) {
-        return pdfCirclePath(mapped[0][0], mapped[0][1], dotRadiusPt);
+        return pdfShortLine(mapped[0][0], mapped[0][1], Math.max(0.5, dotRadiusPt * 0.6));
       }
 
       let out = `${mapped[0][0].toFixed(1)} ${mapped[0][1].toFixed(1)} m\n`;
