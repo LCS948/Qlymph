@@ -453,7 +453,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.10</span>
+        <span class="brand-tag">v. 0.11</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -476,7 +476,7 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Sauberer PDF-Export (empfohlen, komplett rund) sowie Container-Export mit Signatur-Prüfung.</div>
+            <div class="home-card-desc">Goodnotes-Container-Export mit Inspektor &amp; Ein-Strich-Test sowie sauberer PDF-Export.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
@@ -500,8 +500,8 @@
         <h2>So funktioniert Qlymph (Tutorial)</h2>
         <ol class="tutorial-list">
           <li><b>Handschrift trainieren:</b> Unter <em>Eigene Handschrift</em> deine Zeichen im 4×4-Raster zeichnen und lokal speichern.</li>
-          <li><b>Papier &amp; Farbe wählen:</b> Liniertes Papier (Schrift sitzt mittig auf den Linien), Kästchen oder Blanko sowie Stift- und Linienfarbe wählen.</li>
-          <li><b>Exportieren:</b> Für garantiert saubere, runde Schrift ohne Punkte-Bug <em>Direkt als PDF</em> nutzen; Container-Export prüft die Vorlagen-Signatur vorab.</li>
+          <li><b>Vorlage prüfen:</b> Unter <em>Neue Seite erstellen</em> eine <code>.goodnotes</code>-Vorlage laden und mit <em>Vorlage prüfen</em> / <em>Ein-Strich-Test</em> testen.</li>
+          <li><b>Exportieren:</b> Bei kompatibler Vorlage direkt als <code>.goodnotes</code> exportieren; für garantiert fehlerfreie Seiten zusätzlich als PDF.</li>
         </ol>
       </div>
     </section>
@@ -512,7 +512,7 @@
         <h2>Papier, Farbe, Modus &amp; Export</h2>
 
         <label class="required-box">
-          0. Vorlage-Datei (.goodnotes / ZIP) — nur für Container-Export nötig
+          0. Vorlage-Datei (.goodnotes / ZIP) — für Goodnotes-Container-Export &amp; Diagnose
           <input id="tplFile" type="file" accept=".goodnotes,.zip" />
         </label>
 
@@ -632,12 +632,14 @@ Wie geht es dir heute?</textarea>
         </div>
 
         <div class="toolbar" style="margin-top:16px;">
-          <button id="exportPdfBtn" type="button">Sauber als PDF exportieren (empfohlen)</button>
-          <button id="buildBtn" type="button" class="secondary">Container-Export (mit Signatur-Check)</button>
+          <button id="buildBtn" type="button">Goodnotes-Container exportieren</button>
+          <button id="inspectTplBtn" type="button" class="ghost">Vorlage prüfen</button>
+          <button id="singleStrokeBtn" type="button" class="ghost">Ein-Strich-Test .goodnotes</button>
+          <button id="exportPdfBtn" type="button" class="secondary">Als PDF exportieren</button>
           <button id="exportSelectedPagesBtn" type="button" class="ghost">Ausgewählte als PDF</button>
         </div>
 
-        <div class="status" id="status">Bereit. Für saubere, runde Seiten ohne Punkte-Bug direkt „Sauber als PDF exportieren“ nutzen.</div>
+        <div class="status" id="status">Bereit. Lade eine .goodnotes-Vorlage und nutze „Vorlage prüfen“ oder „Ein-Strich-Test .goodnotes“.</div>
       </div>
 
       <div class="panel card">
@@ -768,6 +770,7 @@ Wie geht es dir heute?</textarea>
     const PROFILE_KEY = 'qlymph_handwriting_profile_v1';
     const SETTINGS_KEY = 'qlymph_settings_v1';
     const MAX_EXPORT_SEGMENTS = 45000;
+    const COORD_SIG = [0x4a, 0x23, 0x0a, 0x18, 0x0a, 0x0a, 0x0d];
 
     const PRESET_KEYS = ['de_print', 'de_cursive', 'en_print', 'fr_print', 'es_print', 'ru_print'];
     const PRESET_LABELS = {
@@ -1839,20 +1842,34 @@ Wie geht es dir heute?</textarea>
 
     function concatBytes(arrays) { const out = new Uint8Array(arrays.reduce((s, a) => s + a.length, 0)); let off = 0; for (const a of arrays) { out.set(a, off); off += a.length; } return out; }
     function genUUID() { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16).toUpperCase(); }); }
+    function isPlausibleCoord(v) { return Number.isFinite(v) && Math.abs(v) <= 20000; }
 
     function findCoordOffset(rec) {
-      for (let i = 0; i < rec.length - 28; i++) {
-        if (rec[i] === 0x4a && rec[i+1] === 0x23 && rec[i+2] === 0x0a && rec[i+3] === 0x18 && rec[i+4] === 0x0a && rec[i+5] === 0x0a && rec[i+6] === 0x0d) {
-          return i;
-        }
+      for (let i = 0; i <= rec.length - 28; i++) {
+        let match = true;
+        for (let k = 0; k < COORD_SIG.length; k++) if (rec[i + k] !== COORD_SIG[k]) { match = false; break; }
+        if (match) return i;
       }
       return -1;
     }
 
+    function readSegmentCoords(rec, coordOff) {
+      const dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
+      return {
+        x1: dv.getFloat32(coordOff + 7, true),
+        y1: dv.getFloat32(coordOff + 12, true),
+        x2: dv.getFloat32(coordOff + 19, true),
+        y2: dv.getFloat32(coordOff + 24, true)
+      };
+    }
+
     function buildSegmentRecord(templateRec, coordOff, seg) {
+      if (![seg.x1, seg.absY1, seg.x2, seg.absY2].every(isPlausibleCoord)) {
+        throw new Error('Ungültige Segment-Koordinaten beim Packen erkannt.');
+      }
       const rec = new Uint8Array(templateRec), dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
       const newUuid = new TextEncoder().encode(genUUID());
-      for (let i = 0; i < rec.length - 38; i++) if (rec[i] === 0x0a && rec[i+1] === 0x24) rec.set(newUuid, i + 2);
+      for (let i = 0; i < rec.length - 38; i++) if (rec[i] === 0x0a && rec[i+1] === 0x24) { rec.set(newUuid, i + 2); break; }
       dv.setFloat32(coordOff + 7, seg.x1, true);
       dv.setFloat32(coordOff + 12, seg.absY1, true);
       dv.setFloat32(coordOff + 19, seg.x2, true);
@@ -1904,18 +1921,53 @@ Wie geht es dir heute?</textarea>
       return concatBytes([...localParts, cd, new Uint8Array(eocd)]);
     }
 
-    async function exportStrokesToContainer(file, allStrokes, filename, onProgress = null) {
-      const entries = parseZip(await file.arrayBuffer()), noteEntry = entries.find(e => e.name.startsWith('notes/'));
+    async function inspectTemplateContainer(file) {
+      const entries = parseZip(await file.arrayBuffer());
+      const noteEntry = entries.find(e => e.name.startsWith('notes/'));
       if (!noteEntry) throw new Error('Kein notes/-Eintrag in der Vorlage gefunden.');
-      const raw = noteEntry.compMethod === 8 ? await inflateRaw(noteEntry.compressedData) : noteEntry.compressedData, recStarts = [];
+      const raw = noteEntry.compMethod === 8 ? await inflateRaw(noteEntry.compressedData) : noteEntry.compressedData;
+      const recStarts = [];
       for (let i = 0; i < raw.length - 3; i++) if (raw[i] === 0x45 && raw[i+1] === 0x0a && raw[i+2] === 0x24) recStarts.push(i);
       if (!recStarts.length) throw new Error('Kein 45-Record in der Vorlage gefunden.');
-      const templateRec = raw.slice(recStarts[0], recStarts.length > 1 ? recStarts[1] : raw.length);
-      const coordOff = findCoordOffset(templateRec);
-      if (coordOff === -1) {
-        throw new Error('Vorlagen-Signatur passt nicht (würde Punkte-Salat erzeugen). Bitte „Sauber als PDF exportieren“ nutzen.');
+
+      const records = recStarts.map((start, idx) => raw.slice(start, idx + 1 < recStarts.length ? recStarts[idx + 1] : raw.length));
+      let templateRec = null, coordOff = -1;
+      const validSamples = [];
+
+      for (const rec of records) {
+        const off = findCoordOffset(rec);
+        if (off === -1) continue;
+        const coords = readSegmentCoords(rec, off);
+        if ([coords.x1, coords.y1, coords.x2, coords.y2].every(isPlausibleCoord)) {
+          if (!templateRec) { templateRec = rec; coordOff = off; }
+          if (validSamples.length < 3) validSamples.push(coords);
+        }
       }
 
+      if (!templateRec || coordOff === -1) {
+        throw new Error('Kein gültiger Koordinaten-Offset in der Vorlage gefunden.');
+      }
+
+      const hexHead = Array.from(templateRec.slice(coordOff, coordOff + 28)).map(b => b.toString(16).padStart(2, '0')).join(' ');
+      return { entries, noteEntry, totalRecords: records.length, templateRec, coordOff, validSamples, hexHead };
+    }
+
+    async function writeSegmentsToContainer(info, segs, filename, onProgress = null) {
+      if (!segs.length) throw new Error('Keine Segmente zum Exportieren vorhanden.');
+      const builtChunks = [], BATCH_SIZE = 6000;
+      for (let i = 0; i < segs.length; i += BATCH_SIZE) {
+        const slice = segs.slice(i, i + BATCH_SIZE);
+        builtChunks.push(concatBytes(slice.map(seg => buildSegmentRecord(info.templateRec, info.coordOff, seg))));
+        if (onProgress) onProgress(Math.min(segs.length, i + slice.length), segs.length);
+        await new Promise(r => setTimeout(r, 0));
+      }
+      const finalNote = concatBytes(builtChunks), comp = await deflateRaw(finalNote);
+      info.noteEntry.compMethod = 8; info.noteEntry.uncompSize = finalNote.length; info.noteEntry.compSize = comp.length; info.noteEntry.crc = crc32(finalNote); info.noteEntry.compressedData = comp;
+      downloadBlob(new Blob([buildZip(info.entries)], { type: 'application/octet-stream' }), filename);
+    }
+
+    async function exportStrokesToContainer(file, allStrokes, filename, onProgress = null) {
+      const info = await inspectTemplateContainer(file);
       const segs = [];
       for (const st of allStrokes) {
         for (let i = 0; i + 1 < st.length; i++) {
@@ -1926,36 +1978,47 @@ Wie geht es dir heute?</textarea>
         }
         if (segs.length >= MAX_EXPORT_SEGMENTS) break;
       }
-
-      const builtChunks = [];
-      const BATCH_SIZE = 8000;
-      for (let i = 0; i < segs.length; i += BATCH_SIZE) {
-        const slice = segs.slice(i, i + BATCH_SIZE);
-        builtChunks.push(concatBytes(slice.map(seg => buildSegmentRecord(templateRec, coordOff, seg))));
-        if (onProgress) onProgress(Math.min(segs.length, i + slice.length), segs.length);
-        await new Promise(r => setTimeout(r, 0));
-      }
-
-      const finalNote = concatBytes(builtChunks), comp = await deflateRaw(finalNote);
-      noteEntry.compMethod = 8; noteEntry.uncompSize = finalNote.length; noteEntry.compSize = comp.length; noteEntry.crc = crc32(finalNote); noteEntry.compressedData = comp;
-      downloadBlob(new Blob([buildZip(entries)], { type: 'application/octet-stream' }), filename);
-      return { segCount: segs.length, capped: segs.length >= MAX_EXPORT_SEGMENTS };
+      await writeSegmentsToContainer(info, segs, filename, onProgress);
+      return { segCount: segs.length, capped: segs.length >= MAX_EXPORT_SEGMENTS, totalRecords: info.totalRecords };
     }
+
+    document.getElementById('inspectTplBtn').addEventListener('click', async () => {
+      const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
+      if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage wählen.'; return; }
+      try {
+        const info = await inspectTemplateContainer(file);
+        status.textContent =
+          `Vorlage OK · ${info.noteEntry.name}\n` +
+          `45-Records: ${info.totalRecords} | Coord-Offset: +${info.coordOff}\n` +
+          `Samples: ${JSON.stringify(info.validSamples)}\n` +
+          `Hex: ${info.hexHead}`;
+      } catch (err) { status.textContent = 'Diagnose fehlgeschlagen: ' + err.message; }
+    });
+
+    document.getElementById('singleStrokeBtn').addEventListener('click', async () => {
+      const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
+      if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage wählen.'; return; }
+      try {
+        const info = await inspectTemplateContainer(file);
+        await writeSegmentsToContainer(info, [{ x1: 100, absY1: 100, x2: 250, absY2: 100 }], 'qlymph_single_stroke_test.goodnotes');
+        status.textContent = 'Ein-Strich-Test exportiert: (100,100) -> (250,100). In Goodnotes prüfen, ob genau 1 Strich erscheint.';
+      } catch (err) { status.textContent = 'Ein-Strich-Test abgebrochen: ' + err.message; }
+    });
 
     document.getElementById('buildBtn').addEventListener('click', async () => {
       const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
-      if (!file) { status.textContent = 'Für den Container-Export wird eine .goodnotes- oder ZIP-Vorlage benötigt (oder nutze „Sauber als PDF exportieren“).'; return; }
+      if (!file) { status.textContent = 'Für den Goodnotes-Container-Export wird eine .goodnotes- oder ZIP-Vorlage benötigt.'; return; }
       try {
         status.textContent = 'Prüfe Vorlage & packe Container...';
         const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
         const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
         const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
-        const res = await exportStrokesToContainer(file, strokes, `qlymph_${presetKey}_v010.goodnotes`, (done, total) => {
+        const res = await exportStrokesToContainer(file, strokes, `qlymph_${presetKey}_v011.goodnotes`, (done, total) => {
           status.textContent = `Packe Container... ${done}/${total} Segmente`;
         });
         recordHistory('Container Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: contentMode === 'pdf' ? `[PDF: ${pdfFileName}]` : document.getElementById('textInput').value });
         const capNote = res.capped ? `\nBegrenzt auf ${MAX_EXPORT_SEGMENTS} Segmente zum Schutz vor Abstürzen.` : '';
-        status.textContent = `Container-Export fertig! Seiten: ${totalPages} | Segmente: ${res.segCount}${capNote}`;
+        status.textContent = `Container-Export fertig! Seiten: ${totalPages} | Segmente: ${res.segCount} | Basis-Records: ${res.totalRecords}${capNote}`;
       } catch (err) { status.textContent = 'Fehler: ' + err.message; }
     });
 
