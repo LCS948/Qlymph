@@ -2,7 +2,7 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qlymph 0.063 · Schreibstudio</title>
+<title>Qlymph 0.064 · Schreibstudio</title>
 <style>
 *{box-sizing:border-box}
 
@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid orange}
 </style>
 <header>
 <nav>
-<strong>Qlymph <small>0.063</small>
+<strong>Qlymph <small>0.064</small>
 </strong>
 <button data-go="home">Start</button>
 <button data-go="page">Blatt erstellen</button>
@@ -81,7 +81,7 @@ button:focus-visible{outline:3px solid orange}
 <ol>
 <li>Zeichne im Raster auf der blauen Grundlinie. Eine Variante pro Zeichen genügt.</li>
 <li>Wähle im Editor dieselbe Schriftvorlage. Fehlende Zeichen werden ergänzt.</li>
-<li>Nutze das Vektor-PDF für vollständige Blätter. Für Versuche mit Stiftstrichen in Goodnotes öffne die Vorlagenprüfung.</li>
+<li>Wähle deine Goodnotes-Vorlage und tippe auf „Als .goodnotes exportieren“.</li>
 </ol>
 <button data-go="history">Verlauf öffnen</button>
 </article>
@@ -89,9 +89,9 @@ button:focus-visible{outline:3px solid orange}
 <section id="page" hidden>
 <article id="editor">
 <h2>Blatt gestalten</h2>
-<div class="grid" id="fields">
+<details><summary>Schrift, Kurven und Papier</summary><div class="grid" id="fields">
 </div>
-<div class="row" id="colors">Stiftfarbe</div>
+<div class="row" id="colors">Stiftfarbe</div><small>Papier, Stiftfarbe und Dicke ändern die PDF-Vorschau. Beim Goodnotes-Export werden diese Eigenschaften aus der Vorlage übernommen.</small></details>
 <label>Titel<input id="title" placeholder="Mein Blatt">
 </label>
 <div class="row">
@@ -105,8 +105,36 @@ Wie geht es dir heute?</textarea>
 <div class="row">
 <button id="save">Blatt speichern</button>
 <button id="roll">Varianten neu würfeln</button>
-<button id="pdf" class="primary">Vektor-PDF speichern</button>
+<button id="pdf">Vektor-PDF speichern</button>
 </div>
+</article>
+<article id="exportBox">
+<label>Goodnotes-Vorlage · deine bisherige Datei mit vier Linien
+<input type="file" id="tpl" accept=".goodnotes,.zip"></label>
+<div class="row"><button id="exportAll" class="primary">Als .goodnotes exportieren</button>
+<button id="cancelBatch" hidden>Abbrechen</button><small id="stats"></small></div>
+<output id="status" role="status">Die Vorlage bleibt unverändert. Farbe und Dicke stammen aus der Vorlage.</output>
+<details id="alignment"><summary>Schreiblinien ausrichten</summary>
+<p id="calInfo"></p>
+<p>Für eine genaue Messung verwende eine leere Kopie desselben Papiers. Zeichne mit dem Linienwerkzeug einen waagerechten Strich auf die erste gewünschte Schreiblinie und einen zweiten genau zehn Linienabstände darunter. Exportiere nur dieses Blatt als .goodnotes und wähle es hier aus. Die vier Linien der Exportvorlage bleiben unverändert.</p>
+<label>Messdatei mit zwei Linien<input type="file" id="measure" accept=".goodnotes,.zip"></label>
+<div class="grid">
+<label>Erste Grundlinie (pt)<input id="baseline" type="number" step="0.01" min="10" max="950"></label>
+<label>Rasterabstand (pt)<input id="pitch" type="number" step="0.001" min="5" max="95"></label>
+<label>Beschriftung<select id="stride"><option value="auto">Automatisch</option><option value="1">Jede Linie</option><option value="2">Jede zweite Linie</option><option value="3">Jede dritte Linie</option></select></label>
+</div>
+<div class="row"><button id="up">↑ 0,25 pt</button><button id="down">↓ 0,25 pt</button><button id="calReset">Raster zurücksetzen</button></div>
+<small>Die rote Hilfslinie in der Vorschau markiert die erste Grundlinie. Bei zu großer Schrift überspringt die Automatik ganze Rasterzeilen. Die Messung gilt in diesem Browser, bis du sie änderst.</small>
+</details>
+<details><summary>Vorlage und Seitenbereich</summary>
+<label>Notizeintrag<select id="note"></select></label>
+<div class="grid"><label>Ab Seite<input type="number" id="from" min="1" placeholder="1"></label>
+<label>Bis Seite (leer für alle)<input type="number" id="to" min="1"></label></div>
+<small>Eine Seite wird direkt als .goodnotes gespeichert. Mehrere Seiten erhältst du als ZIP mit nummerierten .goodnotes-Dateien. Entpacke sie vor dem Import. Leere Seiten werden übersprungen. Zusätzliche Seiten der Vorlage bleiben in jeder Kopie erhalten.</small>
+<pre id="report">Vorlage auswählen</pre>
+</details>
+</article>
+<article id="previewBox">
 <div class="row">
 <button id="prev">←</button>
 <b id="meta">
@@ -117,36 +145,6 @@ Wie geht es dir heute?</textarea>
 </small>
 <canvas id="sheet" width="850" height="1050">
 </canvas>
-</article>
-<article>
-<h2>Goodnotes · Experimenteller Export</h2>
-<p>Nur mit einer separaten Vier-Linien-Testvorlage verwenden. Der neue Export ersetzt den gewählten Notizeintrag in einer Kopie. Er übernimmt Farbe und Dicke einer Vorlagenlinie. Import und Radieren müssen in Goodnotes geprüft werden.</p>
-<input type="file" id="tpl" accept=".goodnotes,.zip">
-<div class="row">
-<button id="inspect" class="primary">Vorlage prüfen</button>
-<button id="one">Ein-Strich-Test</button>
-<button id="four">Vier-Strich-Test „H“</button>
-</div>
-<label>Notizeintrag im Archiv (Reihenfolge kann von der Seitenfolge abweichen)<select id="note">
-</select>
-</label>
-<div class="row">
-<button id="hi" class="primary">1 · Radierprobe „Hi“</button>
-<button id="native">Aktuelle Seite · .goodnotes</button>
-</div>
-<h2>Lange Texte</h2>
-<p>Eine nummerierte .goodnotes-Datei je beschriebener Vorschauseite. Entpacke die ZIP vor dem Import. Das übrige Vorlagendokument bleibt in jeder Datei erhalten.</p>
-<output id="stats"></output>
-<div class="grid"><label>Ab Seite<input type="number" id="from" min="1" placeholder="1"></label>
-<label>Bis Seite (leer für alle)<input type="number" id="to" min="1"></label></div>
-<div class="row"><button id="batch" class="primary">Seiten als ZIP exportieren</button><button id="cancelBatch" hidden>Abbrechen</button></div>
-<small>Für weniger Linien pro Datei wähle „Kompakt“ oder maximal 8 Zeilen pro Seite. Jede Teilstrecke bleibt ein eigenes Objekt. Leere Seiten werden im ZIP übersprungen.</small>
-<pre id="report">Wähle deine .goodnotes-Datei aus.</pre>
-<div class="row">
-<button id="patch">Alter Test · vorhandene Linien ersetzen</button>
-<button id="diag">Diagnose als Text sichern</button>
-</div>
-<output id="status">Bereit.</output>
 </article>
 <article>
 <h2>Gespeicherte Blätter</h2>
@@ -231,7 +229,7 @@ function download(data,name,type){if(url)URL.revokeObjectURL(url);url=URL.create
  $('msg').append(a);a.click()}
 const fonts={de_print:'Deutsch · Druckschrift',de_cursive:'Deutsch · Schreibschrift',en_print:'Englisch',fr_print:'Französisch',es_print:'Spanisch',ru_print:'Russisch'},
 pens={fountain:['Füller',1,.96,1],fineliner:['Fineliner',.72,1,1.05],ballpoint:['Kugelschreiber',.85,.86,1],calligraphy:['Kalligrafie',1.28,.96,1.08],marker:['Breitfeder',1.85,.62,1.12]},
-spec={curve:['Kurven',{soft:'Weich',light:'Kompakt',fine:'Sehr fein',original:'Original 0.062'},'soft'],rowsLimit:['Zeilen pro Seite',{auto:'Automatisch',r12:'Maximal 12',r8:'Maximal 8',r5:'Maximal 5'},'auto'],preset:['Schriftvorlage',fonts,'de_print'],paperStyle:['Papier',{lined:'Liniert',grid:'Kariert',blank:'Blanko'},'lined'],lineSpacing:['Zeilenabstand (pt)',[24,80,1],44],penStyle:['Feder',Object.fromEntries(Object.entries(pens).map(([k,v])=>[k,v[0]])),'fountain'],penSize:['Schriftgröße (pt)',[10,90,.5],26],strokeWidth:['Stiftdicke (pt)',[.8,10,.2],2.6],penColor:['Stiftfarbe','color','#1d1d1f'],lineColor:['Linienfarbe','color','#9cb3d9']};
+spec={baselineMode:['Eigene Zeichen',{snap:'Auf Grundlinie setzen',keep:'Originalhöhe beibehalten'},'snap'],curve:['Kurven',{silk:'Extra rund',flow:'Rund',soft:'Weich',light:'Kompakt',fine:'Sehr fein',original:'Original 0.062'},'silk'],rowsLimit:['Zeilen pro Seite',{auto:'Automatisch',r12:'Maximal 12',r8:'Maximal 8',r5:'Maximal 5'},'auto'],preset:['Schriftvorlage',fonts,'de_print'],paperStyle:['Papier',{lined:'Liniert',grid:'Kariert',blank:'Blanko'},'grid'],penStyle:['Feder',Object.fromEntries(Object.entries(pens).map(([k,v])=>[k,v[0]])),'fountain'],penSize:['Schriftgröße (pt)',[10,90,.5],26],strokeWidth:['Stiftdicke (pt)',[.8,10,.2],2.6],penColor:['Stiftfarbe','color','#1d1d1f'],lineColor:['Linienfarbe','color','#9cb3d9']};
 
 function options(e,o){for(let [k,v] of Object.entries(o))e.add(new Option(v,k))}
 options($('font'),fonts);
@@ -248,7 +246,9 @@ function clean(p){let o={};
 function values(prefix=''){return clean(Object.fromEntries(Object.keys(spec).map(k=>[k,$(prefix+k).value])))}
 
 function fill(p,prefix=''){for(let [k,v] of Object.entries(clean(p)))$(prefix+k).value=v}
-fill(read('defaults',{}));fill(values(),'d');
+let initial=read('defaults',{});
+if(!initial.baselineMode)initial={...initial,curve:'silk'};
+fill(initial);fill(values(),'d');
  $('font').value=$('preset').value;
 $('apply').onclick=()=>{let p=values('d');fill(p);
  if(put('defaults',p))say('Standards übernommen.')};
@@ -365,8 +365,42 @@ function simplify(points,eps){
  return points.filter((_,i)=>keep[i])
 }
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+// Mittelpunkte benachbarter Strecken liefern gemeinsame Tangenten.
+// Nur gekrümmte Abschnitte werden bis zur gewählten Genauigkeit unterteilt.
+function silky(src,mode,size,sharp){
+ const tol=mode==='silk'?.032:.063;
+ const points=simplify(src,Math.min(.18,size*.0055));
+ if(points.length<3)return points;
+ let closed=points.length>=5&&error2(points[0],points.at(-1),points.at(-1))<.0001;
+ if(closed)points.pop();
+ let count=points.length,out=[closed?mix(points.at(-1),points[0],.5):points[0]];
+ function quad(a,b,c,depth=0){
+  if(depth===10||error2(b,a,c)<=4*tol*tol){out.push(c);return}
+  let l=mix(a,b,.5),r=mix(b,c,.5),m=mix(l,r,.5);
+  quad(a,l,m,depth+1);quad(m,r,c,depth+1)
+ }
+ for(let i=closed?0:1;i<(closed?count:count-1);i++){
+  let a=points[(i+count-1)%count],b=points[i],c=points[(i+1)%count];
+  let x=a[0]-b[0],y=a[1]-b[1],u=c[0]-b[0],v=c[1]-b[1];
+  let cosine=(x*u+y*v)/(Math.hypot(x,y)*Math.hypot(u,v)||1);
+  let stop=mix(b,c,.5);
+  if(cosine>.6||sharp&&cosine>-.22)out.push(b,stop);
+  else quad(out.at(-1),b,stop);
+ }
+ if(!closed)out.push(points.at(-1));
+ // preserve original bounding box, including baseline and descenders
+ for(let k=0;k<2;k++){
+  let lo=Infinity,hi=-Infinity,min=Infinity,max=-Infinity;
+  for(let p of points){lo=Math.min(lo,p[k]);hi=Math.max(hi,p[k])}
+  for(let p of out){min=Math.min(min,p[k]);max=Math.max(max,p[k])}
+  if(max-min>.001)out=out.map(p=>{let q=p.slice();q[k]=lo+(p[k]-min)*(hi-lo)/(max-min);return q})
+ }
+ return simplify(out,tol*.36)
+}
+
 function roundLine(src,mode,size,sharp=false){
  if(src.length<3||mode==='original')return src;
+ if(mode==='silk'||mode==='flow')return silky(src,mode,size,sharp);
  let eps=({light:.52,soft:.29,fine:.15})[mode]*clamp(size/26,.56,1.65);
  let l=simplify(src,eps*.52);
  if(l.length<3)return l;
@@ -404,8 +438,10 @@ function strokesOn(d,i){
 function layout(p){
  let shapes=new Map(),row=1;
 
- let o=clean(p),[label,width,alpha,spacing]=pens[o.penStyle],size=o.penSize,scale=size/10,gap=Math.max(o.lineSpacing,size*1.7),lw=width*o.strokeWidth,first=58.8+size,source=hand[o.preset],sheets=[[]],x=58.8,y=first,state=p.seed||42,missing=new Set(),other=new Set(),total=0,custom=0,exit=null,cursive=o.preset==='de_cursive';
- function next(){x=58.8;y+=gap;exit=null;
+ let o=clean(p),[label,width,alpha,spacing]=pens[o.penStyle],size=o.penSize,scale=size/10,gridCal=activeGrid(),pitch=gridCal.pitch,
+ gap=pitch*(gridCal.stride==='auto'?Math.max(1,Math.ceil(size*1.46/pitch)):Number(gridCal.stride)),
+ lw=width*o.strokeWidth,first=gridCal.base+Math.max(0,Math.ceil((size*1.3+2-gridCal.base)/pitch))*pitch,source=hand[o.preset],sheets=[[]],x=58.8,y=first,state=p.seed||42,missing=new Set(),other=new Set(),total=0,custom=0,exit=null,cursive=o.preset==='de_cursive';
+ function next(){x=58.8;y=first+row*gap;exit=null;
  if(++row>(parseInt(o.rowsLimit.slice(1))||Infinity)||y+.4*size>1014){sheets.push([]);y=first;row=1}}
  function choose(c){let a=[1,2,3].map(n=>source[c+'_'+n]).filter(g=>g?.s?.length);total++;state=(Math.imul(state,1664525)+1013904223)>>>0;
  let g;
@@ -415,7 +451,13 @@ function layout(p){
  function draw({g,c,w}){
  if(!shapes.has(g)){
   let sharp=!g.raw&&'AEFHKLMNTVWXYZkvwxz147'.includes(c);
-  shapes.set(g,g.s.map(l=>roundLine(l.map(([u,v])=>[u*scale,(v-10)*scale]),o.curve,size,sharp)))
+  let base=10;
+  if(g.raw?.length&&o.baselineMode==='snap'&&/^[\p{L}\p{N}]$/u.test(c)&&!('gjpqyQJçÇфурудцщДЦЩ'.includes(c)||o.preset==='de_cursive'&&c==='f')){
+   let bottom=-Infinity;
+   for(let line of g.s)for(let point of line)bottom=Math.max(bottom,point[1]);
+   if(bottom>0&&bottom<11.5)base=bottom
+  }
+  shapes.set(g,g.s.map(l=>roundLine(l.map(([u,v])=>[u*scale,(v-base)*scale]),o.curve,size,sharp)))
  }
  let shape=shapes.get(g),lower=/^\p{Ll}$/u.test(c),body=shape.find(l=>l.length>1);
  let absolute=([u,v])=>[x+u,y+v];
@@ -440,10 +482,10 @@ function layout(p){
  let paper=[];
  if(o.paperStyle!=='blank'){
  let grid=o.paperStyle==='grid',d=grid?0:28;
- for(let t=grid?first%gap:first;t<1050;t+=gap)paper.push([[d,t],[850-d,t]]);
- if(grid){for(let t=58.8%gap;t<=850;t+=gap)paper.push([[t,0],[t,1050]])}else paper.push([[44.8,0],[44.8,1050]])
+ for(let t=first%pitch;t<1050;t+=pitch)paper.push([[d,t],[850-d,t]]);
+ if(grid){for(let t=58.8%pitch;t<=850;t+=pitch)paper.push([[t,0],[t,1050]])}else paper.push([[44.8,0],[44.8,1050]])
  }
- return {o,sheets,paper,lw,alpha,custom,total,missing:[...missing].join(' '),other:[...other].join(' ')}
+ return {o,sheets,paper,lw,alpha,custom,total,first,gap,pitch,missing:[...missing].join(' '),other:[...other].join(' ')}
 }
 
 function styles(d){return [[d.paper,d.o.lineColor,1,d.o.paperStyle==='grid'?.35:.58,'butt'],[null,d.o.penColor,d.lw,d.alpha,d.o.penStyle==='marker'?'square':'round']]}
@@ -460,9 +502,13 @@ function render(reuse=false){
  ctx.globalAlpha=a;
  ctx.strokeStyle=ctx.fillStyle=color;
  for(let l of lines||strokesOn(doc,index))ink(ctx,l)}
+ if($('alignment').open){
+  ctx.strokeStyle='#c73543';ctx.globalAlpha=.72;ctx.lineWidth=1;
+  ink(ctx,[[20,doc.first],[830,doc.first]])
+ }
  $('to').placeholder=String(doc.sheets.length);
  $('from').max=$('to').max=doc.sheets.length;
- $('stats').textContent=segments().length.toLocaleString('de-DE')+' Linien auf dieser Seite · '+doc.sheets.length+' Seiten insgesamt';
+ $('stats').textContent=doc.sheets.length+(doc.sheets.length===1?' Seite':' Seiten')+' · jede '+Math.round(doc.gap/doc.pitch)+'. Linie · Start bei '+doc.first.toFixed(2)+' pt';
  $('meta').textContent='Seite '+(index+1)+' / '+doc.sheets.length+' · Eigene Zeichen '+doc.custom+'/'+doc.total;
  $('missing').textContent=(doc.other?'Ohne eigene Vorlage: '+doc.other:'')+(doc.missing?' · Als ? dargestellt: '+doc.missing:'');
  $('prev').disabled=!index;
@@ -470,7 +516,7 @@ function render(reuse=false){
  $('normal').className=mode==='text'?'on':'';
  $('vocab').className=mode==='vocab'?'on':'';
  $('hint').hidden=mode!=='vocab';
- if(archive)report()
+ if(archive&&!busy)report()
 }
 $('normal').onclick=()=>{mode='text';index=0;render()};
  $('vocab').onclick=()=>{mode='vocab';index=0;render()};
@@ -498,7 +544,7 @@ function pdf(list){
  objects[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
  let data='%PDF-1.4\n',xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
  objects.forEach((s,i)=>{xref+=String(data.length).padStart(10,'0')+' 00000 n \n';data+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});
- download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0063.pdf','application/pdf')
+ download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0064.pdf','application/pdf')
 }
 
 function record(action,p){hist=[{...p,id:uid(),timestamp:new Date().toLocaleString('de-DE'),action},...hist].slice(0,60);put('hist',hist)}
@@ -646,7 +692,11 @@ function segments(d=doc,pageIndex=index){
  let [x,y]=l[0];
  for(let j=1;j<l.length;j++){let [u,v]=l[j];
  if(d.o.curve==='original'&&j<l.length-1&&Math.hypot(u-x,v-y)<.6)continue;
- if(x!==u||y!==v)s.push([x,y,u,v]);x=u;y=v}
+ if(x!==u||y!==v){
+ let len=Math.hypot(u-x,v-y),q=['silk','flow'].includes(d.o.curve)?Math.min(.075/len,.12):0;
+ let head=j>1?q:0,tail=j+1<l.length?q:0;
+ s.push([x-(u-x)*head,y-(v-y)*head,u+(u-x)*tail,v+(v-y)*tail])
+ }x=u;y=v}
  }return s
 }
 
@@ -747,6 +797,8 @@ async function exportRange(){
  let d=doc,a=chosen(),z=archive.z,from=+$('from').value||1,to=+$('to').value||d.sheets.length;
  check(!d.missing,'Fehlende Zeichen im Trainer ergänzen: '+d.missing);
  check(Number.isInteger(from)&&Number.isInteger(to)&&from>=1&&to>=from&&to<=d.sheets.length,'Seitenbereich prüfen. Das Blatt hat '+d.sheets.length+' Seiten.');
+ let name=($('title').value.trim().replace(/[^a-zA-Z0-9äöüÄÖÜß _-]+/g,'').trim().slice(0,65)||'Qlymph');
+ let single=from===to;
  let pack=bundle(),total=0,n=0,blank=[],label=i=>String(i).padStart(4,'0');
  cancelBatch=false;$('cancelBatch').hidden=false;
  try{
@@ -758,82 +810,99 @@ async function exportRange(){
    if(!lines.length){blank.push(i);continue}
    let bytes=expand(a,lines),out=await rebuild(z,a.e,bytes);
    check(!cancelBatch,'Abgebrochen. Keine Sammeldatei erzeugt.');
+   if(single){
+    download(out,name+'.goodnotes','application/octet-stream');
+    $('status').textContent='Exportiert · '+name+'.goodnotes · '+lines.length.toLocaleString('de-DE')+' Teilstrecken';
+    return
+   }
    pack.add('Qlymph-'+label(i)+'.goodnotes',out);
    total+=lines.length;n++
   }
   check(n,'Der gewählte Bereich ist leer.');
-  download(pack.finish(),'Qlymph-'+label(from)+'-'+label(to)+'.zip','application/zip');
+  download(pack.finish(),name+'-'+label(from)+'-'+label(to)+'.zip','application/zip');
   $('status').textContent=n+' Dateien · '+total.toLocaleString('de-DE')+' Linien. ZIP entpacken und die nummerierten Dateien in Goodnotes importieren.'+(blank.length?' Leere Seiten übersprungen: '+blank.join(', '):'')
  }finally{$('cancelBatch').hidden=true}
 }
 
-function report(){
- let a=chosen();
- if(!a)return;
- let {e,raw,starts,slots}=a,n=segments().length;
- let rows=['Qlymph 0.063 · ZIP-Einträge '+archive.z.entries.length+' · Notizen '+archive.notes.length,e.name,
- 'Methode '+e.method+' · '+raw.length+' Bytes · CRC32 '+e.sum.toString(16).padStart(8,'0')+' geprüft',
- '45-Records: '+starts.length+' · Slots: '+slots.length+' · Vorschauseite '+(index+1)+' benötigt '+n,
- 'H-Test: '+(slots.length>=4?'bereit (4 Linien)':'zu wenige Linien')+' · Signaturtreffer: '+a.matches,
- 'Nr. | Start | Fenster in Bytes | Offset | (x₁, y₁) → (x₂, y₂)'];
- slots.slice(0,10).forEach(({start,end,i,coords},j)=>{let [x,y,u,v]=coords.map(c=>c.toFixed(2));rows.push((j+1)+' | '+start+' | '+(end-start)+' | +'+(i-start)+' | ('+x+', '+y+') → ('+u+', '+v+')')});
- if(slots.length>10)rows.push('… weitere '+(slots.length-10)+' Slots');
- for(let tags of new Set(slots.slice(0,10).map(s=>s.tags)))rows.push('Marker (hex): '+tags+(tags==='15 12 0a 0d 15'?' · 0.060 erkannt':' · 0.060 abgelehnt'));
- if(!slots.length)rows.push('Kein nutzbares Koordinatenpaar. Prüfe den Notizeintrag und die Vorlage.');
- let t=profile(a);
- rows.push(t.info||'',t.reason||'Experiment bereit · Linien werden aus einer Vorlage kopiert.');
- $('report').textContent=rows.join('\n');
- $('four').disabled=slots.length<4;
- $('one').disabled=slots.length<1;
- $('patch').disabled=!n||n>slots.length;
- $('hi').disabled=!!t.reason;
- $('batch').disabled=!!t.reason;
- $('native').disabled=!!t.reason||!n;
- $('status').textContent=t.reason||'Vorlage bereit. Aktuelle Seite: '+n+' Linien. Für mehrere Seiten den ZIP-Export wählen.'
+const key64='qlymph_grid_064';
+let cal=null,reading=false;
+try{cal=JSON.parse(localStorage.getItem(key64))}catch{}
+const defaultCal={base:88.272,pitch:29.424,stride:'auto',source:'Schätzung für die bisherige karierte Vorlage'};
+function activeGrid(){return cal||defaultCal}
+function showGrid(){
+ let c=activeGrid();
+ $('baseline').value=c.base;$('pitch').value=c.pitch;$('stride').value=c.stride;
+ $('calInfo').textContent=c.source+' · '+c.base+' pt · Abstand '+c.pitch+' pt'
 }
-$('note').onchange=report;
-$('tpl').onchange=()=>{archive=null;for(let id of ['one','four','patch','hi','native','batch'])$(id).disabled=false;
- $('note').replaceChildren();
- $('report').textContent='Neue Vorlage ausgewählt.';
- $('status').textContent='Bitte Vorlage prüfen.';say('')};
-$('diag').onclick=()=>{if(chosen())download($('report').textContent,'Qlymph-Diagnose.txt','text/plain');else say('Bitte zuerst die Vorlage prüfen.')};
-async function run(kind){
- if(busy)return;busy=true;say('');
- $('editor').inert=true;document.querySelectorAll('header, #page article:last-child').forEach(e=>e.inert=true);
- $('tpl').disabled=$('note').disabled=true;
+function setGrid(base,pitch,stride,source){
+ check(Number.isFinite(base)&&base>=10&&base<=950&&Number.isFinite(pitch)&&pitch>=5&&pitch<=95,'Bitte Grundlinie und Abstand prüfen.');
+ cal={base:+base.toFixed(3),pitch:+pitch.toFixed(3),stride,source};
+ try{localStorage.setItem(key64,JSON.stringify(cal))}catch{say('Messung nur für diese Sitzung aktiv.')}
+ showGrid();render()
+}
+function adjust(delta){
+ try{setGrid(+$('baseline').value+delta,+$('pitch').value,$('stride').value,'Manuell eingestellt')}
+ catch(err){showGrid();say(err.message)}
+}
+$('up').onclick=()=>adjust(-.25);$('down').onclick=()=>adjust(.25);
+for(let id of ['baseline','pitch','stride'])$(id).onchange=()=>adjust(0);
+$('calReset').onclick=()=>{cal=null;try{localStorage.removeItem(key64)}catch{}showGrid();render()};
+function twoLines(slots){
+ let heights=slots.map(({coords:[x,y,u,v]})=>{
+  check(Math.abs(v-y)<=2&&Math.abs(u-x)>15,'Bitte genau zwei waagerechte Geraden einzeichnen.');
+  return (v+y)/2
+ }).sort((a,b)=>a-b);
+ check(heights.length===2,'Zwei gerade Messlinien im selben Notizeintrag erforderlich.');
+ return [heights[0],(heights[1]-heights[0])/10]
+}
+$('measure').onchange=async()=>{
+ let file=$('measure').files[0];if(!file||busy||reading)return;
+ reading=true;$('exportAll').disabled=true;
  try{
- clearTimeout(timer);render();await inspect();report();
- if(kind==='inspect')return;
- if(kind==='batch'){await exportRange();return}
- let {e,raw,slots}=chosen(),s=kind==='one'?[[34.79,40.5,204.79,40.5]]:kind==='four'?[[250,240,250,480],[450,240,450,480],[250,360,350,360],[350,360,450,360]]:segments();
- if(kind==='hi'||kind==='native'){
-   let a=chosen(),page=current(),nr=index+1;
-   if(kind==='hi')s=[[150,160,150,260],[220,160,220,260],[150,210,220,210],[265,195,265,260],[265,163,265,168]];
-   else check(!doc.missing,'Fehlende Zeichen zuerst im Trainer ergänzen: '+doc.missing);
-   let copy=expand(a,s),out=await rebuild(archive.z,e,copy);
-   download(out,'Qlymph-0063-'+(kind==='hi'?'Hi':'Text-'+nr)+'.goodnotes','application/octet-stream');
-   $('status').textContent=s.length+' Linien geschrieben und zurückgelesen. '+(kind==='hi'?'In Goodnotes importieren und nur den Punkt über dem i radieren.':'Bitte in Goodnotes prüfen, ob alle Linien sichtbar und radierbar sind.');
-   if(kind==='native')record('Linienversuch · Seite '+nr,page);
-   return
- }
- check(s.length,'Die Seite ist leer.');
- check(s.length<=slots.length,'Abbruch vor dem Schreiben · '+s.length+' Segmente benötigt, '+slots.length+' verfügbar. Keine Datei erzeugt.');
- let copy=raw.slice(),v=view(copy);
- s.forEach((line,j)=>line.forEach((x,k)=>{check(Number.isFinite(x)&&x>=0&&x<=20000,'Ungültige Koordinate');v.setFloat32(slots[j].i+[7,12,19,24][k],x,true)}));
- let out=await rebuild(archive.z,e,copy);
- let z=zip(out),written=await unpack(z,z.entries[archive.z.entries.indexOf(e)]);
- check(written.length===copy.length&&written.every((x,i)=>x===copy[i]),'Kontrolle der geschriebenen Notiz fehlgeschlagen.');
- download(out,'Qlymph-0063-'+({one:'Linie',four:'H',patch:'Seite-'+(index+1)}[kind])+'.goodnotes','application/octet-stream');
- $('status').textContent=s.length+' von '+slots.length+' Linien ersetzt. Archiv geprüft. '+(kind==='four'?'Erwartet wird ein großes H im oberen Seitenbereich.':'')+' Bitte in Goodnotes kontrollieren.';
- if(kind==='patch')record('Goodnotes · Seite '+(index+1),current())
- }catch(err){$('status').textContent=err.message;
- if(!archive)$('report').textContent='Prüfung abgebrochen.'}
- finally{busy=false;
- $('editor').inert=false;document.querySelectorAll('header, #page article:last-child').forEach(e=>e.inert=false);
- $('tpl').disabled=$('note').disabled=false}
+  let z=zip(new Uint8Array(await file.arrayBuffer())),sets=[];
+  for(let e of z.entries.filter(e=>/(^|\/)notes\/[^/]+$/.test(e.name))){
+   check(e.size<8*1024*1024,'Bitte nur die Messseite exportieren.');
+   let a=scan(await unpack(z,e));if(a.slots.length)sets.push(a.slots)
+  }
+  check(sets.length===1,'Bitte nur ein Blatt mit zwei Messlinien wählen.');
+  let [y,step]=twoLines(sets[0]);setGrid(y,step,'auto','Aus zwei Linien gemessen');
+  say('Schreiblinien ausgerichtet.')
+ }catch(err){say('Messung fehlgeschlagen · '+err.message)}
+ finally{reading=false;$('exportAll').disabled=false;$('measure').value=''}
+};
+showGrid();
+function report(){
+ let a=chosen();if(!a)return;
+ let t=profile(a);
+ $('report').textContent=t.reason||'Vorlage erkannt · '+a.slots.length+' Linien · '+t.info;
+ $('status').textContent=t.reason||'Bereit · '+(doc.sheets.length===1?'Eine .goodnotes-Datei':'ZIP mit einer .goodnotes-Datei pro beschriebener Seite')+' · '+activeGrid().source
 }
-for(let id of ['one','four','patch','inspect','hi','native','batch'])$(id).onclick=()=>run(id);
+$('note').onchange=()=>{render();report()};
+$('tpl').onchange=async()=>{
+ if(busy||reading)return;
+ archive=null;$('note').replaceChildren();say('');
+ if(!$('tpl').files[0]){$('status').textContent='Vorlage wählen.';return}
+ reading=true;$('tpl').disabled=$('exportAll').disabled=$('measure').disabled=true;
+ try{render();await inspect();report()}
+ catch(err){$('status').textContent=err.message;$('report').textContent='Bitte eine gültige Vorlage wählen.'}
+ finally{reading=false;$('tpl').disabled=$('exportAll').disabled=$('measure').disabled=false}
+};
+async function run(){
+ if(busy||reading)return;
+ if(!$('tpl').files[0]){$('status').textContent='Wähle zuerst deine Vier-Linien-Vorlage.';$('tpl').click();return}
+ busy=true;say('');clearTimeout(timer);
+ let locked=document.querySelectorAll('header,#editor,#page article:last-child,#exportBox details,#tpl,#exportAll,#previewBox');
+ locked.forEach(e=>e.inert=true);
+ try{
+  render();await inspect();let t=profile(chosen());check(!t.reason,t.reason);
+  await exportRange();
+  record('Goodnotes',current())
+ }catch(err){$('status').textContent=err.message}
+ finally{busy=false;locked.forEach(e=>e.inert=false)}
+}
+$('exportAll').onclick=run;
 
+$('alignment').ontoggle=()=>{if(doc&&!busy){let old=$('status').textContent;render(true);$('status').textContent=old}};
 function go(id){
  if(!['home','page','trainer','history','settings'].includes(id))id='home';
  document.querySelectorAll('section').forEach(e=>e.hidden=e.id!==id);
