@@ -443,7 +443,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.18</span>
+        <span class="brand-tag">v. 0.05</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -604,7 +604,7 @@ Wie geht es dir heute?</textarea>
         </div>
 
         <label class="optional-box" style="margin-top:14px;">
-          .goodnotes-Container-Vorlage (ohne Spatial-Index – bei sehr langen Texten kann Goodnotes beim Import träge reagieren)
+          .goodnotes-Container-Vorlage (Segment-Patch ohne native Bézier-Kurven – bei langen Texten kann Goodnotes träge reagieren)
           <input id="tplFile" type="file" accept=".goodnotes,.zip" />
         </label>
         <div class="toolbar" style="margin-top:8px;">
@@ -894,7 +894,7 @@ Wie geht es dir heute?</textarea>
       const out = [st[0]];
       for (let i = 1; i < st.length; i++) {
         const prev = out[out.length - 1];
-        if (Math.hypot(st[i].x - prev.x, st[i].y - prev.y) >= 0.8) out.push(st[i]);
+        if (Math.hypot(st[i].x - prev.x, st[i].y - prev.y) >= 0.7) out.push(st[i]);
       }
       return out;
     }
@@ -1299,7 +1299,6 @@ Wie geht es dir heute?</textarea>
         ctx.stroke();
         return;
       }
-      // Durchgehende Kurve über Mittelpunkte (quadratische Splines ohne Knick-Artefakte)
       ctx.beginPath();
       ctx.moveTo(pts[0][0], pts[0][1]);
       for (let i = 1; i < pts.length - 1; i++) {
@@ -1509,7 +1508,7 @@ Wie geht es dir heute?</textarea>
       return { custom, total };
     }
 
-    function sampleQuadraticCurve(p0, p1, p2, steps = 4) {
+    function sampleQuadraticCurve(p0, p1, p2, steps = 5) {
       const out = [];
       for (let i = 0; i <= steps; i++) { const t = i / steps, inv = 1 - t; out.push([inv * inv * p0[0] + 2 * inv * t * p1[0] + t * t * p2[0], inv * inv * p0[1] + 2 * inv * t * p1[1] + t * t * p2[1]]); }
       return out;
@@ -1531,20 +1530,31 @@ Wie geht es dir heute?</textarea>
       return cur;
     }
 
-    function resampleStrokeUniform(pts, maxPts = 160) {
-      if (!Array.isArray(pts) || pts.length <= maxPts) return pts || [];
+    function densifyStrokeForExport(pts, stepPx = 3.5, maxPts = 120) {
+      if (!Array.isArray(pts) || pts.length <= 1) return pts || [];
       const out = [pts[0]];
-      const step = (pts.length - 1) / (maxPts - 1);
-      for (let i = 1; i < maxPts - 1; i++) out.push(pts[Math.round(i * step)]);
-      out.push(pts[pts.length - 1]);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dist = Math.hypot(b.x - a.x, b.y - a.y);
+        const subs = Math.min(8, Math.max(1, Math.floor(dist / stepPx)));
+        for (let s = 1; s <= subs; s++) {
+          const t = s / subs;
+          out.push({
+            page: a.page,
+            x: a.x + (b.x - a.x) * t,
+            y: a.y + (b.y - a.y) * t,
+            absY: a.absY + (b.absY - a.absY) * t
+          });
+          if (out.length >= maxPts) return out;
+        }
+      }
       return out;
     }
 
     function polylineToSmoothPoints(poly, scale, curX, curY) {
       const pts = poly.map(p => [curX + p[0] * scale, curY + p[1] * scale]);
       if (pts.length <= 2) return pts;
-      const smoothed = chaikinSmooth(pts, 4);
-      return resampleStrokeUniform(smoothed, 160);
+      return chaikinSmooth(pts, 4);
     }
 
     function getCurrentLayoutOpts(override = null) {
@@ -1623,7 +1633,7 @@ Wie geht es dir heute?</textarea>
           const yPageOffset = page * opts.pageHeight, baseLineY = curY + 10 * scale;
           if (cursive && prevExit && prevExit.page === page && ALL_LOWER_SET.has(ch)) {
             const entryX = curX + 0.5 * scale, entryY = curY + 7.2 * scale;
-            const connPts = sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 4).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
+            const connPts = sampleQuadraticCurve([prevExit.x, prevExit.y], [(prevExit.x + entryX) / 2, Math.max(prevExit.y, baseLineY) + 1.2 * scale], [entryX, entryY], 5).map(([x, y]) => ({ page, x, y, absY: yPageOffset + y }));
             strokes.push(connPts);
           }
           let lastPt = null;
@@ -1817,15 +1827,17 @@ Wie geht es dir heute?</textarea>
         const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
         const segs = [];
         for (const st of strokes) {
-          const dense = resampleStrokeUniform(st, 32);
+          const dense = densifyStrokeForExport(st, 3.2, 120);
           for (let i = 0; i + 1 < dense.length; i++) {
-            segs.push({ x1: dense[i].x, absY1: dense[i].absY, x2: dense[i+1].x, absY2: dense[i+1].absY });
+            const a = dense[i], b = dense[i + 1];
+            if (Math.hypot(b.x - a.x, b.absY - a.absY) < 0.6) continue;
+            segs.push({ x1: a.x, absY1: a.absY, x2: b.x, absY2: b.absY });
           }
         }
-        await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v018.goodnotes`, status);
+        await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v005.goodnotes`, status);
         recordHistory('.goodnotes Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: document.getElementById('textInput').value });
         const pageWarn = totalPages > 1 ? ` · Hinweis: ${totalPages} Seiten ohne Seiten-/Index-Zuordnung im Vorlagen-Patch.` : '';
-        status.textContent = `Container-Export fertig (${segs.length} Segmente, unbegrenzt)${pageWarn}`;
+        status.textContent = `Container-Export fertig (v. 0.05, ${segs.length} Segmente, unbegrenzt)${pageWarn}`;
       } catch (err) { status.textContent = 'Fehler: ' + err.message; }
       finally { btn.disabled = false; }
     });
