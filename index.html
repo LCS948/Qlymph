@@ -35,7 +35,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Fester Website-Header */
     .site-header {
       position: sticky;
       top: 0;
@@ -242,6 +241,13 @@
       margin: 12px 0;
     }
 
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
     label {
       display: flex;
       flex-direction: column;
@@ -253,6 +259,12 @@
       border-radius: 10px;
       background: var(--surface-subtle);
       border: 1px solid var(--border-soft);
+    }
+
+    input[type="color"] {
+      height: 38px;
+      padding: 2px 4px;
+      cursor: pointer;
     }
 
     textarea, input, select {
@@ -274,6 +286,27 @@
 
     textarea { min-height: 116px; resize: vertical; line-height: 1.5; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+
+    .color-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 8px 0 12px;
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 6px;
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--border);
+    }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
 
     .mode-switch-row {
       display: flex;
@@ -442,7 +475,6 @@
     .scroll-list { max-height: 560px; overflow-y: auto; padding-right: 6px; }
     ol.tutorial-list { margin: 6px 0 0; padding-left: 20px; font-size: 0.89rem; line-height: 1.65; color: var(--ink-secondary); }
 
-    /* Einstellungen-Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -491,7 +523,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.4</span>
+        <span class="brand-tag">v. 0.5</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -514,7 +546,7 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Vorlage wählen (Deutsch, Englisch, Französisch, Spanisch, Russisch), Text, Vokabeln oder PDF als Container-Datei exportieren.</div>
+            <div class="home-card-desc">Direkt als PDF (liniert, kariert oder blanko) ohne Vorlagen-Datei exportieren – oder optional als Container.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
@@ -537,10 +569,10 @@
       <div class="home-tutorial">
         <h2>So funktioniert Qlymph (Tutorial)</h2>
         <ol class="tutorial-list">
-          <li><b>Vorlage anlegen:</b> In einer Notiz-App (z. B. mit kompatiblem <code>.goodnotes</code>-Standardformat / Kästchen) ein neues Blatt erstellen, ein paar Striche setzen und exportieren.</li>
-          <li><b>Handschrift trainieren:</b> Unter <em>Eigene Handschrift</em> deine Zeichen im 4×4-Raster zeichnen und lokal speichern (oder als JSON sichern).</li>
-          <li><b>Seite erstellen &amp; prüfen:</b> Unter <em>Neue Seite erstellen</em> Vorlage, Feder, Modus (Text, Vokabeln, PDF) und Vorschau prüfen.</li>
-          <li><b>Exportieren &amp; sichern:</b> Einzel- oder Mehrfach-Export starten und Blätter/Verlauf regelmäßig als Backup sichern.</li>
+          <li><b>Handschrift trainieren:</b> Unter <em>Eigene Handschrift</em> deine Zeichen im 4×4-Raster zeichnen und lokal speichern.</li>
+          <li><b>Papier &amp; Farbe wählen:</b> Liniertes Papier, Kästchen oder Blanko wählen sowie Stift- und Linienfarbe festlegen.</li>
+          <li><b>Direkt als PDF exportieren:</b> Du brauchst <strong>keine</strong> Vorlagen-Datei mehr. Ein optionaler Container-Export bleibt trotzdem verfügbar.</li>
+          <li><b>Sichern:</b> Blätter und Verlauf regelmäßig als JSON-Backup exportieren.</li>
         </ol>
       </div>
     </section>
@@ -548,15 +580,23 @@
     <!-- 2. NEUE SEITE ERSTELLEN -->
     <section id="pageView" class="hidden">
       <div class="panel card">
-        <h2>Vorlage, Schreibfeder &amp; Modus</h2>
-        <label>
-          1. Vorlage-Datei (.goodnotes / ZIP-Container im Standardformat) auswählen
-          <input id="tplFile" type="file" accept=".goodnotes,.zip" />
-        </label>
+        <h2>Papier, Farbe, Schreibfeder &amp; Modus</h2>
 
-        <div class="grid-2">
+        <div class="grid-3">
           <label>
-            2. Vorlage auswählen
+            1. Papierart
+            <select id="paperStyle">
+              <option value="lined" selected>Liniert (Schulheft)</option>
+              <option value="grid">Kariert (4×4 / Raster)</option>
+              <option value="blank">Blanko</option>
+            </select>
+          </label>
+          <label>
+            2. Linienabstand (pt)
+            <input id="lineSpacing" type="number" value="32" min="18" max="64" step="1" />
+          </label>
+          <label>
+            3. Vorlage (Zeichen)
             <select id="templatePresetSelect">
               <option value="de_print">Deutsch Druckschrift</option>
               <option value="de_cursive">Deutsch Schreibschrift</option>
@@ -566,8 +606,11 @@
               <option value="ru_print">Russisch Druckschrift</option>
             </select>
           </label>
+        </div>
+
+        <div class="grid-3">
           <label>
-            3. Schreibfeder
+            4. Schreibfeder
             <select id="penStyle">
               <option value="fountain">Füller (glatt, klassisch)</option>
               <option value="fineliner">Fineliner (präzise, gleichmäßig)</option>
@@ -576,25 +619,43 @@
               <option value="marker">Breitfeder / Textmarker (breit)</option>
             </select>
           </label>
+          <label>
+            5. Stiftfarbe
+            <input id="penColor" type="color" value="#1d1d1f" />
+          </label>
+          <label>
+            6. Linienfarbe
+            <input id="lineColor" type="color" value="#9cb3d9" />
+          </label>
+        </div>
+
+        <div class="color-swatches" aria-label="Schnellauswahl Stiftfarbe">
+          <span style="font-size:0.78rem; color:var(--ink-secondary); margin-right:4px;">Stift-Schnellwahl:</span>
+          <button type="button" class="swatch-btn active" data-color="#1d1d1f" style="background:#1d1d1f;" title="Schwarz"></button>
+          <button type="button" class="swatch-btn" data-color="#0f3d91" style="background:#0f3d91;" title="Königsblau"></button>
+          <button type="button" class="swatch-btn" data-color="#1e6091" style="background:#1e6091;" title="Füllerblau"></button>
+          <button type="button" class="swatch-btn" data-color="#b42318" style="background:#b42318;" title="Rot"></button>
+          <button type="button" class="swatch-btn" data-color="#1b5e20" style="background:#1b5e20;" title="Grün"></button>
+          <button type="button" class="swatch-btn" data-color="#4b5563" style="background:#4b5563;" title="Grau"></button>
         </div>
 
         <div class="grid-2">
           <label>
-            4. Schriftgröße (pt)
-            <input id="penSize" type="number" value="29.4" min="10" max="90" step="0.5" />
+            7. Schriftgröße (pt)
+            <input id="penSize" type="number" value="26" min="10" max="90" step="0.5" />
           </label>
           <label>
-            5. Stiftdicke (pt)
-            <input id="strokeWidth" type="number" value="2.8" min="0.8" max="10" step="0.2" />
+            8. Stiftdicke (pt)
+            <input id="strokeWidth" type="number" value="2.6" min="0.8" max="10" step="0.2" />
           </label>
         </div>
 
         <div class="mode-switch-row">
-          <span class="mode-switch-label">6. Eingabe-Modus</span>
+          <span class="mode-switch-label">9. Eingabe-Modus</span>
           <div class="segmented-switch" role="group" aria-label="Text, Vokabeln oder PDF">
             <button type="button" id="modeTextBtn" class="active">Text</button>
             <button type="button" id="modeVocabBtn">Vokabeln</button>
-            <button type="button" id="modePdfBtn">PDF-Export</button>
+            <button type="button" id="modePdfBtn">PDF-Import</button>
           </div>
         </div>
 
@@ -604,17 +665,17 @@
             <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" />
           </label>
           <div id="pdfInfo" class="pdf-hint">
-            Hinweis: Funktioniert direkt mit PDFs, die einen Text-Layer enthalten. Bei reinen Foto-/Scan-PDFs ohne Text-Layer wird kein Text erkannt – dann den Text oben in „Text“ einfügen.
+            Hinweis: Funktioniert direkt mit PDFs, die einen Text-Layer enthalten. Bei reinen Foto-/Scan-PDFs den Text oben in „Text“ einfügen.
           </div>
         </div>
 
         <label style="margin-top:6px;">
-          7. Titel des Blattes (optional für Speichern)
-          <input id="pageTitleInput" type="text" placeholder="z. B. English Unit 2 oder PDF Arbeitsblatt" />
+          10. Titel des Blattes (optional für Speichern)
+          <input id="pageTitleInput" type="text" placeholder="z. B. Englisch Unit 2 oder Aufsatz" />
         </label>
 
         <label id="textInputLabel" style="margin-top:10px;">
-          8. Inhalt eingeben (immer auf Linie, Trennstrich bei Wortumbruch)
+          11. Inhalt eingeben (immer auf Linie, Trennstrich bei Wortumbruch)
           <textarea id="textInput">Der Hund läuft schnell über den Hof.
 Wie geht es dir heute?</textarea>
         </label>
@@ -637,9 +698,26 @@ Wie geht es dir heute?</textarea>
         </div>
 
         <div class="toolbar" style="margin-top:16px;">
-          <button id="buildBtn" type="button">Aktuelles Blatt als Container exportieren</button>
-          <button id="exportSelectedPagesBtn" type="button" class="secondary">Ausgewählte Blätter als Container exportieren</button>
+          <button id="exportPdfBtn" type="button">Als PDF exportieren (ohne Vorlage)</button>
+          <button id="exportSelectedPdfBtn" type="button" class="secondary">Ausgewählte Blätter als PDF</button>
         </div>
+
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer; font-size:0.84rem; color:var(--ink-secondary); font-weight:500;">
+            Optional: Container-Export mit Vorlagen-Datei (.goodnotes / ZIP)
+          </summary>
+          <div style="margin-top:10px;">
+            <label>
+              Vorlage-Datei auswählen (nur für Container-Export nötig)
+              <input id="tplFile" type="file" accept=".goodnotes,.zip" />
+            </label>
+            <div class="toolbar" style="margin-top:10px;">
+              <button id="buildBtn" type="button" class="ghost">Aktuelles Blatt als Container</button>
+              <button id="exportSelectedPagesBtn" type="button" class="ghost">Ausgewählte als Container</button>
+            </div>
+          </div>
+        </details>
+
         <div class="status" id="status">Bereit.</div>
       </div>
 
@@ -720,12 +798,24 @@ Wie geht es dir heute?</textarea>
         <button type="button" class="mini-btn" id="closeSettingsBtn">Schließen</button>
       </div>
       <label>
+        Standard-Papierart
+        <select id="defaultPaperStyleInput">
+          <option value="lined">Liniert</option>
+          <option value="grid">Kariert</option>
+          <option value="blank">Blanko</option>
+        </select>
+      </label>
+      <label>
+        Standard-Stiftfarbe
+        <input id="defaultPenColorInput" type="color" value="#1d1d1f" />
+      </label>
+      <label>
         Standard-Schriftgröße (pt)
-        <input id="defaultPenSizeInput" type="number" min="10" max="90" step="0.5" value="29.4" />
+        <input id="defaultPenSizeInput" type="number" min="10" max="90" step="0.5" value="26" />
       </label>
       <label>
         Standard-Stiftdicke (pt)
-        <input id="defaultStrokeWidthInput" type="number" min="0.8" max="10" step="0.2" value="2.8" />
+        <input id="defaultStrokeWidthInput" type="number" min="0.8" max="10" step="0.2" value="2.6" />
       </label>
       <label>
         Standard-Schreibfeder
@@ -739,8 +829,8 @@ Wie geht es dir heute?</textarea>
       </label>
       <button type="button" id="saveSettingsBtn">Standards übernehmen</button>
       <div class="drawer-note">
-        <b>Lokaler Speicher:</b> Handschriften, Blätter und Verlauf bleiben im Browser (<code>localStorage</code>). Für den PDF-Modus wird <code>pdf.js</code> von Cloudflare CDN geladen.<br /><br />
-        <b>Hinweis:</b> Unabhängiges Hobby-Projekt ohne offizielle Verbindung zu Drittanbietern oder Markeninhabern. Der Export in kompatible Containerformate ist experimentell – vorab immer ein Backup anlegen.
+        <b>Lokaler Speicher:</b> Handschriften, Blätter und Verlauf bleiben im Browser (<code>localStorage</code>). Für den PDF-Import wird <code>pdf.js</code> von Cloudflare CDN geladen.<br /><br />
+        <b>Hinweis:</b> Unabhängiges Hobby-Projekt ohne offizielle Verbindung zu Drittanbietern oder Markeninhabern. Der PDF-Export funktioniert komplett ohne Vorlagen-Datei.
       </div>
     </div>
   </aside>
@@ -963,11 +1053,22 @@ Wie geht es dir heute?</textarea>
       return out;
     }
 
+    function syncSwatchActive(color) {
+      document.querySelectorAll('.swatch-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.color.toLowerCase() === color.toLowerCase());
+      });
+    }
+
     function loadSettings() {
       try {
         const raw = localStorage.getItem(SETTINGS_KEY);
         if (!raw) return;
         const s = JSON.parse(raw);
+        if (s.paperStyle) document.getElementById('paperStyle').value = s.paperStyle;
+        if (s.penColor) {
+          document.getElementById('penColor').value = s.penColor;
+          syncSwatchActive(s.penColor);
+        }
         if (Number.isFinite(Number(s.penSize))) document.getElementById('penSize').value = Number(s.penSize);
         if (Number.isFinite(Number(s.strokeWidth))) document.getElementById('strokeWidth').value = Number(s.strokeWidth);
         if (s.penStyle && PEN_PRESETS[s.penStyle]) document.getElementById('penStyle').value = s.penStyle;
@@ -1034,10 +1135,14 @@ Wie geht es dir heute?</textarea>
         action,
         title: pageObj.title || 'Unbenanntes Blatt',
         preset: pageObj.preset || 'de_print',
+        paperStyle: pageObj.paperStyle || 'lined',
+        lineSpacing: pageObj.lineSpacing || 32,
+        penColor: pageObj.penColor || '#1d1d1f',
+        lineColor: pageObj.lineColor || '#9cb3d9',
         penStyle: pageObj.penStyle || 'fountain',
         contentMode: pageObj.contentMode || 'text',
-        penSize: pageObj.penSize || 29.4,
-        strokeWidth: pageObj.strokeWidth || 2.8,
+        penSize: pageObj.penSize || 26,
+        strokeWidth: pageObj.strokeWidth || 2.6,
         text: pageObj.text || '',
         timestamp: new Date().toLocaleString('de-DE')
       });
@@ -1045,6 +1150,19 @@ Wie geht es dir heute?</textarea>
     }
 
     loadPresetStore(); loadSavedPages(); loadHistory(); loadSettings();
+
+    document.querySelectorAll('.swatch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const color = btn.dataset.color;
+        document.getElementById('penColor').value = color;
+        syncSwatchActive(color);
+        renderPreview(false);
+      });
+    });
+
+    document.getElementById('penColor').addEventListener('input', e => {
+      syncSwatchActive(e.target.value);
+    });
 
     function getActivePagePreset() { return document.getElementById('templatePresetSelect').value || 'de_print'; }
     function getActiveTrainerPreset() { return document.getElementById('trainerPresetSelect').value || 'de_print'; }
@@ -1113,10 +1231,7 @@ Wie geht es dir heute?</textarea>
         pdfPlacements = placements; previewPageIndex = 0;
         infoEl.textContent = placements.length
           ? `PDF geladen: ${file.name} (${pdfPageCount} Seiten, ${placements.length} Textblöcke, ${totalChars} Zeichen).`
-          : `PDF "${file.name}" (${pdfPageCount} Seiten) hat keinen Text-Layer (vermutlich ein reines Foto/Scan).`;
-        statusEl.textContent = placements.length
-          ? `PDF bereit für Export (${placements.length} Positionen erkannt).`
-          : 'Kein Text-Layer im PDF gefunden. Bitte Text manuell einfügen.';
+          : `PDF "${file.name}" (${pdfPageCount} Seiten) hat keinen Text-Layer.`;
         renderPreview(true);
       } catch (err) {
         infoEl.textContent = 'Fehler beim Lesen des PDFs: ' + err.message;
@@ -1177,6 +1292,8 @@ Wie geht es dir heute?</textarea>
 
     const drawer = document.getElementById('settingsDrawer');
     document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('defaultPaperStyleInput').value = document.getElementById('paperStyle').value;
+      document.getElementById('defaultPenColorInput').value = document.getElementById('penColor').value;
       document.getElementById('defaultPenSizeInput').value = document.getElementById('penSize').value;
       document.getElementById('defaultStrokeWidthInput').value = document.getElementById('strokeWidth').value;
       document.getElementById('defaultPenStyleInput').value = document.getElementById('penStyle').value;
@@ -1185,10 +1302,15 @@ Wie geht es dir heute?</textarea>
     document.getElementById('closeSettingsBtn').addEventListener('click', () => drawer.classList.add('hidden'));
     drawer.addEventListener('click', e => { if (e.target === drawer) drawer.classList.add('hidden'); });
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-      const penSize = Math.max(10, Math.min(90, Number(document.getElementById('defaultPenSizeInput').value) || 29.4));
-      const strokeWidth = Math.max(0.8, Math.min(10, Number(document.getElementById('defaultStrokeWidthInput').value) || 2.8));
+      const paperStyle = document.getElementById('defaultPaperStyleInput').value || 'lined';
+      const penColor = document.getElementById('defaultPenColorInput').value || '#1d1d1f';
+      const penSize = Math.max(10, Math.min(90, Number(document.getElementById('defaultPenSizeInput').value) || 26));
+      const strokeWidth = Math.max(0.8, Math.min(10, Number(document.getElementById('defaultStrokeWidthInput').value) || 2.6));
       const penStyle = document.getElementById('defaultPenStyleInput').value || 'fountain';
-      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ penSize, strokeWidth, penStyle })); } catch (_) {}
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ paperStyle, penColor, penSize, strokeWidth, penStyle })); } catch (_) {}
+      document.getElementById('paperStyle').value = paperStyle;
+      document.getElementById('penColor').value = penColor;
+      syncSwatchActive(penColor);
       document.getElementById('penSize').value = penSize;
       document.getElementById('strokeWidth').value = strokeWidth;
       document.getElementById('penStyle').value = penStyle;
@@ -1204,9 +1326,14 @@ Wie geht es dir heute?</textarea>
       const preset = PRESET_KEYS.includes(page.preset) ? page.preset : (page.scriptMode === 'cursive' ? 'de_cursive' : 'de_print');
       document.getElementById('pageTitleInput').value = page.title || '';
       document.getElementById('templatePresetSelect').value = preset;
+      document.getElementById('paperStyle').value = page.paperStyle || 'lined';
+      document.getElementById('lineSpacing').value = page.lineSpacing || 32;
+      document.getElementById('penColor').value = page.penColor || '#1d1d1f';
+      syncSwatchActive(page.penColor || '#1d1d1f');
+      document.getElementById('lineColor').value = page.lineColor || '#9cb3d9';
       document.getElementById('penStyle').value = page.penStyle || 'fountain';
-      document.getElementById('penSize').value = page.penSize || 29.4;
-      document.getElementById('strokeWidth').value = page.strokeWidth || 2.8;
+      document.getElementById('penSize').value = page.penSize || 26;
+      document.getElementById('strokeWidth').value = page.strokeWidth || 2.6;
       document.getElementById('textInput').value = page.text || '';
       setContentMode(page.contentMode || 'text');
       navigateTo('page');
@@ -1218,9 +1345,14 @@ Wie geht es dir heute?</textarea>
       const title = document.getElementById('pageTitleInput').value.trim() || `Blatt ${savedPages.length + 1}`;
       const newId = String(Date.now());
       const pageObj = {
-        id: newId, title, preset: getActivePagePreset(), penStyle: document.getElementById('penStyle').value || 'fountain',
-        contentMode, penSize: Number(document.getElementById('penSize').value) || 29.4,
-        strokeWidth: Number(document.getElementById('strokeWidth').value) || 2.8, text, savedAt: new Date().toLocaleString('de-DE')
+        id: newId, title, preset: getActivePagePreset(),
+        paperStyle: document.getElementById('paperStyle').value || 'lined',
+        lineSpacing: Number(document.getElementById('lineSpacing').value) || 32,
+        penColor: document.getElementById('penColor').value || '#1d1d1f',
+        lineColor: document.getElementById('lineColor').value || '#9cb3d9',
+        penStyle: document.getElementById('penStyle').value || 'fountain',
+        contentMode, penSize: Number(document.getElementById('penSize').value) || 26,
+        strokeWidth: Number(document.getElementById('strokeWidth').value) || 2.6, text, savedAt: new Date().toLocaleString('de-DE')
       };
       savedPages.unshift(pageObj); selectedPageIds.add(newId);
       persistSavedPages(); recordHistory('Gespeichert', pageObj);
@@ -1240,9 +1372,10 @@ Wie geht es dir heute?</textarea>
         const titleEl = document.createElement('div'); titleEl.className = 'saved-page-title'; titleEl.textContent = page.title;
         top.append(cb, titleEl);
 
-        const presetLabel = PRESET_LABELS[page.preset] || (page.scriptMode === 'cursive' ? 'Deutsch Schreibschrift' : 'Deutsch Druckschrift');
+        const presetLabel = PRESET_LABELS[page.preset] || 'Deutsch Druckschrift';
         const penLabel = (PEN_PRESETS[page.penStyle] || PEN_PRESETS.fountain).label;
-        const metaEl = document.createElement('div'); metaEl.className = 'saved-page-meta'; metaEl.textContent = `${presetLabel} · ${penLabel} · ${page.savedAt}`;
+        const paperLabel = page.paperStyle === 'grid' ? 'Kariert' : (page.paperStyle === 'blank' ? 'Blanko' : 'Liniert');
+        const metaEl = document.createElement('div'); metaEl.className = 'saved-page-meta'; metaEl.textContent = `${paperLabel} · ${presetLabel} · ${penLabel} · ${page.savedAt}`;
         const prevEl = document.createElement('div'); prevEl.className = 'saved-page-preview'; prevEl.textContent = page.text || '(Leer)';
 
         const actions = document.createElement('div'); actions.style.display = 'flex'; actions.style.gap = '6px';
@@ -1280,7 +1413,7 @@ Wie geht es dir heute?</textarea>
       const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
     }
 
-    document.getElementById('exportPagesBackupBtn').addEventListener('click', () => { downloadJsonFile({ type: 'qlymph_pages_backup', pages: savedPages }, 'qlymph_blaetter_sicherung.json'); document.getElementById('status').textContent = 'Gespeicherte Blätter gesichert.'; });
+    document.getElementById('exportPagesBackupBtn').addEventListener('click', () => { downloadJsonFile({ type: 'qlymph_pages_backup', pages: savedPages }, 'qlymph_blaetter_sicherung.json'); });
     document.getElementById('importPagesBackupFile').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
       const parsed = JSON.parse(await f.text());
@@ -1290,7 +1423,7 @@ Wie geht es dir heute?</textarea>
       const byId = new Map(savedPages.map(p => [p.id, p]));
       for (const p of incoming) byId.set(p.id || String(Math.random()), p);
       savedPages = Array.from(byId.values()); selectedPageIds = new Set(savedPages.map(p => p.id));
-      persistSavedPages(); document.getElementById('status').textContent = `${incoming.length} Blätter wiederhergestellt.`;
+      persistSavedPages();
     });
     document.getElementById('exportHistoryBtn').addEventListener('click', () => { downloadJsonFile({ type: 'qlymph_history_backup', history: historyItems }, 'qlymph_verlauf_sicherung.json'); });
     document.getElementById('importHistoryFile').addEventListener('change', async e => {
@@ -1312,14 +1445,48 @@ Wie geht es dir heute?</textarea>
       ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); ctx.stroke();
     }
 
-    function drawStyledStroke(ctx, pts, baseWidth, penPreset) {
+    function drawStyledStroke(ctx, pts, baseWidth, penPreset, penColor = '#1d1d1f') {
       if (!pts || pts.length < 2) return;
-      ctx.save(); ctx.globalAlpha = penPreset.alpha; ctx.lineCap = penPreset.cap; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1d1d1f';
+      ctx.save(); ctx.globalAlpha = penPreset.alpha; ctx.lineCap = penPreset.cap; ctx.lineJoin = 'round'; ctx.strokeStyle = penColor;
       if (!penPreset.taper) { ctx.lineWidth = Math.max(0.8, baseWidth * penPreset.widthMult); drawSmoothPolyline(ctx, pts); ctx.restore(); return; }
       for (let i = 0; i < pts.length - 1; i++) {
         const env = Math.sin(Math.PI * Math.min(1, Math.max(0.12, i / Math.max(1, pts.length - 1))));
         ctx.lineWidth = Math.max(1.0, baseWidth * (0.55 + env * 1.35));
         ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawPaperBackground(ctx, width, height, opts) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      if (opts.paperStyle === 'blank') return;
+
+      ctx.save();
+      ctx.strokeStyle = opts.lineColor || '#9cb3d9';
+
+      if (opts.paperStyle === 'grid') {
+        const step = Math.max(18, opts.lineSpacing || 29.4);
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= width; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+        }
+        for (let y = 0; y <= height; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+        }
+      } else {
+        // Liniertes Schulheft-Papier + linker Rand
+        const gap = Math.max(20, opts.lineSpacing || 32);
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1;
+        for (let y = opts.startY + opts.fontSize * 0.85; y < height - 20; y += gap) {
+          ctx.beginPath(); ctx.moveTo(28, y); ctx.lineTo(width - 28, y); ctx.stroke();
+        }
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(FIXED_START_X - 14, 0); ctx.lineTo(FIXED_START_X - 14, height); ctx.stroke();
       }
       ctx.restore();
     }
@@ -1493,10 +1660,14 @@ Wie geht es dir heute?</textarea>
     }
 
     function getCurrentLayoutOpts(override = null) {
-      const fontSize = Math.max(10, Number(override?.penSize ?? document.getElementById('penSize').value) || 29.4);
-      const strokeWidth = Math.max(0.8, Number(override?.strokeWidth ?? document.getElementById('strokeWidth').value) || 2.8);
+      const fontSize = Math.max(10, Number(override?.penSize ?? document.getElementById('penSize').value) || 26);
+      const strokeWidth = Math.max(0.8, Number(override?.strokeWidth ?? document.getElementById('strokeWidth').value) || 2.6);
       const penPreset = PEN_PRESETS[override?.penStyle ?? document.getElementById('penStyle').value] || PEN_PRESETS.fountain;
-      return { fontSize, strokeWidth, penPreset, lineGap: Number((fontSize * 2.05).toFixed(2)), startX: FIXED_START_X, startY: FIXED_START_Y, maxWidth: FIXED_MAX_WIDTH, pageHeight: FIXED_PAGE_HEIGHT };
+      const paperStyle = override?.paperStyle ?? document.getElementById('paperStyle').value ?? 'lined';
+      const lineSpacing = Math.max(18, Number(override?.lineSpacing ?? document.getElementById('lineSpacing').value) || Number((fontSize * 1.45).toFixed(2)));
+      const penColor = override?.penColor ?? document.getElementById('penColor').value ?? '#1d1d1f';
+      const lineColor = override?.lineColor ?? document.getElementById('lineColor').value ?? '#9cb3d9';
+      return { fontSize, strokeWidth, penPreset, paperStyle, lineSpacing, penColor, lineColor, lineGap: lineSpacing, startX: FIXED_START_X, startY: FIXED_START_Y, maxWidth: FIXED_MAX_WIDTH, pageHeight: FIXED_PAGE_HEIGHT };
     }
 
     function measureWordWidth(word, scale, isCursive, presetKey, spacingMult = 1) {
@@ -1606,22 +1777,18 @@ Wie geht es dir heute?</textarea>
       const { strokes, totalPages } = cachedPreviewData;
       if (previewPageIndex >= totalPages) previewPageIndex = Math.max(0, totalPages - 1);
 
-      const gridStep = 29.4;
       pCanvas.width = 850; pCanvas.height = Math.round(opts.pageHeight);
-      pCtx.fillStyle = '#ffffff'; pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
-      pCtx.strokeStyle = 'rgba(29, 29, 31, 0.08)'; pCtx.lineWidth = 1;
-      for (let x = 0; x <= pCanvas.width; x += gridStep) { pCtx.beginPath(); pCtx.moveTo(x, 0); pCtx.lineTo(x, pCanvas.height); pCtx.stroke(); }
-      for (let y = 0; y <= pCanvas.height; y += gridStep) { pCtx.beginPath(); pCtx.moveTo(0, y); pCtx.lineTo(pCanvas.width, y); pCtx.stroke(); }
+      drawPaperBackground(pCtx, pCanvas.width, pCanvas.height, opts);
 
-      for (const st of strokes) if (st.length && st[0].page === previewPageIndex) drawStyledStroke(pCtx, st.map(p => [p.x, p.y]), opts.strokeWidth, opts.penPreset);
+      for (const st of strokes) if (st.length && st[0].page === previewPageIndex) drawStyledStroke(pCtx, st.map(p => [p.x, p.y]), opts.strokeWidth, opts.penPreset, opts.penColor);
 
       const presetKey = getActivePagePreset(), match = countCustomMatches(text, presetKey);
-      const modeTag = contentMode === 'pdf' ? 'PDF-Modus' : (contentMode === 'vocab' ? 'Vokabeln' : 'Text');
+      const paperLabel = opts.paperStyle === 'grid' ? 'Kariert' : (opts.paperStyle === 'blank' ? 'Blanko' : 'Liniert');
       document.getElementById('previewMeta').textContent =
-        `Qlymph Vorschau (${modeTag}, ${PRESET_LABELS[presetKey]}, ${opts.penPreset.label}, Eigene: ${match.custom}/${match.total}) · Seite ${previewPageIndex + 1} von ${totalPages}`;
+        `Qlymph Vorschau (${paperLabel}, ${PRESET_LABELS[presetKey]}, ${opts.penPreset.label}, Eigene: ${match.custom}/${match.total}) · Seite ${previewPageIndex + 1} von ${totalPages}`;
     }
 
-    ['textInput', 'penSize', 'strokeWidth', 'templatePresetSelect', 'penStyle'].forEach(id => {
+    ['textInput', 'penSize', 'strokeWidth', 'templatePresetSelect', 'penStyle', 'paperStyle', 'lineSpacing', 'penColor', 'lineColor'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => renderPreview(true));
       document.getElementById(id).addEventListener('change', () => renderPreview(true));
     });
@@ -1629,6 +1796,144 @@ Wie geht es dir heute?</textarea>
     document.getElementById('nextPreviewPageBtn').addEventListener('click', () => { previewPageIndex = Math.min((cachedPreviewData?.totalPages || 1) - 1, previewPageIndex + 1); renderPreview(false); });
     document.getElementById('rerollPreviewBtn').addEventListener('click', () => renderPreview(true));
 
+    // Direkter PDF-Export ohne Vorlagen-Datei (JPEG-Seiten in sauberem PDF 1.4)
+    function hexToRgb01(hex) {
+      const clean = (hex || '#1d1d1f').replace('#', '');
+      const n = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16) || 0;
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function canvasToJpegBytes(canvas, quality = 0.92) {
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      const bin = atob(dataUrl.split(',')[1]);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function buildPdfFromPageCanvases(canvases, ptWidth = 595.28, ptHeight = 841.89) {
+      const enc = new TextEncoder();
+      const parts = [];
+      const offsets = [0];
+      let lengthSoFar = 0;
+
+      function pushStr(s) {
+        const b = enc.encode(s);
+        parts.push(b);
+        lengthSoFar += b.length;
+      }
+      function pushBytes(b) {
+        parts.push(b);
+        lengthSoFar += b.length;
+      }
+
+      pushStr('%PDF-1.4\n');
+      const catalogId = 1, pagesId = 2;
+      const pageObjs = [];
+      let nextId = 3;
+
+      const prepared = canvases.map(c => ({ w: c.width, h: c.height, jpg: canvasToJpegBytes(c, 0.92) }));
+      for (const p of prepared) {
+        const imgId = nextId++;
+        const contentId = nextId++;
+        const pageId = nextId++;
+        pageObjs.push({ imgId, contentId, pageId, ...p });
+      }
+
+      function beginObj(id) { offsets[id] = lengthSoFar; pushStr(`${id} 0 obj\n`); }
+      function endObj() { pushStr('endobj\n'); }
+
+      beginObj(catalogId);
+      pushStr(`<< /Type /Catalog /Pages ${pagesId} 0 R >>\n`);
+      endObj();
+
+      beginObj(pagesId);
+      pushStr(`<< /Type /Pages /Kids [${pageObjs.map(p => `${p.pageId} 0 R`).join(' ')}] /Count ${pageObjs.length} >>\n`);
+      endObj();
+
+      for (const p of prepared.map((x, idx) => ({ ...x, ...pageObjs[idx] }))) {
+        beginObj(p.imgId);
+        pushStr(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);
+        pushBytes(p.jpg);
+        pushStr('\nendstream\n');
+        endObj();
+
+        const contentStream = `q ${ptWidth.toFixed(2)} 0 0 ${ptHeight.toFixed(2)} 0 0 cm /Im${p.imgId} Do Q\n`;
+        beginObj(p.contentId);
+        pushStr(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\n`);
+        endObj();
+
+        beginObj(p.pageId);
+        pushStr(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${ptWidth.toFixed(2)} ${ptHeight.toFixed(2)}] /Resources << /XObject << /Im${p.imgId} ${p.imgId} 0 R >> >> /Contents ${p.contentId} 0 R >>\n`);
+        endObj();
+      }
+
+      const xrefStart = lengthSoFar;
+      const totalObjs = nextId - 1;
+      pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
+      for (let i = 1; i <= totalObjs; i++) {
+        pushStr(`${String(offsets[i] || 0).padStart(10, '0')} 00000 n \n`);
+      }
+      pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+
+    function renderPagesToCanvases(strokes, totalPages, opts) {
+      const canvases = [];
+      for (let p = 0; p < totalPages; p++) {
+        const c = document.createElement('canvas');
+        c.width = 850;
+        c.height = Math.round(opts.pageHeight);
+        const ctx = c.getContext('2d');
+        drawPaperBackground(ctx, c.width, c.height, opts);
+        for (const st of strokes) {
+          if (st.length && st[0].page === p) drawStyledStroke(ctx, st.map(pt => [pt.x, pt.y]), opts.strokeWidth, opts.penPreset, opts.penColor);
+        }
+        canvases.push(c);
+      }
+      return canvases;
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('exportPdfBtn').addEventListener('click', () => {
+      const status = document.getElementById('status');
+      if (contentMode === 'pdf' && pdfPlacements.length === 0) { status.textContent = 'Bitte zuerst ein PDF mit Text-Layer auswählen.'; return; }
+      const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
+      const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
+      const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
+      const canvases = renderPagesToCanvases(strokes, totalPages, opts);
+      const blob = buildPdfFromPageCanvases(canvases);
+      const title = document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey];
+      downloadBlob(blob, `qlymph_${presetKey}_${opts.paperStyle}.pdf`);
+      recordHistory('PDF Export', { title, preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: contentMode === 'pdf' ? `[PDF: ${pdfFileName}]` : document.getElementById('textInput').value });
+      const match = countCustomMatches(text, presetKey);
+      const [r, g, b] = hexToRgb01(opts.penColor);
+      status.textContent = `PDF exportiert (ohne Vorlage)!\nPapier: ${opts.paperStyle} | Farbe: rgb(${r},${g},${b}) | Seiten: ${totalPages} | Eigene: ${match.custom}/${match.total}`;
+    });
+
+    document.getElementById('exportSelectedPdfBtn').addEventListener('click', () => {
+      const status = document.getElementById('status');
+      const pagesToExport = savedPages.filter(p => selectedPageIds.has(p.id));
+      if (!pagesToExport.length) { status.textContent = 'Bitte unten mindestens ein gespeichertes Blatt auswählen.'; return; }
+      const allCanvases = [];
+      for (const page of pagesToExport) {
+        const presetKey = PRESET_KEYS.includes(page.preset) ? page.preset : 'de_print';
+        const mode = page.contentMode || 'text';
+        const text = mode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText(page.text || '', mode);
+        const opts = getCurrentLayoutOpts(page);
+        const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0, mode);
+        allCanvases.push(...renderPagesToCanvases(strokes, totalPages, opts));
+      }
+      downloadBlob(buildPdfFromPageCanvases(allCanvases), `qlymph_multi_${pagesToExport.length}_seiten.pdf`);
+      status.textContent = `Mehrfach-PDF exportiert (${allCanvases.length} Seiten aus ${pagesToExport.length} Blättern).`;
+    });
+
+    // Optionaler Container-Export (nur wenn Vorlagen-Datei gewählt)
     function concatBytes(arrays) { const out = new Uint8Array(arrays.reduce((s, a) => s + a.length, 0)); let off = 0; for (const a of arrays) { out.set(a, off); off += a.length; } return out; }
     function genUUID() { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16).toUpperCase(); }); }
 
@@ -1688,7 +1993,7 @@ Wie geht es dir heute?</textarea>
       return concatBytes([...localParts, cd, new Uint8Array(eocd)]);
     }
 
-    async function exportStrokesToGoodnotes(file, allStrokes, filename) {
+    async function exportStrokesToContainer(file, allStrokes, filename) {
       const entries = parseZip(await file.arrayBuffer()), noteEntry = entries.find(e => e.name.startsWith('notes/'));
       if (!noteEntry) throw new Error('Kein notes/-Eintrag gefunden.');
       const raw = noteEntry.compMethod === 8 ? await inflateRaw(noteEntry.compressedData) : noteEntry.compressedData, recStarts = [];
@@ -1698,43 +2003,38 @@ Wie geht es dir heute?</textarea>
       for (const st of allStrokes) for (let i = 0; i + 1 < st.length; i++) segs.push({ x1: st[i].x, absY1: st[i].absY, x2: st[i+1].x, absY2: st[i+1].absY });
       const finalNote = concatBytes(segs.map(seg => buildSegmentRecord(templateRec, seg))), comp = await deflateRaw(finalNote);
       noteEntry.compMethod = 8; noteEntry.uncompSize = finalNote.length; noteEntry.compSize = comp.length; noteEntry.crc = crc32(finalNote); noteEntry.compressedData = comp;
-      const blob = new Blob([buildZip(entries)], { type: 'application/octet-stream' }), url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+      downloadBlob(new Blob([buildZip(entries)], { type: 'application/octet-stream' }), filename);
       return segs.length;
     }
 
     document.getElementById('buildBtn').addEventListener('click', async () => {
       const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
-      if (!file) { status.textContent = 'Bitte zuerst eine Vorlage auswählen.'; return; }
-      if (contentMode === 'pdf' && pdfPlacements.length === 0) { status.textContent = 'Bitte zuerst ein PDF mit Text-Layer auswählen.'; return; }
+      if (!file) { status.textContent = 'Für den Container-Export bitte eine Vorlage wählen – oder oben „Als PDF exportieren“ nutzen.'; return; }
       try {
         const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
         const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
         const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
-        const segCount = await exportStrokesToGoodnotes(file, strokes, `qlymph_${presetKey}_v04.goodnotes`);
-        const match = countCustomMatches(text, presetKey);
-        recordHistory('Exportiert', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: contentMode === 'pdf' ? `[PDF: ${pdfFileName}]` : document.getElementById('textInput').value });
-        status.textContent = `Qlymph Export fertig!\nVorlage: ${PRESET_LABELS[presetKey]} | Modus: ${contentMode} | Feder: ${opts.penPreset.label} | Eigene: ${match.custom}/${match.total}\nSeiten: ${totalPages} | Segmente: ${segCount}`;
+        const segCount = await exportStrokesToContainer(file, strokes, `qlymph_${presetKey}_v05.goodnotes`);
+        status.textContent = `Container-Export fertig! Seiten: ${totalPages} | Segmente: ${segCount}`;
       } catch (err) { status.textContent = 'Fehler: ' + err.message; }
     });
 
     document.getElementById('exportSelectedPagesBtn').addEventListener('click', async () => {
       const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
-      if (!file) { status.textContent = 'Bitte zuerst eine Vorlage auswählen.'; return; }
+      if (!file) { status.textContent = 'Für den Container-Export bitte eine Vorlage wählen – oder „Ausgewählte Blätter als PDF“ nutzen.'; return; }
       const pagesToExport = savedPages.filter(p => selectedPageIds.has(p.id));
       if (!pagesToExport.length) { status.textContent = 'Bitte unten mindestens ein gespeichertes Blatt auswählen.'; return; }
       try {
-        let pageOffset = 0, totalCustom = 0, totalChars = 0; const combinedStrokes = [];
+        let pageOffset = 0; const combinedStrokes = [];
         for (const page of pagesToExport) {
-          const presetKey = PRESET_KEYS.includes(page.preset) ? page.preset : (page.scriptMode === 'cursive' ? 'de_cursive' : 'de_print');
+          const presetKey = PRESET_KEYS.includes(page.preset) ? page.preset : 'de_print';
           const mode = page.contentMode || 'text', text = mode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText(page.text || '', mode);
-          const opts = getCurrentLayoutOpts({ penSize: page.penSize, strokeWidth: page.strokeWidth, penStyle: page.penStyle });
+          const opts = getCurrentLayoutOpts(page);
           const res = textToPagedStrokes(text, opts, presetKey, pageOffset, mode);
           combinedStrokes.push(...res.strokes); pageOffset = res.nextPageOffset;
-          const match = countCustomMatches(text, presetKey); totalCustom += match.custom; totalChars += match.total;
         }
-        const segCount = await exportStrokesToGoodnotes(file, combinedStrokes, `qlymph_multi_${pagesToExport.length}_blaetter_v04.goodnotes`);
-        status.textContent = `Mehrfach-Export fertig!\nGespeicherte Blätter: ${pagesToExport.length} | Gesamte Seiten: ${pageOffset} | Segmente: ${segCount}\nEigene Zeichen gesamt: ${totalCustom}/${totalChars}`;
+        const segCount = await exportStrokesToContainer(file, combinedStrokes, `qlymph_multi_${pagesToExport.length}_v05.goodnotes`);
+        status.textContent = `Mehrfach-Container fertig! Seiten: ${pageOffset} | Segmente: ${segCount}`;
       } catch (err) { status.textContent = 'Fehler beim Mehrfach-Export: ' + err.message; }
     });
 
