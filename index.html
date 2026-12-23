@@ -1514,7 +1514,7 @@ Wie geht es dir heute?</textarea>
       return out;
     }
 
-    function chaikinSmooth(pts, iterations = 4) {
+    function chaikinSmooth(pts, iterations = 3) {
       if (!Array.isArray(pts) || pts.length < 3) return pts || [];
       let cur = pts;
       for (let it = 0; it < iterations; it++) {
@@ -1530,13 +1530,13 @@ Wie geht es dir heute?</textarea>
       return cur;
     }
 
-    function densifyStrokeForExport(pts, stepPx = 3.5, maxPts = 120) {
+    function densifyStrokeForExport(pts, stepPx = 6.0, maxPts = 64) {
       if (!Array.isArray(pts) || pts.length <= 1) return pts || [];
       const out = [pts[0]];
       for (let i = 0; i < pts.length - 1; i++) {
         const a = pts[i], b = pts[i + 1];
-        const dist = Math.hypot(b.x - a.x, b.y - a.y);
-        const subs = Math.min(8, Math.max(1, Math.floor(dist / stepPx)));
+        const dist = Math.hypot(b.x - a.x, b.absY - a.absY);
+        const subs = Math.min(4, Math.max(1, Math.floor(dist / stepPx)));
         for (let s = 1; s <= subs; s++) {
           const t = s / subs;
           out.push({
@@ -1554,7 +1554,7 @@ Wie geht es dir heute?</textarea>
     function polylineToSmoothPoints(poly, scale, curX, curY) {
       const pts = poly.map(p => [curX + p[0] * scale, curY + p[1] * scale]);
       if (pts.length <= 2) return pts;
-      return chaikinSmooth(pts, 4);
+      return chaikinSmooth(pts, 3);
     }
 
     function getCurrentLayoutOpts(override = null) {
@@ -1710,6 +1710,7 @@ Wie geht es dir heute?</textarea>
 
     function buildSegmentRecord(templateRec, coordOff, seg) {
       if (![seg.x1, seg.absY1, seg.x2, seg.absY2].every(isPlausibleCoord)) throw new Error('Ungültige Segment-Koordinaten.');
+      if (coordOff + 28 > templateRec.length) throw new Error('Record zu kurz für Koordinaten-Patch.');
       const rec = new Uint8Array(templateRec), dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
       const newUuid = new TextEncoder().encode(genUUID());
       for (let i = 0; i <= rec.length - 38; i++) {
@@ -1804,8 +1805,11 @@ Wie geht es dir heute?</textarea>
     document.getElementById('inspectTplBtn').addEventListener('click', async () => {
       const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
       if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage wählen.'; return; }
-      try { const info = await inspectTemplateContainer(file); status.textContent = `Vorlage OK · ${info.noteEntry.name} · 45-Records: ${info.totalRecords} · Offset: +${info.coordOff}`; }
-      catch (err) { status.textContent = 'Diagnose fehlgeschlagen: ' + err.message; }
+      try {
+        const info = await inspectTemplateContainer(file);
+        const sampleStr = info.validSamples.map(s => `(${s.x1.toFixed(1)},${s.y1.toFixed(1)}→${s.x2.toFixed(1)},${s.y2.toFixed(1)})`).join(', ');
+        status.textContent = `Vorlage OK · ${info.noteEntry.name} · 45-Records: ${info.totalRecords} · Offset: +${info.coordOff} · Samples: ${sampleStr}`;
+      } catch (err) { status.textContent = 'Diagnose fehlgeschlagen: ' + err.message; }
     });
 
     document.getElementById('singleStrokeBtn').addEventListener('click', async () => {
@@ -1827,10 +1831,10 @@ Wie geht es dir heute?</textarea>
         const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
         const segs = [];
         for (const st of strokes) {
-          const dense = densifyStrokeForExport(st, 3.2, 120);
+          const dense = densifyStrokeForExport(st, 6.0, 64);
           for (let i = 0; i + 1 < dense.length; i++) {
             const a = dense[i], b = dense[i + 1];
-            if (Math.hypot(b.x - a.x, b.absY - a.absY) < 0.6) continue;
+            if (Math.hypot(b.x - a.x, b.absY - a.absY) < 1.2) continue;
             segs.push({ x1: a.x, absY1: a.absY, x2: b.x, absY2: b.absY });
           }
         }
