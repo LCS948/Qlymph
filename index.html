@@ -344,6 +344,14 @@
       white-space: pre-wrap;
     }
 
+    .download-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
     .char-row {
       display: flex;
       flex-wrap: wrap;
@@ -443,7 +451,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.05</span>
+        <span class="brand-tag">v. 0.055</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -614,6 +622,7 @@ Wie geht es dir heute?</textarea>
         </div>
 
         <div class="status" id="status">Bereit.</div>
+        <div id="downloadLinkSlot"></div>
       </div>
 
       <div class="panel card">
@@ -1686,8 +1695,17 @@ Wie geht es dir heute?</textarea>
 
     function downloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      const slot = document.getElementById('downloadLinkSlot');
+      if (slot) {
+        slot.innerHTML = `<a class="download-link" href="${url}" download="${filename}">${filename} manuell speichern</a>`;
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
     }
 
     function concatBytes(arrays) { const out = new Uint8Array(arrays.reduce((s, a) => s + a.length, 0)); let off = 0; for (const a of arrays) { out.set(a, off); off += a.length; } return out; }
@@ -1710,15 +1728,25 @@ Wie geht es dir heute?</textarea>
 
     function buildSegmentRecord(templateRec, coordOff, seg) {
       if (![seg.x1, seg.absY1, seg.x2, seg.absY2].every(isPlausibleCoord)) throw new Error('Ungültige Segment-Koordinaten.');
-      if (coordOff + 28 > templateRec.length) throw new Error('Record zu kurz für Koordinaten-Patch.');
-      const rec = new Uint8Array(templateRec), dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
-      const newUuid = new TextEncoder().encode(genUUID());
+      if (!templateRec || coordOff < 0 || coordOff + 28 > templateRec.length) {
+        throw new Error(`Record-Fenster zu klein (len=${templateRec?.length}, off=${coordOff}).`);
+      }
+      const rec = new Uint8Array(templateRec);
+      const dv = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
+
+      // UUID nur überschreiben, wenn nach 0x0a 0x24 exakt 36 ASCII-Bytes liegen
       for (let i = 0; i <= rec.length - 38; i++) {
         if (rec[i] === 0x0a && rec[i + 1] === 0x24) {
-          rec.set(newUuid, i + 2);
+          let isUuid = true;
+          for (let j = 2; j < 38; j++) {
+            const b = rec[i + j];
+            if (b < 0x20 || b > 0x7e) { isUuid = false; break; }
+          }
+          if (isUuid) rec.set(new TextEncoder().encode(genUUID()), i + 2);
           break;
         }
       }
+
       dv.setFloat32(coordOff + 7, seg.x1, true);
       dv.setFloat32(coordOff + 12, seg.absY1, true);
       dv.setFloat32(coordOff + 19, seg.x2, true);
@@ -1774,7 +1802,7 @@ Wie geht es dir heute?</textarea>
       for (let i = 0; i < raw.length - 3; i++) if (raw[i] === 0x45 && raw[i+1] === 0x0a && raw[i+2] === 0x24) recStarts.push(i);
       if (!recStarts.length) throw new Error('Kein 45-Record in der Vorlage gefunden.');
       const records = recStarts.map((start, idx) => raw.slice(start, idx + 1 < recStarts.length ? recStarts[idx + 1] : raw.length));
-      let templateRec = null, coordOff = -1;
+      let templateRec = null, horizTemplateRec = null, coordOff = -1, horizCoordOff = -1;
       const validSamples = [];
       for (const rec of records) {
         const off = findCoordOffset(rec);
@@ -1782,11 +1810,22 @@ Wie geht es dir heute?</textarea>
         const coords = readSegmentCoords(rec, off);
         if ([coords.x1, coords.y1, coords.x2, coords.y2].every(isPlausibleCoord)) {
           if (!templateRec) { templateRec = rec; coordOff = off; }
+          if (!horizTemplateRec && Math.abs(coords.x2 - coords.x1) > Math.abs(coords.y2 - coords.y1)) {
+            horizTemplateRec = rec;
+            horizCoordOff = off;
+          }
           if (validSamples.length < 3) validSamples.push(coords);
         }
       }
       if (!templateRec || coordOff === -1) throw new Error('Kein gültiger Koordinaten-Offset in der Vorlage gefunden.');
-      return { entries, noteEntry, totalRecords: records.length, templateRec, coordOff, validSamples };
+      return {
+        entries,
+        noteEntry,
+        totalRecords: records.length,
+        templateRec: horizTemplateRec || templateRec,
+        coordOff: horizTemplateRec ? horizCoordOff : coordOff,
+        validSamples
+      };
     }
 
     async function writeSegmentsToContainer(info, segs, filename, statusEl) {
@@ -1815,8 +1854,12 @@ Wie geht es dir heute?</textarea>
     document.getElementById('singleStrokeBtn').addEventListener('click', async () => {
       const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
       if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage wählen.'; return; }
-      try { const info = await inspectTemplateContainer(file); await writeSegmentsToContainer(info, [{ x1: 100, absY1: 100, x2: 250, absY2: 100 }], 'qlymph_single_stroke_test.goodnotes', status); status.textContent = 'Ein-Strich-Test exportiert.'; }
-      catch (err) { status.textContent = 'Ein-Strich-Test abgebrochen: ' + err.message; }
+      status.textContent = 'Starte Ein-Strich-Test...';
+      try {
+        const info = await inspectTemplateContainer(file);
+        await writeSegmentsToContainer(info, [{ x1: 100, absY1: 100, x2: 250, absY2: 100 }], 'qlymph_single_stroke_test_v0055.goodnotes', status);
+        status.textContent = `Ein-Strich-Test exportiert (${info.noteEntry.name}, off=+${info.coordOff}).`;
+      } catch (err) { status.textContent = 'Ein-Strich-Test abgebrochen: ' + err.message; }
     });
 
     document.getElementById('buildBtn').addEventListener('click', async () => {
@@ -1824,6 +1867,7 @@ Wie geht es dir heute?</textarea>
       const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
       if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage wählen.'; return; }
       btn.disabled = true;
+      status.textContent = 'Analysiere Vorlage...';
       try {
         const info = await inspectTemplateContainer(file);
         const text = getEffectiveInputText();
@@ -1838,10 +1882,11 @@ Wie geht es dir heute?</textarea>
             segs.push({ x1: a.x, absY1: a.absY, x2: b.x, absY2: b.absY });
           }
         }
-        await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v005.goodnotes`, status);
+        const filename = `qlymph_${presetKey}_v0055.goodnotes`;
+        await writeSegmentsToContainer(info, segs, filename, status);
         recordHistory('.goodnotes Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: document.getElementById('textInput').value });
         const pageWarn = totalPages > 1 ? ` · Hinweis: ${totalPages} Seiten ohne Seiten-/Index-Zuordnung im Vorlagen-Patch.` : '';
-        status.textContent = `Container-Export fertig (v. 0.05, ${segs.length} Segmente, unbegrenzt)${pageWarn}`;
+        status.textContent = `Container-Export fertig (v. 0.055, ${segs.length} Segmente, unbegrenzt)${pageWarn}`;
       } catch (err) { status.textContent = 'Fehler: ' + err.message; }
       finally { btn.disabled = false; }
     });
