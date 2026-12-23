@@ -454,7 +454,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.16</span>
+        <span class="brand-tag">v. 0.17</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -476,7 +476,7 @@
         <div class="home-card">
           <div>
             <div class="home-card-title">Neue Seite erstellen</div>
-            <div class="home-card-desc">Komprimiertes Vektor-PDF (empfohlen) und abgesicherter .goodnotes-Testexport.</div>
+            <div class="home-card-desc">Mehrseitiges Vektor-PDF und experimenteller .goodnotes-Vorlagen-Patch.</div>
           </div>
           <button type="button" id="goNewPageBtn">Neue Seite erstellen</button>
         </div>
@@ -501,7 +501,7 @@
         <ol class="tutorial-list">
           <li><b>Handschrift zeichnen:</b> Unter <em>Eigene Handschrift</em> Zeichen glatt im 4×4-Raster anlegen.</li>
           <li><b>Text eingeben:</b> Unter <em>Neue Seite erstellen</em> Text, Papier, Stift und Größe wählen.</li>
-          <li><b>In Goodnotes öffnen:</b> Für vollständige Darstellung ohne Hänger <em>Vektor-PDF</em> nutzen.</li>
+          <li><b>In Goodnotes öffnen:</b> Der .goodnotes-Patch hat keinen eigenen Spatial-Index; für lange Texte das Vektor-PDF nutzen.</li>
         </ol>
       </div>
     </section>
@@ -2103,20 +2103,22 @@ Wie geht es dir heute?</textarea>
         const info = await inspectTemplateContainer(file);
         const text = contentMode === 'pdf' ? pdfPlacements.map(p => p.text).join(' ') : getEffectiveInputText();
         const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
-        const { strokes } = textToPagedStrokes(text, opts, presetKey, 0);
+        const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
         const segs = [];
         let capped = false;
         for (const st of strokes) {
-          for (let i = 0; i + 1 < st.length; i++) {
+          const thinned = resampleStrokeUniform(st, 8);
+          for (let i = 0; i + 1 < thinned.length; i++) {
             if (segs.length >= MAX_GOODNOTES_SEGMENTS) { capped = true; break; }
-            segs.push({ x1: st[i].x, absY1: st[i].absY, x2: st[i+1].x, absY2: st[i+1].absY });
+            segs.push({ x1: thinned[i].x, absY1: thinned[i].absY, x2: thinned[i+1].x, absY2: thinned[i+1].absY });
           }
           if (capped) break;
         }
-        await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v016.goodnotes`, status);
+        await writeSegmentsToContainer(info, segs, `qlymph_${presetKey}_v017.goodnotes`, status);
+        const pageWarn = totalPages > 1 ? ` · Hinweis: ${totalPages} Seiten ohne Seiten-/Index-Zuordnung im Vorlagen-Patch.` : '';
         status.textContent = capped
-          ? `Container-Export bei ${MAX_GOODNOTES_SEGMENTS} Segmenten gestoppt (gegen Hänger). Wenn Goodnotes nichts anzeigt: Vektor-PDF nutzen.`
-          : `Container-Export fertig (${segs.length} Segmente). Wenn Striche nur im Lasso sichtbar sind, fehlt der interne Goodnotes-Index – dann Vektor-PDF nutzen.`;
+          ? `Container-Export bei ${MAX_GOODNOTES_SEGMENTS} Segmenten gestoppt${pageWarn}`
+          : `Container-Export fertig (${segs.length} Segmente)${pageWarn}`;
       } catch (err) { status.textContent = 'Fehler: ' + err.message; }
       finally { btn.disabled = false; }
     });
