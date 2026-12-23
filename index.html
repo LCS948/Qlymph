@@ -2,7 +2,7 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qlymph 0.061 · Schreibstudio</title>
+<title>Qlymph 0.062 · Schreibstudio</title>
 <style>
 *{box-sizing:border-box}
 
@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid orange}
 </style>
 <header>
 <nav>
-<strong>Qlymph <small>0.061</small>
+<strong>Qlymph <small>0.062</small>
 </strong>
 <button data-go="home">Start</button>
 <button data-go="page">Blatt erstellen</button>
@@ -120,7 +120,7 @@ Wie geht es dir heute?</textarea>
 </article>
 <article>
 <h2>Goodnotes · Experimenteller Export</h2>
-<p>Ändert vorhandene Linien in einer Kopie. Ungenutzte Linien bleiben sichtbar. Farbe und Dicke stammen aus der Vorlage. Wähle eine separate Testvorlage.</p>
+<p>Nur mit einer separaten Vier-Linien-Testvorlage verwenden. Der neue Export ersetzt den gewählten Notizeintrag in einer Kopie. Er übernimmt Farbe und Dicke einer Vorlagenlinie. Import und Radieren müssen in Goodnotes geprüft werden.</p>
 <input type="file" id="tpl" accept=".goodnotes,.zip">
 <div class="row">
 <button id="inspect" class="primary">Vorlage prüfen</button>
@@ -130,9 +130,14 @@ Wie geht es dir heute?</textarea>
 <label>Notizeintrag im Archiv (Reihenfolge kann von der Seitenfolge abweichen)<select id="note">
 </select>
 </label>
+<div class="row">
+<button id="hi" class="primary">1 · Radierprobe „Hi“</button>
+<button id="native">2 · Text als Linien exportieren (.goodnotes)</button>
+</div>
+<small>Importiere die Probe und radiere den i-Punkt weg. Bleibt „Hi“ ohne Punkt stehen? Dann probiere die aktuelle Vorschauseite. Jede Teilstrecke ist eine eigene Linie. Nur die angezeigte Seite wird übertragen.</small>
 <pre id="report">Wähle deine .goodnotes-Datei aus.</pre>
 <div class="row">
-<button id="patch">Aktuelle Vorschauseite als .goodnotes</button>
+<button id="patch">Alter Test · vorhandene Linien ersetzen</button>
 <button id="diag">Diagnose als Text sichern</button>
 </div>
 <output id="status">Bereit.</output>
@@ -414,7 +419,7 @@ function pdf(list){
  objects[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
  let data='%PDF-1.4\n',xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
  objects.forEach((s,i)=>{xref+=String(data.length).padStart(10,'0')+' 00000 n \n';data+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});
- download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0061.pdf','application/pdf')
+ download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0062.pdf','application/pdf')
 }
 
 function record(action,p){hist=[{...p,id:uid(),timestamp:new Date().toLocaleString('de-DE'),action},...hist].slice(0,60);put('hist',hist)}
@@ -562,11 +567,76 @@ function segments(){
  }return s
 }
 
+// Experiment für die vier Kalibrierlinien. Keine frei erfundenen Feldlängen.
+// Prüfe jeweils beide Längenpräfixe und die räumliche Lage des Koordinatenfelds.
+function lengths(raw,start,end){
+ let p=start,parts=[];
+ while(p<end){
+  let n=0,f=1,b;
+  do{if(p>=end||f>2**28)return null;b=raw[p++];n+=(b&127)*f;f*=128}while(b&128);
+  if(!n||p+n>end)return null;
+  parts.push(n);p+=n;
+ }
+ return parts
+}
+const uuidPattern=/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/ig;
+function profile(a){
+ let {raw,slots,starts}=a;
+ let no=reason=>({reason});
+ if(slots.length!==4||starts.length!==4||slots[0].start!==0)return no('Separate Vorlage mit vier Kalibrierlinien erforderlich.');
+ let ids=[],lens=[],seen=new Map(),templates=[];
+ for(let [j,s] of slots.entries()){
+  let bytes=raw.slice(s.start,s.end);
+  let str=Array.from(bytes,b=>String.fromCharCode(b)).join('');
+  let hits=[...str.matchAll(uuidPattern)].map(m=>({at:m.index,id:m[0]}));
+  let sizes=lengths(raw,s.start,s.end);
+  lens.push(sizes?.join('+')||'unbekannt');
+  ids.push(hits[0]?.id);
+  for(let h of hits){if(!seen.has(h.id))seen.set(h.id,new Set());seen.get(h.id).add(j)}
+  templates.push({bytes,hits,offset:s.i-s.start,sizes})
+ }
+ let info='Längenfelder: '+lens.join(' | ')+' · verschiedene Kopf-IDs: '+new Set(ids.filter(Boolean)).size;
+ let fail=reason=>({reason,info});
+ if(templates.some(t=>t.hits[0]?.at!==3))return fail('Kopf-ID nicht eindeutig lesbar.');
+ if(templates.some(t=>t.sizes?.length!==2||t.sizes[0]!==69||t.offset<72||t.offset+37>t.bytes.length))return fail('Aufbau der Linien weicht ab.');
+ if(slots.some(s=>!['15 0a 0a 0d 15','15 12 0a 0d 15'].includes(s.tags)))return fail('Unbekannte Markierung der Punkte.');
+ let j=ids.findIndex(id=>seen.get(id).size===1);
+ if(j<0)return fail('Keine einzelne Linien-ID erkannt.');
+ let t=templates[j],replace=t.hits.filter(h=>seen.get(h.id).size===1);
+ if(replace.some(h=>h.at+36>t.offset&&h.at<t.offset+37))return fail('ID und Koordinaten überschneiden sich.');
+ return {...t,replace,info:info+' · Vorlage Nr. '+(j+1)+' · lokale ID-Felder: '+replace.length}
+}
+function newID(){
+ let b=crypto.getRandomValues(new Uint8Array(16));
+ b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+ return Array.from(b,(x,i)=>([4,6,8,10].includes(i)?'-':'')+x.toString(16).padStart(2,'0')).join('').toUpperCase()
+}
+function expand(a,lines){
+ let t=profile(a);check(!t.reason,t.reason);
+ check(lines.length>0&&lines.length*t.bytes.length<=32*1024*1024,'Leere oder zu große Seite.');
+ let raw=new Uint8Array(lines.length*t.bytes.length),v=view(raw),encoder=new TextEncoder();
+ lines.forEach((line,j)=>{
+  let p=j*t.bytes.length,ids=new Map();
+  raw.set(t.bytes,p);
+  for(let h of t.replace){
+   if(!ids.has(h.id))ids.set(h.id,newID());
+   raw.set(encoder.encode(ids.get(h.id)),p+h.at)
+  }
+  line.forEach((n,k)=>{
+   check(Number.isFinite(n)&&n>=0&&n<20000,'Ungültige Koordinate.');
+   v.setFloat32(p+t.offset+[7,12,19,24][k],n,true)
+  })
+ });
+ let test=scan(raw);
+ check(test.slots.length===lines.length&&test.slots.every((s,j)=>s.coords.every((x,k)=>x===Math.fround(lines[j][k]))),'Rückprüfung der Linien fehlgeschlagen.');
+ return raw
+}
+
 function report(){
  let a=chosen();
  if(!a)return;
  let {e,raw,starts,slots}=a,n=segments().length;
- let rows=['Qlymph 0.061 · ZIP-Einträge '+archive.z.entries.length+' · Notizen '+archive.notes.length,e.name,
+ let rows=['Qlymph 0.062 · ZIP-Einträge '+archive.z.entries.length+' · Notizen '+archive.notes.length,e.name,
  'Methode '+e.method+' · '+raw.length+' Bytes · CRC32 '+e.sum.toString(16).padStart(8,'0')+' geprüft',
  '45-Records: '+starts.length+' · Slots: '+slots.length+' · Vorschauseite '+(index+1)+' benötigt '+n,
  'H-Test: '+(slots.length>=4?'bereit (4 Linien)':'zu wenige Linien')+' · Signaturtreffer: '+a.matches,
@@ -575,15 +645,18 @@ function report(){
  if(slots.length>10)rows.push('… weitere '+(slots.length-10)+' Slots');
  for(let tags of new Set(slots.slice(0,10).map(s=>s.tags)))rows.push('Marker (hex): '+tags+(tags==='15 12 0a 0d 15'?' · 0.060 erkannt':' · 0.060 abgelehnt'));
  if(!slots.length)rows.push('Kein nutzbares Koordinatenpaar. Prüfe den Notizeintrag und die Vorlage.');
- rows.push('Fenstergrenzen aus Signaturen geschätzt. Keine bestätigten Objektlängen.');
+ let t=profile(a);
+ rows.push(t.info||'',t.reason||'Experiment bereit · Linien werden aus einer Vorlage kopiert.');
  $('report').textContent=rows.join('\n');
  $('four').disabled=slots.length<4;
  $('one').disabled=slots.length<1;
  $('patch').disabled=!n||n>slots.length;
- $('status').textContent=(slots.length>=4?'Jetzt „Vier-Strich-Test H“ wählen. Dieser Test ist unabhängig vom Text.\n':'')+(!n?'Kein Text auf dieser Seite.':n>slots.length?'Export gestoppt. Es fehlen '+(n-slots.length)+' Linien für die Vorschauseite.':'Die aktuelle Seite passt rechnerisch in die Vorlage. Übrige Linien bleiben erhalten.')
+ $('hi').disabled=!!t.reason;
+ $('native').disabled=!!t.reason||!n;
+ $('status').textContent=t.reason||'Radierprobe: 5 Linien. Aktuelle Seite: '+n+' Linien. Der alte Test bleibt auf '+slots.length+' begrenzt.'
 }
 $('note').onchange=report;
-$('tpl').onchange=()=>{archive=null;for(let id of ['one','four','patch'])$(id).disabled=false;
+$('tpl').onchange=()=>{archive=null;for(let id of ['one','four','patch','hi','native'])$(id).disabled=false;
  $('note').replaceChildren();
  $('report').textContent='Neue Vorlage ausgewählt.';
  $('status').textContent='Bitte Vorlage prüfen.';say('')};
@@ -595,6 +668,18 @@ async function run(kind){
  render();await inspect();report();
  if(kind==='inspect')return;
  let {e,raw,slots}=chosen(),s=kind==='one'?[[34.79,40.5,204.79,40.5]]:kind==='four'?[[250,240,250,480],[450,240,450,480],[250,360,350,360],[350,360,450,360]]:segments();
+ if(kind==='hi'||kind==='native'){
+   let a=chosen(),page=current(),nr=index+1;
+   if(kind==='hi')s=[[150,160,150,260],[220,160,220,260],[150,210,220,210],[265,195,265,260],[265,163,265,168]];
+   else check(!doc.missing,'Fehlende Zeichen zuerst im Trainer ergänzen: '+doc.missing);
+   let copy=expand(a,s),out=await rebuild(archive.z,e,copy);
+   let again=zip(out),written=await unpack(again,again.entries[archive.z.entries.indexOf(e)]);
+   check(written.length===copy.length&&written.every((x,i)=>x===copy[i]),'Archivprüfung fehlgeschlagen.');
+   download(out,'Qlymph-0062-'+(kind==='hi'?'Hi':'Text-'+nr)+'.goodnotes','application/octet-stream');
+   $('status').textContent=s.length+' Linien geschrieben und zurückgelesen. '+(kind==='hi'?'In Goodnotes importieren und nur den Punkt über dem i radieren.':'Bitte in Goodnotes prüfen, ob alle Linien sichtbar und radierbar sind.');
+   if(kind==='native')record('Linienversuch · Seite '+nr,page);
+   return
+ }
  check(s.length,'Die Seite ist leer.');
  check(s.length<=slots.length,'Abbruch vor dem Schreiben · '+s.length+' Segmente benötigt, '+slots.length+' verfügbar. Keine Datei erzeugt.');
  let copy=raw.slice(),v=view(copy);
@@ -602,7 +687,7 @@ async function run(kind){
  let out=await rebuild(archive.z,e,copy);
  let z=zip(out),written=await unpack(z,z.entries[archive.z.entries.indexOf(e)]);
  check(written.length===copy.length&&written.every((x,i)=>x===copy[i]),'Kontrolle der geschriebenen Notiz fehlgeschlagen.');
- download(out,'Qlymph-0061-'+({one:'Linie',four:'H',patch:'Seite-'+(index+1)}[kind])+'.goodnotes','application/octet-stream');
+ download(out,'Qlymph-0062-'+({one:'Linie',four:'H',patch:'Seite-'+(index+1)}[kind])+'.goodnotes','application/octet-stream');
  $('status').textContent=s.length+' von '+slots.length+' Linien ersetzt. Archiv geprüft. '+(kind==='four'?'Erwartet wird ein großes H im oberen Seitenbereich.':'')+' Bitte in Goodnotes kontrollieren.';
  if(kind==='patch')record('Goodnotes · Seite '+(index+1),current())
  }catch(err){$('status').textContent=err.message;
@@ -610,7 +695,7 @@ async function run(kind){
  finally{busy=false;
  $('tpl').disabled=$('note').disabled=false}
 }
-for(let id of ['one','four','patch','inspect'])$(id).onclick=()=>run(id);
+for(let id of ['one','four','patch','inspect','hi','native'])$(id).onclick=()=>run(id);
 
 function go(id){
  if(!['home','page','trainer','history','settings'].includes(id))id='home';
