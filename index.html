@@ -451,7 +451,7 @@
     <div class="site-header-inner">
       <button type="button" class="brand-link" id="brandHomeBtn">
         <span>Qlymph</span>
-        <span class="brand-tag">v. 0.056</span>
+        <span class="brand-tag">v. 0.057</span>
       </button>
       <nav class="site-nav" aria-label="Hauptnavigation">
         <button type="button" class="nav-tab active" data-nav="home">Startseite</button>
@@ -618,7 +618,7 @@ Wie geht es dir heute?</textarea>
         <div class="toolbar" style="margin-top:8px;">
           <button id="inspectTplBtn" type="button" class="ghost">Vorlage prüfen</button>
           <button id="singleStrokeBtn" type="button" class="ghost">Ein-Strich-Test .goodnotes</button>
-          <button id="buildBtn" type="button">Container-Export .goodnotes (v. 0.056)</button>
+          <button id="buildBtn" type="button">Container-Export .goodnotes (v. 0.057)</button>
           <button id="pdfBtn" type="button" class="secondary">Vektor-PDF für Goodnotes</button>
         </div>
 
@@ -1859,7 +1859,6 @@ Wie geht es dir heute?</textarea>
       return { noteBytes: finalNote.length, zipBytes: blob.size, entriesCount: info.entries.length };
     }
 
-    // Minimaler Vektor-PDF-Generator (ohne externe Libs), damit Goodnotes Striche zuverlässig rendert
     function hexToPdfRgb(hex) {
       const m = /^#?([0-9a-f]{6})$/i.exec(hex || '#1d1d1f');
       if (!m) return '0.11 0.11 0.12';
@@ -1959,38 +1958,74 @@ Wie geht es dir heute?</textarea>
       status.textContent = 'Starte Ein-Strich-Test...';
       try {
         const info = await inspectTemplateContainer(file);
-        const res = await writeSegmentsToContainer(info, [{ x1: 100, absY1: 100, x2: 250, absY2: 100 }], 'qlymph_single_stroke_test_v0056.goodnotes', status);
+        const res = await writeSegmentsToContainer(info, [{ x1: 100, absY1: 100, x2: 250, absY2: 100 }], 'qlymph_single_stroke_test_v0057.goodnotes', status);
         status.textContent = `Ein-Strich-Test exportiert (${info.noteEntry.name}, off=+${info.coordOff}, ZIP: ${(res.zipBytes / 1024).toFixed(1)} KB, Entries: ${res.entriesCount}).`;
       } catch (err) { status.textContent = 'Ein-Strich-Test abgebrochen: ' + err.message; }
     });
 
     document.getElementById('buildBtn').addEventListener('click', async () => {
       const btn = document.getElementById('buildBtn');
-      const status = document.getElementById('status'), file = document.getElementById('tplFile').files[0];
+      const status = document.getElementById('status');
+      const file = document.getElementById('tplFile').files[0];
       if (!file) { status.textContent = 'Bitte zuerst eine .goodnotes-Vorlage wählen.'; return; }
       btn.disabled = true;
       status.textContent = 'Analysiere Vorlage...';
       try {
         const info = await inspectTemplateContainer(file);
-        const text = getEffectiveInputText();
-        const opts = getCurrentLayoutOpts(), presetKey = getActivePagePreset();
-        const { strokes, totalPages } = textToPagedStrokes(text, opts, presetKey, 0);
+        let rawText = getEffectiveInputText();
+        if (!rawText || !rawText.trim()) rawText = 'Test';
+        const opts = getCurrentLayoutOpts();
+        const presetKey = getActivePagePreset();
+        const { strokes, totalPages } = textToPagedStrokes(rawText, opts, presetKey, 0);
+
         const segs = [];
         for (const st of strokes) {
+          if (!Array.isArray(st) || st.length === 0) continue;
+          if (st.length === 1) {
+            const p = st[0];
+            segs.push({ x1: p.x, absY1: p.absY, x2: p.x + 2.0, absY2: p.absY });
+            continue;
+          }
           const dense = densifyStrokeForExport(st, 6.0, 64);
+          let addedForStroke = 0;
           for (let i = 0; i + 1 < dense.length; i++) {
             const a = dense[i], b = dense[i + 1];
-            if (Math.hypot(b.x - a.x, b.absY - a.absY) < 1.2) continue;
+            if (Math.hypot(b.x - a.x, b.absY - a.absY) < 0.35) continue;
             segs.push({ x1: a.x, absY1: a.absY, x2: b.x, absY2: b.absY });
+            addedForStroke++;
+          }
+          if (addedForStroke === 0) {
+            const a = dense[0], b = dense[dense.length - 1];
+            segs.push({ x1: a.x, absY1: a.absY, x2: b.x + 1.5, absY2: b.absY });
           }
         }
-        const filename = `qlymph_${presetKey}_v0056.goodnotes`;
+
+        if (segs.length === 0) {
+          throw new Error(`strokes=${strokes.length}, textLen=${rawText.length}, preset=${presetKey}`);
+        }
+
+        const filename = `qlymph_${presetKey}_v0057.goodnotes`;
         const res = await writeSegmentsToContainer(info, segs, filename, status);
-        recordHistory('.goodnotes Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: document.getElementById('textInput').value });
+        recordHistory('.goodnotes Export', {
+          title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey],
+          preset: presetKey,
+          paperStyle: opts.paperStyle,
+          lineSpacing: opts.lineSpacing,
+          penColor: opts.penColor,
+          lineColor: opts.lineColor,
+          penStyle: document.getElementById('penStyle').value,
+          contentMode,
+          penSize: opts.fontSize,
+          strokeWidth: opts.strokeWidth,
+          text: document.getElementById('textInput').value
+        });
         const pageWarn = totalPages > 1 ? ` · Hinweis: ${totalPages} Seiten ohne Seiten-/Index-Zuordnung im Vorlagen-Patch.` : '';
-        status.textContent = `Container-Export fertig (v. 0.056, ${segs.length} Segmente, Notes: ${(res.noteBytes / 1024).toFixed(1)} KB, ZIP: ${(res.zipBytes / 1024).toFixed(1)} KB)${pageWarn}`;
-      } catch (err) { status.textContent = 'Fehler: ' + err.message; }
-      finally { btn.disabled = false; }
+        status.textContent = `Container-Export fertig (v. 0.057, ${segs.length} Segmente, Notes: ${(res.noteBytes / 1024).toFixed(1)} KB, ZIP: ${(res.zipBytes / 1024).toFixed(1)} KB)${pageWarn}`;
+      } catch (err) {
+        status.textContent = 'Fehler: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById('pdfBtn').addEventListener('click', () => {
@@ -2000,7 +2035,7 @@ Wie geht es dir heute?</textarea>
         const opts = getCurrentLayoutOpts();
         const presetKey = getActivePagePreset();
         const { strokes } = textToPagedStrokes(text, opts, presetKey, 0);
-        const filename = `qlymph_${presetKey}_v0056.pdf`;
+        const filename = `qlymph_${presetKey}_v0057.pdf`;
         const res = buildVectorPdf(strokes, opts, filename);
         recordHistory('PDF Export', { title: document.getElementById('pageTitleInput').value.trim() || PRESET_LABELS[presetKey], preset: presetKey, paperStyle: opts.paperStyle, lineSpacing: opts.lineSpacing, penColor: opts.penColor, lineColor: opts.lineColor, penStyle: document.getElementById('penStyle').value, contentMode, penSize: opts.fontSize, strokeWidth: opts.strokeWidth, text: document.getElementById('textInput').value });
         status.textContent = `Vektor-PDF exportiert (${res.pages} Seiten, ${(res.bytes / 1024).toFixed(1)} KB).`;
