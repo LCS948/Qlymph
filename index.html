@@ -7,7 +7,7 @@
 <meta name="robots"  content="noindex,nofollow">
 <meta name="theme-color" content="#f7f6f0">
 <meta name="description" content="Schreibe einen Text, gestalte deine Handschrift und exportiere dein Blatt lokal als Goodnotes-Datei oder PDF.">
-<title>Qlymph · Schreibstudio – Testversion 0.067</title>
+<title>Qlymph · Schreibstudio – Version 1</title>
 <style>
 :root{--ink:#172f2c;--green:#006552;--deep:#06483e;--soft:#e0f1e9;--line:#d8e0db;--muted:#50645f;--cream:#f7f6f0;--gold:#ffda8b}
 *{box-sizing:border-box}
@@ -152,7 +152,7 @@ nav .brand,nav .brand:hover{background:none;color:var(--ink);border:none;padding
 </head>
 <body>
 <header><nav aria-label="Hauptmenü">
-<button class="brand" data-go="home" aria-label="Qlymph – zur Startseite"><svg aria-hidden="true" viewBox="0 0 42 42"><rect width="42" height="42" rx="13" fill="#006552"/><path d="M33 31C27 30 17 20 15 26S27 32 30 19C33 5 15 7 11 19Q8 26 15 29" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/><circle cx="32" cy="31" r="3" fill="#ffda8b"/></svg>Qlymph <span class="tag">TESTVERSION</span></button>
+<button class="brand" data-go="home" aria-label="Qlymph – zur Startseite"><svg aria-hidden="true" viewBox="0 0 42 42"><rect width="42" height="42" rx="13" fill="#006552"/><path d="M33 31C27 30 17 20 15 26S27 32 30 19C33 5 15 7 11 19Q8 26 15 29" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/><circle cx="32" cy="31" r="3" fill="#ffda8b"/></svg>Qlymph <span class="tag">VERSION 1</span></button>
 <button data-go="home">Startseite</button><button data-go="page">Schreiben</button><button data-go="trainer">Meine Handschrift</button><button data-go="history">Meine Blätter</button><button data-go="settings">Einstellungen</button><button data-go="help">Hilfe</button>
 </nav></header>
 <main>
@@ -224,15 +224,15 @@ und probiere sie gleich aus.</textarea><div class="row" id="inline67">
 <p><span id="paperNote"></span> Qlymph merkt sich die Zuordnung für diese Sitzung und verändert deine Vorlage nicht.</p>
 <details id="guide"><summary>Wie erstelle ich die Vorlage?</summary>
 <svg viewBox="0 0 92 116" role="img" aria-label="Beispielblatt mit vier getrennten Strichen"><rect x="2" y="2" width="88" height="112" rx="6" fill="#eff4ee" stroke="#a9bdb3"/><path d="M22 18H69M16 35V80M76 35V80M22 98H69" stroke="#006552" stroke-linecap="round" stroke-width="3"/></svg>
-<ol><li>Erstelle in Goodnotes ein leeres Blatt mit derselben Farbe, Größe, Ausrichtung und Lineatur wie oben. Für die bisherige Vorlage wähle „Klassisch“.</li><li>Zeichne vier einzelne, gerade Linien wie im Bild. Hebe nach jeder Linie den Stift ab. Wähle die gewünschte Stiftfarbe und Dicke.</li><li>Exportiere nur das Testblatt im Format <b>.goodnotes</b> und speichere es in „Dateien“.</li><li>Wähle die Datei hier aus. Qlymph prüft, ob die Linien erkannt werden.</li></ol>
+<ol><li>Erstelle in Goodnotes ein leeres Blatt mit derselben Farbe, Größe, Ausrichtung und Lineatur wie oben. Für die bisherige Vorlage wähle „Klassisch“.</li><li>Zeichne vier einzelne, gerade Linien wie im Bild. Hebe nach jeder Linie den Stift ab. Wähle die gewünschte Stiftfarbe und Dicke.</li><li>Exportiere nur das Blatt im Format <b>.goodnotes</b> und speichere es in „Dateien“.</li><li>Wähle die Datei hier aus. Qlymph prüft, ob die Linien erkannt werden.</li></ol>
 <p>Qlymph prüft die Striche. Ob das Papier zur Auswahl passt, überprüfst du selbst. Für ein exakt passendes PDF kannst du hier auch ein leeres Blatt herunterladen. Verwende keine persönlichen Notizbücher, da weitere Inhalte in die Kopie übernommen werden können.</p>
 <button id="blankPdf">Leeres Papier als PDF</button></details>
 <label class="pick"><input type="file" id="tpl" accept=".goodnotes,.zip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 18V5h7l3 3h8v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span id="fileName">Vorlage auswählen</span></label>
-<output id="status" role="status">Für den ersten Test genügt eine Seite.</output>
+<output id="status" role="status">Für den Start genügt eine Seite.</output>
 <button id="exportAll" class="primary">Als .goodnotes exportieren</button>
 <button id="cancelBatch" hidden>Abbrechen</button>
 <p id="stats"></p>
-<div id="after" hidden class="note"><b>Jetzt in Goodnotes testen</b><ol><li>Öffne den Download in „Dateien“. Tippe bei einer ZIP zuerst darauf, um sie zu entpacken.</li><li>Teile eine .goodnotes-Datei mit Goodnotes und importiere sie als neues Dokument.</li><li>Vergrößere das Blatt. Prüfe einen runden Buchstaben, die Schreiblinie und radiere den Punkt über einem i.</li></ol><button id="retry">Datei erneut speichern</button></div>
+<div id="after" hidden class="note"><b>Jetzt in Goodnotes öffnen</b><ol><li>Öffne den Download in „Dateien“. Tippe bei einer ZIP zuerst darauf, um sie zu entpacken.</li><li>Teile eine .goodnotes-Datei mit Goodnotes und importiere sie als neues Dokument.</li><li>Vergrößere das Blatt. Prüfe einen runden Buchstaben, die Schreiblinie und radiere den Punkt über einem i.</li></ol><button id="retry">Datei erneut speichern</button></div>
 <details><summary>Blatt speichern oder PDF herunterladen</summary><label>Blattname<input id="title" placeholder="Mein Blatt"></label><div class="row"><button id="save">Im Browser speichern</button><button id="pdf">PDF herunterladen</button></div><small>Für ein PDF brauchst du keine Vorlage. Die Schrift im PDF lässt sich in Goodnotes nicht einzeln radieren.</small></details>
 <details id="alignment"><summary>Schreiblinien ausrichten</summary>
 <p id="calInfo"></p>
@@ -260,18 +260,18 @@ und probiere sie gleich aus.</textarea><div class="row" id="inline67">
 <article><h2>Dein erstes Blatt</h2>
 <ol><li><b>Text einfügen.</b> Lösche das Beispiel mit einem Tipp. Qlymph zeigt sofort eine Vorschau mit der eingebauten Schrift.</li>
 <li><b>Optional deine Handschrift anlegen.</b> Zeichne eine Variante pro Buchstabe. Die blaue Linie markiert die Grundlinie. Bei einem g oder p darf der untere Teil darunter liegen. Leere Felder ergänzt Qlymph.</li>
-<li><b>Vorlage anlegen.</b> Verwende in Goodnotes eine eigene, leere Testseite mit genau vier geraden Linien. Das Beispiel im Editor zeigt dir die Anordnung. Eine PDF-Datei eignet sich dafür nicht.</li>
+<li><b>Vorlage anlegen.</b> Verwende in Goodnotes eine eigene, leere Seite mit genau vier geraden Linien. Das Beispiel im Editor zeigt dir die Anordnung. Eine PDF-Datei eignet sich dafür nicht.</li>
 <li><b>Exportieren.</b> Bei mehreren Seiten erhältst du eine ZIP. Entpacke sie in der Dateien-App. Importiere die nummerierten Dateien in Goodnotes.</li></ol>
 <button class="primary" id="startGuide">Zur Anleitung für die Vorlage</button></article>
 <article><h2>Mathe und Sonderzeichen</h2><p>Wähle „Mathe“ für Formeln. Schreibe 1/2 für einen Bruch, frac(a+b;c) für einen längeren Zähler, √(25) für eine Wurzel, x^(12) für eine Potenz und v_(0) für einen Index. Der Strichpunkt trennt Zähler und Nenner. Bei einem Datum wie 12/05 bleibst du besser im Textmodus.</p>
 <p>„Ausrechnen“ setzt das Ergebnis hinter die markierte Rechnung oder die aktuelle Zeile. Beispiel: (3 + 5) × 2. Der Rechner kennt Dezimalkommas, Grundrechenarten, Potenzen, π und Quadratwurzeln. Verwende explizite Malzeichen. Ergebnisse sind auf zehn Nachkommastellen begrenzt. Gleichungen mit Variablen werden dargestellt, aber nicht gelöst.</p>
 <p>Markiere mehrere Zeilen und tippe auf „Liste“ oder „Aufgaben“. Enter setzt die Liste fort. Ein weiteres Enter auf einer leeren Zeile beendet sie. Über „Ω Sonderzeichen“ findest du auch technische Symbole und griechische Buchstaben.</p></article>
-<article><h2>Papier wählen</h2><p>Unter „Schreiben“ wählst du Papierfarbe, Format, Ausrichtung und Lineatur. „Klassisch“ behält die bisherige Fläche von 850 × 1050 Punkten. A4, A5 und US Letter ändern den Zeilenumbruch und die PDF-Seitengröße. Auf Schwarz wird dunkle Tinte in Vorschau und PDF automatisch aufgehellt.</p><p>Beim Export nach Goodnotes bleibt der Hintergrund der gewählten Datei erhalten. Ordne jeder Kombination ein passendes Testblatt zu. Die Zuordnung gilt bis zum Neuladen. Für schwarzes Papier verwende helle Vorlagenstriche. Die Position lässt sich unter „Schreiblinien ausrichten“ nachmessen.</p></article><article><h2>Wenn etwas nicht passt</h2>
-<details><summary>Die Vorlage wird nicht erkannt</summary><p>Teste ein neues, einseitiges Dokument. Verwende vier separate gerade Striche mit derselben Stiftart. Freihandkurven, Formen, PDF-Seiten und schon beschriebene Blätter können eine andere Struktur haben. Wenn deine Vorlage nicht funktioniert, bleibt der PDF-Export verfügbar.</p></details>
+<article><h2>Papier wählen</h2><p>Unter „Schreiben“ wählst du Papierfarbe, Format, Ausrichtung und Lineatur. „Klassisch“ behält die bisherige Fläche von 850 × 1050 Punkten. A4, A5 und US Letter ändern den Zeilenumbruch und die PDF-Seitengröße. Auf Schwarz wird dunkle Tinte in Vorschau und PDF automatisch aufgehellt.</p><p>Beim Export nach Goodnotes bleibt der Hintergrund der gewählten Datei erhalten. Ordne jeder Kombination ein passendes Vorlagenblatt zu. Die Zuordnung gilt bis zum Neuladen. Für schwarzes Papier verwende helle Vorlagenstriche. Die Position lässt sich unter „Schreiblinien ausrichten“ nachmessen.</p></article><article><h2>Wenn etwas nicht passt</h2>
+<details><summary>Die Vorlage wird nicht erkannt</summary><p>Verwende ein neues, einseitiges Dokument. Nutze vier separate gerade Striche mit derselben Stiftart. Freihandkurven, Formen, PDF-Seiten und schon beschriebene Blätter können eine andere Struktur haben. Wenn deine Vorlage nicht funktioniert, bleibt der PDF-Export verfügbar.</p></details>
 <details><summary>Die Schrift liegt zwischen den Linien</summary><p>Öffne unter dem Export „Schreiblinien ausrichten“. Ist der Versatz überall gleich, verschiebe die Grundlinie. Nimmt der Abstand nach unten zu, verwende die Messdatei mit zwei Linien. Diese ist nur für die Messung gedacht.</p></details>
-<details><summary>Goodnotes reagiert langsam</summary><p>Stelle bei „Schrift und Papier anpassen“ die Kurven auf „Kompakt“ und wähle maximal acht Zeilen. Die Buchstaben bestehen aus vielen kleinen Teilstrecken. Beim Radieren können einzelne Abschnitte verschwinden.</p></details>
-<details><summary>Kann ich meine Daten mitnehmen?</summary><p>Gespeicherte Blätter, Verlauf und Handschriften liegen in diesem Browser. Sichere sie vor einem Wechsel über „Meine Blätter“ und „Meine Handschrift“. Eine lokal geöffnete Testdatei kann einen anderen Speicher als deine Website verwenden.</p></details></article>
-<article><h2>Über diese Testversion</h2><p>Qlymph 0.067 ist ein unabhängiges Projekt. Die Anwendung verarbeitet Dateien lokal und verwendet keine externen Schriftarten, Analysedienste oder Konten. Der Import kann je nach Goodnotes-Version unterschiedlich ausfallen. Nutze für erste Versuche nur Testdokumente.</p><output id="summary"></output><button data-go="page">Zurück zum Schreiben</button></article>
+<details><summary>Goodnotes reagiert langsam</summary><p>Stelle bei „Schrift anpassen“ die Kurven auf „Kompakt“ und wähle maximal acht Zeilen. Die Buchstaben bestehen aus vielen kleinen Teilstrecken. Beim Radieren können einzelne Abschnitte verschwinden.</p></details>
+<details><summary>Kann ich meine Daten mitnehmen?</summary><p>Gespeicherte Blätter, Verlauf und Handschriften liegen in diesem Browser. Sichere sie vor einem Wechsel über „Meine Blätter“ und „Meine Handschrift“. Eine lokal geöffnete Datei kann einen anderen Speicher als deine Website verwenden.</p></details></article>
+<article><h2>Über Qlymph</h2><p>Qlymph Version 1 ist ein unabhängiges Projekt. Die Anwendung verarbeitet Dateien lokal und verwendet keine externen Schriftarten, Analysedienste oder Konten. Der Import kann je nach Goodnotes-Version unterschiedlich ausfallen. Rechtliche Angaben findest du im <a href="https://lcs948.github.io/Impressum/Impressum.html" target="_blank" rel="noopener noreferrer">Impressum</a>.</p><output id="summary"></output><button data-go="page">Zurück zum Schreiben</button></article>
 </section>
 <section id="trainer" hidden>
 <article>
@@ -335,7 +335,7 @@ und probiere sie gleich aus.</textarea><div class="row" id="inline67">
 <output id="msg" role="status">
 </output>
 </main>
-<footer><span>Qlymph · 0.067 · Private Testversion</span><span>Deine Dateien werden lokal verarbeitet.</span><button class="link" data-go="help">Hilfe und Datenschutz</button></footer>
+<footer><span>Qlymph · Version 1</span><span>Deine Dateien werden lokal verarbeitet.</span><div class="row" style="margin:0"><button class="link" data-go="help">Hilfe und Datenschutz</button><a class="link" href="https://lcs948.github.io/Impressum/Impressum.html" target="_blank" rel="noopener noreferrer">Impressum</a></div></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),el=(tag,txt='')=>{let e=document.createElement(tag);e.textContent=txt;
@@ -940,7 +940,7 @@ function friendly(msg){
  if(/ZIP-Struktur|Kopf-ID|Kalibrierlinien|Datensatz|Aufbau der Linien|Markierung|Linien-ID|notes\/|Offset|Prüfsumme|Notizeintrag|überschneiden|Ungültige Koordinate|DecompressionStream|compressed|archive/i.test(msg)){
   $('guide').open=true;
   $('report').textContent=msg;
-  $('status').textContent='Diese Vorlage passt nicht. Verwende ein eigenes Testblatt mit vier geraden Linien. Die Anleitung steht über der Dateiauswahl.';
+  $('status').textContent='Diese Vorlage passt nicht. Verwende ein eigenes Vorlagenblatt mit vier geraden Linien. Die Anleitung steht über der Dateiauswahl.';
  }else $('status').textContent=msg
 }
 
@@ -1056,7 +1056,7 @@ function pdf(list){
  objects[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
  let data='%PDF-1.4\n',xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
  objects.forEach((s,i)=>{xref+=String(data.length).padStart(10,'0')+' 00000 n \n';data+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});
- download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-0067.pdf','application/pdf')
+ download(data+xref+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+data.length+'\n%%EOF','Qlymph-v1.pdf','application/pdf')
 }
 
 function record(action,p){hist=[{...p,id:uid(),timestamp:new Date().toLocaleString('de-DE'),action},...hist].slice(0,60);put('hist',hist)}
